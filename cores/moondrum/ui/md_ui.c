@@ -2062,7 +2062,7 @@ void md_ui_render(md_ui_t *ui, const md_engine_t *eng)
             ui->anim_dirty = false;
         }
 
-        /* 16-Step Drum Sequencer Pads (16 white keys) */
+        /* 16-step display. The keyboard controls CHOP. */
         for (uint16_t i = 0u; i < 16u; ++i) {
             draw_step_pad(g, pt, trk, ui->step_page, i, play_step, ui->selected_step);
         }
@@ -2082,7 +2082,7 @@ void md_ui_render(md_ui_t *ui, const md_engine_t *eng)
         snprintf(vbuf, sizeof(vbuf), "%3u%%", (unsigned)vp->warm);
         draw_param_bar(g, 188u, "K4 WRM", vbuf, (int)vp->warm, false, C_ORANGE);
 
-        md_gfx_draw_text(g, 6u, 205u, "PRE:SND ALG:GRV SEL:BPM OCT:PAT", C_MUTED, C_BG, 1u);
+        md_gfx_draw_text(g, 6u, 205u, "27 KEYS:CHOP  OCT-:STEP PAGE", C_MUTED, C_BG, 1u);
         footer = "K1:VOL K2:PIT K3:DEC K4:WRM";
 
     } else if (ui->page == MD_PAGE_VOICE) {
@@ -2112,8 +2112,8 @@ void md_ui_render(md_ui_t *ui, const md_engine_t *eng)
         snprintf(buf, sizeof(buf), "PAN:%s%d  DLY:%u%%  REV:%u%%",
                  (vp->pan > 0 ? "+" : ""), (int)vp->pan, (unsigned)vp->send_delay, (unsigned)vp->send_reverb);
         md_gfx_draw_text(g, 10u, 162u, buf, C_CYAN, C_BG, 1u);
-        md_gfx_draw_text(g, 10u, 182u, "PRE:NEXT PRESET  OP1..GLO:INST", C_AMBER, C_BG, 1u);
-        md_gfx_draw_text(g, 10u, 198u, "HOME:MIX  ENV:SENDS  SEQ:STEPS", C_MUTED, C_BG, 1u);
+        md_gfx_draw_text(g, 10u, 182u, "27 KEYS:CHOP  PRE:NEXT PRESET", C_AMBER, C_BG, 1u);
+        md_gfx_draw_text(g, 10u, 198u, "HOLD HOME:MIXER  OCT-:STEPS", C_MUTED, C_BG, 1u);
         footer = "K1:VOL K2:PIT K3:DEC K4:WRM";
 
     } else if (ui->page == MD_PAGE_MIXER) {
