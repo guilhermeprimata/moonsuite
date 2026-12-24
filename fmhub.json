@@ -2,5 +2,6 @@
   "what": "4-in-1 unified groovebox firmware for M-VAVE FM-1: MoonAcid (303 + Rave), MoonLoFi (Tape Chill), MoonDrum (11-track Drum), and MoonHop (Golden Era) with an animated 2x2 mascot launcher, hot-swap via HOME+GLO hold (500ms), and isolated persistent Flash partitions.",
   "kinds": ["synth", "drums", "groovebox"],
   "play": "https://audiotech.projetoprimata.com/moonsuite/",
+  "image": "docs/card.png",
   "verify": "hub-7656c444"
 }
