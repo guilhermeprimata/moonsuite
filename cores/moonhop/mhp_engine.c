@@ -1,0 +1,259 @@
+/* MOONHOP Top-Level Portable Audio Engine (mhp_core) */
+#include "mhp/engine.h"
+#include <string.h>
+
+void mhp_project_init_default(mhp_project_t *proj)
+{
+    if (!proj) return;
+    memset(proj, 0, sizeof(*proj));
+    proj->magic        = MHP_PROJECT_MAGIC;
+    proj->version      = MHP_FORMAT_VERSION;
+    proj->bpm          = 94u; /* Iconic 94 BPM West Coast Hip-Hop pocket */
+    proj->swing        = 56u; /* Subtle MPC groove */
+    proj->chaos        = 35u; /* Creative sweet spot */
+    proj->style        = MHP_STYLE_WESTCOAST;
+    proj->root_pc      = 2u;  /* D Dorian / Minor */
+    proj->scale        = MHP_SCALE_DORIAN;
+    proj->active_scene = 0u;
+    proj->auto_mode    = 0u;
+    proj->sidechain    = 38u;
+    proj->rng_seed     = 0x19940913u;
+
+    /* Track defaults: 16 steps, balanced punchy mix */
+    static const uint8_t k_def_vol[MHP_NUM_TRACKS] = { 92u, 88u, 76u, 72u };
+    static const uint8_t k_def_pr[MHP_NUM_TRACKS]  = {
+        MHP_KIT_WESTCOAST_94, MHP_BASS_WEST_MOOG, MHP_MID_BARK_TINE, MHP_HI_GFUNK_WHISTLE
+    };
+    for (uint8_t t = 0u; t < MHP_NUM_TRACKS; ++t) {
+        proj->tracks[t].preset = k_def_pr[t];
+        mhp_preset_defaults(t, k_def_pr[t], proj->tracks[t].p);
+        proj->tracks[t].volume = k_def_vol[t];
+        proj->tracks[t].pan    = 0;
+        proj->tracks[t].mute   = 0u;
+        proj->tracks[t].solo   = 0u;
+        proj->tracks[t].length = 16u;
+        proj->tracks[t].chop_mix = 100u; /* Ready for instant 27-key CHOP performance! */
+    }
+
+    /* Global FX defaults (clean & punchy on boot; Delay & Reverb warm light touch, Filter/Sat bypassed at 0%) */
+    proj->fx.flt_cutoff = 50u;
+    proj->fx.flt_res    = 22u;
+    proj->fx.flt_tone   = 25u;
+    proj->fx.flt_mix    = 0u;   /* Auto-bypass OFF */
+
+    proj->fx.sat_drive  = 34u;
+    proj->fx.sat_mode   = 0u;   /* Tape */
+    proj->fx.sat_color  = 68u;
+    proj->fx.sat_mix    = 18u;  /* Subtle Hip-Hop warmth */
+
+    proj->fx.dly_div    = 1u;   /* 1/8 note */
+    proj->fx.dly_fb     = 32u;
+    proj->fx.dly_tone   = 55u;
+    proj->fx.dly_mix    = 0u;   /* Auto-bypass OFF until dialed in */
+
+    proj->fx.rev_decay  = 46u;
+    proj->fx.rev_damp   = 58u;
+    proj->fx.rev_size   = 50u;
+    proj->fx.rev_mix    = 14u;  /* Light studio room glue */
+
+    /* Populate initial West Coast 90s Hip-Hop showcase groove */
+    uint32_t seed = proj->rng_seed;
+    mhp_gen_full_beat(proj, &seed);
+    proj->bpm = 94u;
+    proj->swing = 56u;
+    proj->rng_seed = seed;
+}
+
+void mhp_engine_init(mhp_engine_t *eng, uint32_t sample_rate)
+{
+    if (!eng) return;
+    memset(eng, 0, sizeof(*eng));
+    eng->sr = (sample_rate >= 8000u && sample_rate <= 96000u) ? sample_rate : 44118u;
+    eng->rng = 0x9021094u;
+
+    mhp_spsc_init(&eng->cmd_q);
+    mhp_project_init_default(&eng->project);
+    mhp_analyze_harmony(&eng->project, &eng->harmony);
+
+    float sr = (float)eng->sr;
+    mhp_drums_init(&eng->drums, sr);
+    mhp_bass_init(&eng->bass, sr);
+    mhp_mid_init(&eng->mid, sr);
+    mhp_hi_init(&eng->hi, sr);
+    mhp_mixer_fx_init(&eng->mixer, sr);
+    mhp_seq_init(&eng->seq, sr);
+    mhp_seq_sync_tempo(&eng->seq, &eng->project);
+}
+
+void mhp_engine_sync_params(mhp_engine_t *eng)
+{
+    if (!eng) return;
+    mhp_seq_sync_tempo(&eng->seq, &eng->project);
+}
+
+static void handle_midi_byte(mhp_engine_t *eng, uint8_t b)
+{
+    if (b == 0xFAu) { /* MIDI Start */
+        mhp_seq_start(&eng->seq, &eng->project);
+    } else if (b == 0xFCu) { /* MIDI Stop */
+        mhp_seq_stop(&eng->seq, &eng->bass, &eng->mid, &eng->hi);
+    } else if (b == 0xFBu) { /* MIDI Continue */
+        eng->seq.playing = true;
+    }
+}
+
+static void drain_commands(mhp_engine_t *eng)
+{
+    mhp_msg_t msg;
+    while (mhp_spsc_pop(&eng->cmd_q, &msg)) {
+        switch (msg.type) {
+        case MHP_CMD_PLAY_TOGGLE:
+            if (eng->seq.playing) mhp_seq_stop(&eng->seq, &eng->bass, &eng->mid, &eng->hi);
+            else mhp_seq_start(&eng->seq, &eng->project);
+            break;
+        case MHP_CMD_NOTE_ON: {
+            uint8_t trk = msg.a % MHP_NUM_TRACKS;
+            uint8_t note = msg.b;
+            uint8_t vel = msg.c ? msg.c : 104u;
+            if (trk == MHP_TRK_DRUMS) {
+                uint8_t mask = (uint8_t)(1u << (note % MHP_NUM_DRUM_VOICES));
+                mhp_drums_trigger(&eng->drums, mask, vel, 0u, &eng->project.tracks[MHP_TRK_DRUMS]);
+            } else if (trk == MHP_TRK_BASS) {
+                mhp_bass_note_on(&eng->bass, note, vel, false, &eng->project.tracks[MHP_TRK_BASS]);
+            } else if (trk == MHP_TRK_MID) {
+                mhp_mid_note_on(&eng->mid, note, vel, MHP_CHORD_MIN7_A, &eng->project.tracks[MHP_TRK_MID]);
+            } else {
+                mhp_hi_note_on(&eng->hi, note, vel, false, &eng->project.tracks[MHP_TRK_HI]);
+            }
+            break;
+        }
+        case MHP_CMD_NOTE_OFF: {
+            uint8_t trk = msg.a % MHP_NUM_TRACKS;
+            if (trk == MHP_TRK_BASS) mhp_bass_note_off(&eng->bass);
+            else if (trk == MHP_TRK_MID) mhp_mid_all_notes_off(&eng->mid);
+            else if (trk == MHP_TRK_HI) mhp_hi_all_notes_off(&eng->hi);
+            break;
+        }
+        case MHP_CMD_PANIC:
+            mhp_bass_note_off(&eng->bass);
+            mhp_mid_all_notes_off(&eng->mid);
+            mhp_hi_all_notes_off(&eng->hi);
+            break;
+        case MHP_CMD_MIDI_BYTE:
+            handle_midi_byte(eng, msg.a);
+            break;
+        case MHP_CMD_CHOP_KEYS:
+            mhp_chop_set_keys(&eng->mixer.chop, (uint32_t)msg.i32, msg.a, msg.b);
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+void mhp_engine_process(mhp_engine_t *eng, float *out_lr, uint32_t frames)
+{
+    if (!eng || !out_lr || frames == 0u) return;
+    drain_commands(eng);
+
+    uint32_t done = 0u;
+    while (done < frames) {
+        uint32_t chunk = frames - done;
+        if (chunk > MHP_MAX_BLOCK_FRAMES) chunk = MHP_MAX_BLOCK_FRAMES;
+
+        /* Sub-block sample-accurate stepping: split chunk cleanly at next sequencer step edge! */
+        uint32_t sub = chunk;
+        if (eng->seq.playing) {
+            if (eng->seq.sample_in_step == 0u) {
+                /* Fire step right now at sample 0 of this sub-block */
+                mhp_seq_tick_sample(&eng->seq, &eng->project, &eng->drums, &eng->bass, &eng->mid, &eng->hi, &eng->rng);
+                uint32_t rem = (eng->seq.cur_step_len_samples > eng->seq.sample_in_step)
+                               ? (eng->seq.cur_step_len_samples - eng->seq.sample_in_step) : 1u;
+                if (sub > rem) sub = rem;
+                /* Advance remaining (sub - 1) samples in step counter */
+                eng->seq.sample_in_step += (sub - 1u);
+                if (eng->seq.sample_in_step >= eng->seq.cur_step_len_samples) {
+                    eng->seq.sample_in_step = 0u;
+                }
+            } else {
+                uint32_t rem = (eng->seq.cur_step_len_samples > eng->seq.sample_in_step)
+                               ? (eng->seq.cur_step_len_samples - eng->seq.sample_in_step) : 1u;
+                if (sub > rem) sub = rem;
+                eng->seq.sample_in_step += sub;
+                if (eng->seq.sample_in_step >= eng->seq.cur_step_len_samples) {
+                    eng->seq.sample_in_step = 0u;
+                }
+            }
+        }
+
+        /* Render all 4 tracks into static scratch buffers */
+        mhp_drums_process(&eng->drums, &eng->project.tracks[MHP_TRK_DRUMS],
+                          eng->buf_l[MHP_TRK_DRUMS], eng->buf_r[MHP_TRK_DRUMS], sub);
+        mhp_bass_process(&eng->bass, &eng->project.tracks[MHP_TRK_BASS],
+                         eng->buf_l[MHP_TRK_BASS], sub);
+        /* Bass is strict mono below 120 Hz -> share identical L/R pointer! */
+        mhp_mid_process(&eng->mid, &eng->project.tracks[MHP_TRK_MID],
+                        eng->buf_l[MHP_TRK_MID], eng->buf_r[MHP_TRK_MID], sub);
+        mhp_hi_process(&eng->hi, &eng->project.tracks[MHP_TRK_HI],
+                       eng->buf_l[MHP_TRK_HI], eng->buf_r[MHP_TRK_HI], sub);
+
+        const float *in_l[MHP_NUM_TRACKS] = {
+            eng->buf_l[MHP_TRK_DRUMS], eng->buf_l[MHP_TRK_BASS],
+            eng->buf_l[MHP_TRK_MID],   eng->buf_l[MHP_TRK_HI]
+        };
+        const float *in_r[MHP_NUM_TRACKS] = {
+            eng->buf_r[MHP_TRK_DRUMS], eng->buf_l[MHP_TRK_BASS], /* mono bass */
+            eng->buf_r[MHP_TRK_MID],   eng->buf_r[MHP_TRK_HI]
+        };
+
+        mhp_mixer_fx_process(&eng->mixer, &eng->project, in_l, in_r,
+                             eng->drums.kick_env_out, &out_lr[done * 2u], sub);
+        done += sub;
+    }
+}
+
+bool mhp_engine_post_play_toggle(mhp_engine_t *eng)
+{
+    if (!eng) return false;
+    mhp_msg_t m = { .type = MHP_CMD_PLAY_TOGGLE };
+    return mhp_spsc_push(&eng->cmd_q, &m);
+}
+
+bool mhp_engine_post_note(mhp_engine_t *eng, uint8_t track_id, uint8_t midi_note, uint8_t vel, bool on)
+{
+    if (!eng) return false;
+    mhp_msg_t m = { .type = (uint8_t)(on ? MHP_CMD_NOTE_ON : MHP_CMD_NOTE_OFF), .a = track_id, .b = midi_note, .c = vel };
+    return mhp_spsc_push(&eng->cmd_q, &m);
+}
+
+bool mhp_engine_post_midi_byte(mhp_engine_t *eng, uint8_t byte)
+{
+    if (!eng) return false;
+    mhp_msg_t m = { .type = MHP_CMD_MIDI_BYTE, .a = byte };
+    return mhp_spsc_push(&eng->cmd_q, &m);
+}
+
+bool mhp_engine_post_panic(mhp_engine_t *eng)
+{
+    if (!eng) return false;
+    mhp_msg_t m = { .type = MHP_CMD_PANIC };
+    return mhp_spsc_push(&eng->cmd_q, &m);
+}
+
+bool mhp_engine_post_chop_keys(mhp_engine_t *eng, uint32_t key_mask, uint8_t white_idx, uint8_t black_idx)
+{
+    if (!eng) return false;
+    mhp_msg_t m = { .type = MHP_CMD_CHOP_KEYS, .a = white_idx, .b = black_idx, .i32 = (int32_t)key_mask };
+    return mhp_spsc_push(&eng->cmd_q, &m);
+}
+
+size_t mhp_engine_pop_midi_tx(mhp_engine_t *eng, uint8_t *dst, size_t max_len)
+{
+    if (!eng || !dst || max_len == 0u) return 0u;
+    size_t n = 0u;
+    while (n < max_len && eng->seq.midi_tx_r != eng->seq.midi_tx_w) {
+        dst[n++] = eng->seq.midi_tx_buf[eng->seq.midi_tx_r];
+        eng->seq.midi_tx_r = (uint8_t)((eng->seq.midi_tx_r + 1u) & 31u);
+    }
+    return n;
+}
