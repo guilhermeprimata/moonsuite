@@ -676,6 +676,8 @@ void mlf_automix_set_active(mlf_automix_t *am, mlf_project_t *proj, bool on)
         am->phase = 0u; /* PKT */
         for (uint8_t t = 0u; t < MLF_NUM_TRACKS; ++t) {
             am->saved_mutes[t] = proj->tracks[t].mute;
+            am->saved_volumes[t] = proj->tracks[t].volume;
+            am->target_volumes[t] = (proj->tracks[t].volume >= 55u) ? proj->tracks[t].volume : 80u;
         }
         am->saved_flt_mix   = proj->fx.flt_mix;
         am->saved_flt_cut   = proj->fx.flt_cutoff;
@@ -687,6 +689,7 @@ void mlf_automix_set_active(mlf_automix_t *am, mlf_project_t *proj, bool on)
     } else if (am->has_snapshot) {
         for (uint8_t t = 0u; t < MLF_NUM_TRACKS; ++t) {
             proj->tracks[t].mute = am->saved_mutes[t];
+            proj->tracks[t].volume = am->saved_volumes[t];
         }
         proj->fx.flt_mix    = am->saved_flt_mix;
         proj->fx.flt_cutoff = am->saved_flt_cut;
@@ -709,7 +712,10 @@ void mlf_automix_on_bar(mlf_automix_t *am, mlf_project_t *proj, uint32_t *rng)
     if (cycle == 0u) {
         /* Bar 1: PKT — Full Cozy Lo-Fi Pocket (restore clean snapshot) */
         am->phase = 0u; /* PKT */
-        for (uint8_t t = 0u; t < MLF_NUM_TRACKS; ++t) proj->tracks[t].mute = am->saved_mutes[t];
+        for (uint8_t t = 0u; t < MLF_NUM_TRACKS; ++t) {
+            proj->tracks[t].mute = am->saved_mutes[t];
+            if (!proj->tracks[t].mute) proj->tracks[t].volume = am->target_volumes[t];
+        }
         proj->fx.flt_mix    = am->saved_flt_mix;
         proj->fx.flt_cutoff = am->saved_flt_cut;
         proj->fx.dly_mix    = am->saved_dly_mix;
@@ -738,7 +744,10 @@ void mlf_automix_on_bar(mlf_automix_t *am, mlf_project_t *proj, uint32_t *rng)
     } else if (cycle == 6u) {
         /* Bar 7: RET — Warm Pumping Return of Kick + Bass! */
         am->phase = 3u; /* RET */
-        for (uint8_t t = 0u; t < MLF_NUM_TRACKS; ++t) proj->tracks[t].mute = 0u;
+        for (uint8_t t = 0u; t < MLF_NUM_TRACKS; ++t) {
+            proj->tracks[t].mute = 0u;
+            proj->tracks[t].volume = am->target_volumes[t];
+        }
         proj->fx.dly_mix   = am->saved_dly_mix;
         proj->fx.dly_fb    = am->saved_dly_fb;
         proj->fx.rev_mix   = am->saved_rev_mix;
@@ -778,6 +787,14 @@ void mlf_automix_on_bar(mlf_automix_t *am, mlf_project_t *proj, uint32_t *rng)
         proj->fx.flt_cutoff = 26u;
         if (c > 0.30f && mlf_rng_unif(rng) < c * 0.65f) {
             mlf_gen_vary_track_pattern(proj, MLF_TRK_DRUMS, rng);
+        }
+    }
+
+    /* Smoothly swell any manually lowered active channel back up to target mix volume */
+    for (uint8_t t = 0u; t < MLF_NUM_TRACKS; ++t) {
+        if (!proj->tracks[t].mute && proj->tracks[t].volume < am->target_volumes[t]) {
+            uint8_t next_v = (uint8_t)(proj->tracks[t].volume + 20u);
+            proj->tracks[t].volume = (next_v > am->target_volumes[t]) ? am->target_volumes[t] : next_v;
         }
     }
 }

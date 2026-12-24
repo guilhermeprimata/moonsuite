@@ -17,6 +17,18 @@ extern "C" {
 #define MD_SONG_MAX_LEN       32u
 #define MD_NUM_KITS           3u /* 0=808 Classic, 1=909 Punch, 2=Hybrid Club */
 
+typedef enum {
+    MD_STYLE_ACID_HOUSE = 0,
+    MD_STYLE_PROG_HOUSE,
+    MD_STYLE_HIPHOP,
+    MD_STYLE_BOOM_BAP,
+    MD_STYLE_LOFI,
+    MD_STYLE_TRANCE,
+    MD_STYLE_TECHNO,
+    MD_STYLE_DNB,
+    MD_STYLE_COUNT
+} md_style_t;
+
 /* Compact 2-byte step -> 64 steps * 11 tracks * 2 parts * 8 patterns = 22.5 KiB */
 #define MD_STEP_VEL_MASK      0x0Fu /* 0 = rest, 1..15 = velocity 8..127 */
 #define MD_STEP_ACCENT        (1u << 4)
@@ -151,7 +163,10 @@ typedef struct {
     uint8_t           chop_mix[4];     /* 4-group CHOP send 0..100: 0=KICK, 1=SD/CP, 2=HATS, 3=PERC */
     uint8_t           chaos;           /* 0..100 Auto-Mix chaos & morph intensity */
     uint8_t           auto_mix;        /* 0=OFF, 1=ON 16-bar Club Drum Machine Auto-Mix */
-    uint8_t           reserved_hyb[2];
+    uint8_t           style;           /* md_style_t 0..7 */
+    uint8_t           crazy_hats;      /* 0..100 curated hat pattern randomization */
+    uint8_t           crazy_kicks;     /* 0..100 curated kick pattern randomization */
+    uint8_t           density;         /* 10..100 overall beat density */
 
     md_voice_params_t voices[MD_NUM_TRACKS];
     md_fx_params_t    fx;
@@ -162,6 +177,7 @@ typedef struct {
 void        md_project_init_defaults(md_project_t *proj);
 void        md_project_apply_kit(md_project_t *proj, uint8_t kit_id);
 const char *md_kit_name(uint8_t kit_id);
+const char *md_style_name(uint8_t style_id);
 const char *md_track_name(uint8_t trk, bool alt);
 const char *md_pattern_preset_name(uint8_t pat_idx);
 

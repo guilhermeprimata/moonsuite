@@ -30,6 +30,8 @@ typedef struct {
     uint32_t bar_count;
     uint8_t  phase;          /* 0=HYP, 1=RIS, 2=BRK, 3=SLM, 4=A/B, 5=DUB, 6=VAR */
     uint8_t  saved_mutes[MNA_NUM_TRACKS];
+    uint8_t  saved_volumes[MNA_NUM_TRACKS];
+    uint8_t  target_volumes[MNA_NUM_TRACKS];
     uint8_t  saved_acid_a_cut;
     uint8_t  saved_acid_a_res;
     uint8_t  saved_acid_b_cut;

@@ -640,6 +640,8 @@ void mna_automix_set_active(mna_automix_t *am, mna_project_t *proj, bool on)
         am->phase     = 0u; /* HYP */
         for (uint8_t t = 0u; t < MNA_NUM_TRACKS; ++t) {
             am->saved_mutes[t] = proj->tracks[t].mute;
+            am->saved_volumes[t] = proj->tracks[t].volume;
+            am->target_volumes[t] = (proj->tracks[t].volume >= 55u) ? proj->tracks[t].volume : 80u;
         }
         am->saved_acid_a_cut = proj->tracks[MNA_TRK_ACID_A].p[0];
         am->saved_acid_a_res = proj->tracks[MNA_TRK_ACID_A].p[1];
@@ -653,6 +655,7 @@ void mna_automix_set_active(mna_automix_t *am, mna_project_t *proj, bool on)
     } else if (am->has_snapshot) {
         for (uint8_t t = 0u; t < MNA_NUM_TRACKS; ++t) {
             proj->tracks[t].mute = am->saved_mutes[t];
+            proj->tracks[t].volume = am->saved_volumes[t];
         }
         proj->tracks[MNA_TRK_ACID_A].p[0] = am->saved_acid_a_cut;
         proj->tracks[MNA_TRK_ACID_A].p[1] = am->saved_acid_a_res;
@@ -684,7 +687,10 @@ void mna_automix_on_bar(mna_automix_t *am, mna_project_t *proj, uint32_t *rng)
     if (cycle == 0u) {
         /* Bar 1: EXPLOSIVE KICK + ACID SLAM! All tracks in, filter wide & punchy! */
         am->phase = 3u; /* SLM */
-        for (uint8_t t = 0u; t < MNA_NUM_TRACKS; ++t) proj->tracks[t].mute = 0u;
+        for (uint8_t t = 0u; t < MNA_NUM_TRACKS; ++t) {
+            proj->tracks[t].mute = 0u;
+            proj->tracks[t].volume = am->target_volumes[t];
+        }
         proj->fx.flt_mix    = am->saved_flt_mix;
         proj->fx.flt_cutoff = am->saved_flt_cut;
         proj->fx.dly_mix    = am->saved_dly_mix;
@@ -728,7 +734,10 @@ void mna_automix_on_bar(mna_automix_t *am, mna_project_t *proj, uint32_t *rng)
     } else if (cycle == 8u) {
         /* Bar 9: EXPLOSIVE KICK + ACID SLAM back into main club drop! */
         am->phase = 3u; /* SLM */
-        for (uint8_t t = 0u; t < MNA_NUM_TRACKS; ++t) proj->tracks[t].mute = 0u;
+        for (uint8_t t = 0u; t < MNA_NUM_TRACKS; ++t) {
+            proj->tracks[t].mute = 0u;
+            proj->tracks[t].volume = am->target_volumes[t];
+        }
         proj->fx.flt_mix    = am->saved_flt_mix;
         proj->fx.flt_cutoff = am->saved_flt_cut;
         proj->fx.dly_mix    = am->saved_dly_mix;
@@ -768,5 +777,13 @@ void mna_automix_on_bar(mna_automix_t *am, mna_project_t *proj, uint32_t *rng)
         if (cycle == 15u && c > 0.40f) proj->tracks[MNA_TRK_DRUMS].mute = 1u;
     } else {
         am->phase = 0u; /* HYP */
+    }
+
+    /* Smoothly swell any manually lowered active channel back up to target mix volume */
+    for (uint8_t t = 0u; t < MNA_NUM_TRACKS; ++t) {
+        if (!proj->tracks[t].mute && proj->tracks[t].volume < am->target_volumes[t]) {
+            uint8_t next_v = (uint8_t)(proj->tracks[t].volume + 20u);
+            proj->tracks[t].volume = (next_v > am->target_volumes[t]) ? am->target_volumes[t] : next_v;
+        }
     }
 }

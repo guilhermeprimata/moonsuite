@@ -380,16 +380,18 @@ void mhp_ui_on_button(mhp_ui_t *ui, mhp_engine_t *eng, uint16_t btn_id, bool pre
         ui->needs_full_redraw = true;
         break;
 
-    case MHP_BTN_SAVE: /* 8 SAVE quick tap -> Mutate Track 1 timbre params (keep preset + pattern) */
-    case MHP_BTN_ARP:  /* 9 ARP quick tap  -> Mutate Track 2 timbre params */
-    case MHP_BTN_SEQ:  /* 10 SEQ quick tap -> Mutate Track 3 timbre params */
-    case MHP_BTN_PLAY: { /* 11 PLAY quick tap -> Mutate Track 4 timbre params */
+    case MHP_BTN_SAVE: /* 8 SAVE quick tap -> Toggle Mute Track 1 */
+    case MHP_BTN_ARP:  /* 9 ARP quick tap  -> Toggle Mute Track 2 */
+    case MHP_BTN_SEQ:  /* 10 SEQ quick tap -> Toggle Mute Track 3 */
+    case MHP_BTN_PLAY: { /* 11 PLAY quick tap -> Toggle Mute Track 4 */
         uint8_t t = (uint8_t)(btn_id - MHP_BTN_SAVE);
-        ui->selected_track = t;
-        mhp_gen_mutate_track_params(&eng->project, t, &eng->rng);
+        eng->project.tracks[t].mute ^= 1u;
         eng->dirty_gen++;
+        ui->needs_full_redraw = true;
         char buf[28];
-        snprintf(buf, sizeof(buf), "MORPH %s PARAMS", mhp_track_short(t));
+        snprintf(buf, sizeof(buf), "%s %s",
+                 eng->project.tracks[t].mute ? "MUTE" : "UNMUTE",
+                 mhp_track_short(t));
         set_toast(ui, buf);
         break;
     }
@@ -1213,8 +1215,11 @@ uint8_t mhp_ui_btn_led(const mhp_ui_t *ui, const mhp_engine_t *eng, uint16_t btn
     case MHP_BTN_REC:  return (ui->page == MHP_PAGE_CHOP || ui->chop_key_mask != 0u) ? 3u : 1u;
     case MHP_BTN_SEL:  case MHP_BTN_ENV: case MHP_BTN_LFO: case MHP_BTN_EDIT:
         return ((uint8_t)(btn_id - MHP_BTN_SEL) == ui->selected_track) ? 3u : 1u;
-    case MHP_BTN_SAVE: case MHP_BTN_ARP: case MHP_BTN_SEQ: case MHP_BTN_PLAY:
-        return ((uint8_t)(btn_id - MHP_BTN_SAVE) == ui->selected_track) ? 2u : 1u;
+    case MHP_BTN_SAVE: case MHP_BTN_ARP: case MHP_BTN_SEQ: case MHP_BTN_PLAY: {
+        uint8_t t = (uint8_t)(btn_id - MHP_BTN_SAVE);
+        if (eng->project.tracks[t].mute) return 0u;
+        return (t == ui->selected_track) ? 2u : 1u;
+    }
     default: return 1u;
     }
 }

@@ -483,16 +483,18 @@ void mna_ui_on_button(mna_ui_t *ui, mna_engine_t *eng, uint16_t btn_id, bool pre
         ui->needs_full_redraw = true;
         break;
 
-    case MNA_BTN_SAVE: /* 8 SAVE tap -> Morph Track 1 timbre params via CAOS */
-    case MNA_BTN_ARP:  /* 9 ARP tap  -> Morph Track 2 timbre params via CAOS */
-    case MNA_BTN_SEQ:  /* 10 SEQ tap -> Morph Track 3 timbre params via CAOS */
-    case MNA_BTN_PLAY: { /* 11 PLAY tap -> Morph Track 4 timbre params via CAOS */
+    case MNA_BTN_SAVE: /* 8 SAVE tap -> Toggle Mute Track 1 */
+    case MNA_BTN_ARP:  /* 9 ARP tap  -> Toggle Mute Track 2 */
+    case MNA_BTN_SEQ:  /* 10 SEQ tap -> Toggle Mute Track 3 */
+    case MNA_BTN_PLAY: { /* 11 PLAY tap -> Toggle Mute Track 4 */
         uint8_t t = (uint8_t)(btn_id - MNA_BTN_SAVE);
-        ui->selected_track = t;
-        mna_gen_mutate_track_params(&eng->project, t, &eng->rng);
+        eng->project.tracks[t].mute ^= 1u;
         eng->dirty_gen++;
+        ui->needs_full_redraw = true;
         char buf[28];
-        snprintf(buf, sizeof(buf), "MORPH %s PARAMS", mna_track_short(t));
+        snprintf(buf, sizeof(buf), "%s %s",
+                 eng->project.tracks[t].mute ? "MUTE" : "UNMUTE",
+                 mna_track_short(t));
         set_toast(ui, buf);
         break;
     }
@@ -1315,8 +1317,11 @@ uint8_t mna_ui_btn_led(const mna_ui_t *ui, const mna_engine_t *eng, uint16_t btn
     case MNA_BTN_REC:  return (ui->page == MNA_PAGE_CHOP || ui->chop_key_mask != 0u) ? 3u : 1u;
     case MNA_BTN_SEL:  case MNA_BTN_ENV: case MNA_BTN_LFO: case MNA_BTN_EDIT:
         return ((uint8_t)(btn_id - MNA_BTN_SEL) == ui->selected_track) ? 3u : 1u;
-    case MNA_BTN_SAVE: case MNA_BTN_ARP: case MNA_BTN_SEQ: case MNA_BTN_PLAY:
-        return ((uint8_t)(btn_id - MNA_BTN_SAVE) == ui->selected_track) ? 2u : 1u;
+    case MNA_BTN_SAVE: case MNA_BTN_ARP: case MNA_BTN_SEQ: case MNA_BTN_PLAY: {
+        uint8_t t = (uint8_t)(btn_id - MNA_BTN_SAVE);
+        if (eng->project.tracks[t].mute) return 0u;
+        return (t == ui->selected_track) ? 2u : 1u;
+    }
     default: return 1u;
     }
 }

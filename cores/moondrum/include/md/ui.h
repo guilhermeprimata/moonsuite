@@ -20,6 +20,7 @@ typedef enum {
     MD_PAGE_VOICE,
     MD_PAGE_MIXER,
     MD_PAGE_CHOP,
+    MD_PAGE_STYLE,
     MD_PAGE_MAIN,
     MD_PAGE_FX,
     MD_PAGE_PERF,
@@ -36,9 +37,11 @@ typedef enum {
     MD_HOLD_NONE = 0,
     MD_HOLD_CHOP_ALL_100,
     MD_HOLD_NEW_FULL_BEAT,
-    MD_HOLD_OPEN_MAIN,
-    MD_HOLD_RANDOM_TRACK,
-    MD_HOLD_PATTERN_VAR
+    MD_HOLD_OPEN_MIXER,
+    MD_HOLD_PRESET_KICK,
+    MD_HOLD_PRESET_CLAP,
+    MD_HOLD_PRESET_RIDE,
+    MD_HOLD_PRESET_HATS
 } md_hold_action_t;
 
 typedef struct {
@@ -86,6 +89,12 @@ typedef struct {
     bool         arp_held;
     bool         arp_hold_fired;
     uint32_t     arp_hold_ms;
+    bool         save_held;
+    bool         save_hold_fired;
+    uint32_t     save_hold_ms;
+    bool         play_held;
+    bool         play_hold_fired;
+    uint32_t     play_hold_ms;
     bool         oct_minus_held;
     bool         oct_plus_held;
     bool         oct_combo_fired;

@@ -128,6 +128,7 @@ typedef struct {
     uint8_t            orig_warm[MD_NUM_TRACKS];
     int8_t             orig_tune[MD_NUM_TRACKS];
     uint8_t            orig_level[MD_NUM_TRACKS];
+    uint8_t            target_level[MD_NUM_TRACKS];
     md_part_t          orig_part_a;
 } md_automix_t;
 

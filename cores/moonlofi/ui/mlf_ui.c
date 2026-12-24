@@ -460,16 +460,18 @@ void mlf_ui_on_button(mlf_ui_t *ui, mlf_engine_t *eng, uint16_t btn_id, bool pre
         ui->needs_full_redraw = true;
         break;
 
-    case MLF_BTN_SAVE: /* 8 SAVE Tap: Morph Track 1 timbre params via CAOS */
-    case MLF_BTN_ARP:  /* 9 ARP Tap: Morph Track 2 timbre params */
-    case MLF_BTN_SEQ:  /* 10 SEQ Tap: Morph Track 3 timbre params */
-    case MLF_BTN_PLAY: { /* 11 PLAY Tap: Morph Track 4 timbre params */
+    case MLF_BTN_SAVE: /* 8 SAVE Tap: Toggle Mute Track 1 */
+    case MLF_BTN_ARP:  /* 9 ARP Tap: Toggle Mute Track 2 */
+    case MLF_BTN_SEQ:  /* 10 SEQ Tap: Toggle Mute Track 3 */
+    case MLF_BTN_PLAY: { /* 11 PLAY Tap: Toggle Mute Track 4 */
         uint8_t t = (uint8_t)(btn_id - MLF_BTN_SAVE);
-        ui->selected_track = t;
-        mlf_gen_mutate_track_params(&eng->project, t, &eng->rng);
+        eng->project.tracks[t].mute ^= 1u;
         eng->dirty_gen++;
+        ui->needs_full_redraw = true;
         char buf[32];
-        snprintf(buf, sizeof(buf), "MORPH %s PARAMS", mlf_track_short(t));
+        snprintf(buf, sizeof(buf), "%s %s",
+                 eng->project.tracks[t].mute ? "MUTE" : "UNMUTE",
+                 mlf_track_short(t));
         mlf_ui_toast(ui, buf);
         break;
     }
@@ -1291,8 +1293,11 @@ uint8_t mlf_ui_btn_led(const mlf_ui_t *ui, const mlf_engine_t *eng, uint16_t btn
     case MLF_BTN_REC:  return (ui->page == MLF_PAGE_CHOP || ui->chop_key_mask != 0u) ? 3u : 1u;
     case MLF_BTN_SEL:  case MLF_BTN_ENV: case MLF_BTN_LFO: case MLF_BTN_EDIT:
         return ((uint8_t)(btn_id - MLF_BTN_SEL) == ui->selected_track) ? 3u : 1u;
-    case MLF_BTN_SAVE: case MLF_BTN_ARP: case MLF_BTN_SEQ: case MLF_BTN_PLAY:
-        return ((uint8_t)(btn_id - MLF_BTN_SAVE) == ui->selected_track) ? 2u : 1u;
+    case MLF_BTN_SAVE: case MLF_BTN_ARP: case MLF_BTN_SEQ: case MLF_BTN_PLAY: {
+        uint8_t t = (uint8_t)(btn_id - MLF_BTN_SAVE);
+        if (eng->project.tracks[t].mute) return 0u;
+        return (t == ui->selected_track) ? 2u : 1u;
+    }
     default: return 1u;
     }
 }

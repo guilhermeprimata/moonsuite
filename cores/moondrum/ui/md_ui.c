@@ -17,7 +17,7 @@
 #define C_MUTED   0x738Eu /* Steel gray */
 
 static const char *k_pages[MD_PAGE_COUNT] = {
-    "SPLASH", "STEPS", "VOICE", "MIXER", "CHOP_FX", "MAIN", "FX", "PERF", "LIVE", "SONG", "LENGTH", "GLOBAL", "ABOUT", "SCOPE"
+    "SPLASH", "STEPS", "VOICE", "MIXER", "CHOP_FX", "STYLE", "MAIN", "FX", "PERF", "LIVE", "SONG", "LENGTH", "GLOBAL", "ABOUT", "SCOPE"
 };
 static const char *k_chars[MD_CHAR_COUNT] = { "808", "909", "HYB" };
 static const char *k_scales[MD_SCALE_COUNT] = { "1/16", "1/8T", "1/16T", "1/32" };
@@ -27,31 +27,9 @@ static const uint8_t k_live_mute_keys[4] = { 4, 6, 7, 9 };
 static const uint8_t k_live_solo_keys[4] = { 3, 5, 8, 10 };
 static const uint8_t k_len_presets[8] = { 4u, 8u, 12u, 16u, 24u, 32u, 48u, 64u };
 
-static bool is_chop_page(md_ui_page_t p)
-{
-    return (p == MD_PAGE_CHOP || p == MD_PAGE_MIXER || p == MD_PAGE_FX || p == MD_PAGE_LIVE);
-}
-
-static void clear_chop_keys(md_ui_t *ui, md_engine_t *eng)
-{
-    if (!ui || !eng) return;
-    if (ui->chop_key_mask != 0u || ui->chop_white < 16u || ui->chop_black < 11u) {
-        ui->chop_key_mask = 0u;
-        ui->chop_white = 255u;
-        ui->chop_black = 255u;
-        (void)md_engine_post_chop_keys(eng, 0u, 255u, 255u);
-    }
-}
-
 /* Physical M-VAVE FM-1 27-key layout (F3=0 .. G5=26):
  * 16 white keys (bottom row) = 16 step sequencer pads
  * 11 black keys (top row)    = OP1..OP6, PIT, GLO (8 instruments) + MONO (/2), POLY (x2), [last] (PAGE/MUTE) */
-static const uint8_t k_white_keys[16] = {
-    0u, 2u, 4u, 6u, 7u, 9u, 11u, 12u, 14u, 16u, 18u, 19u, 21u, 23u, 24u, 26u
-};
-static const uint8_t k_inst_keys[8] = {
-    1u, 3u, 5u, 8u, 10u, 13u, 15u, 17u
-};
 static const uint8_t k_inst_tracks[8] = {
     MD_TRK_BD, MD_TRK_CP, MD_TRK_SD, MD_TRK_CH,
     MD_TRK_OH, MD_TRK_CY, MD_TRK_CB, MD_TRK_RS
@@ -165,113 +143,6 @@ typedef struct {
 } md_track_recipe_t;
 
 /* 64 classic drum-machine recipes (8 per instrument) for OCT+ (new pattern) & OCT- (alter) */
-static const md_track_recipe_t k_inst_recipes[8][MD_RECIPES_PER_INST] = {
-    /* 0: KICK */
-    {
-        { "4-ON-FLOOR", "X...X...X...X..." },
-        { "ELECTRO",    "X.....x...x....." },
-        { "BOOM BAP",   "X..o...o..X....." },
-        { "SYNCOPATED", "X..x..X...x..o.." },
-        { "TWO-STEP",   "X.........X....." },
-        { "MIAMI BASS", "X..x..X..oX..o.." },
-        { "TECHNO DRV", "X...X...X...X.o." },
-        { "DUB 1-DROP", "........X......." }
-    },
-    /* 1: CLAP */
-    {
-        { "BACKBEAT",   "....X.......X..." },
-        { "GHOST TAIL", "....X.......X..o" },
-        { "DOUBLE 16",  "....X.......X.x." },
-        { "SYNC POP",   "....x..o....X..." },
-        { "HALF-TIME",  "........X......." },
-        { "LATIN SYNC", "...x..x.....x..o" },
-        { "TRAP ROLL",  "....X.......X.2." },
-        { "OFFBEAT",    "..x...x...x...x." }
-    },
-    /* 2: SNARE */
-    {
-        { "BACKBEAT",   "....X.......X..." },
-        { "BREAKBEAT",  "....X..o.o..X..o" },
-        { "BOOM BAP",   "....X.......X.o." },
-        { "GHOST FUNK", ".o..X..o.o..X..." },
-        { "D&B 2-STEP", "....X......oX..." },
-        { "MARCH ROLL", "....X.......X.f." },
-        { "HALF-TIME",  "........X.....o." },
-        { "CLUB FILL",  "....X.......x2x2" }
-    },
-    /* 3: CL.HAT */
-    {
-        { "8TH PULSE",  "x.x.x.x.x.x.x.x." },
-        { "16TH DRIVE", "xoxXxoxXxoxXxoxX" },
-        { "OFFBEAT",    "..x...x...x...x." },
-        { "TRAP RATCH", "xxxx2xxx2xxx2x4x" },
-        { "SWING SKIP", "x.oxx.oxx.oxx.ox" },
-        { "HOUSE 16S",  "x.o.x.o.x.o.x.o." },
-        { "GALLOP",     "x.xxx.xxx.xxx.xx" },
-        { "MINIMAL",    "x...o.x.x...o.x." }
-    },
-    /* 4: OP.HAT */
-    {
-        { "HOUSE OFF",  "..X...X...X...X." },
-        { "UPBEAT 8",   "..o.......o....." },
-        { "LAST STEP",  "..............X." },
-        { "SYNC LIFT",  "......X.......X." },
-        { "TECHNO OFF", "..x...x...x...x." },
-        { "DOUBLE OP",  "..o...X...o...X." },
-        { "DISCO",      "..x...x...x..ox." },
-        { "SPARSE",     "..........o....." }
-    },
-    /* 5: RIDE */
-    {
-        { "8TH RIDE",   "x.o.x.o.x.o.x.o." },
-        { "TECHNO OFF", "..X...X...X...X." },
-        { "JAZZ SPANG", "X...x..oX...x..o" },
-        { "4-FLOOR RD", "X...X...X...X..." },
-        { "16TH SHIM",  "xoxoxoxoxoxoxoxo" },
-        { "BELL SYNC",  "X..o..x...X..o.." },
-        { "HALF BAR",   "X.......X......." },
-        { "DRIVE BELL", "x.X.x.X.x.X.x.X." }
-    },
-    /* 6: CRASH */
-    {
-        { "BAR 1 HIT",  "X..............." },
-        { "1 & 9 HIT",  "X.......x......." },
-        { "BUILD END",  "..............X." },
-        { "OFF CRASH",  "....X..........." },
-        { "HALFTIME",   "........X......." },
-        { "DOUBLE 1",   "X.o............." },
-        { "SYNC PEAK",  "X.........o....." },
-        { "ACCENT 1&5", "X...o..........." }
-    },
-    /* 7: RIM */
-    {
-        { "SON CLAVE",  "X..x..x...x.x..." },
-        { "BOSSA CLV",  "X..x..x...x..x.." },
-        { "DUB 1-DROP", "........X......." },
-        { "AFRO 3-2",   "X..x..x.x..x..x." },
-        { "TECHNO RIM", ".o....x...o....x" },
-        { "OFFBEAT",    "...o.......o...." },
-        { "SYNC TICK",  "..x..o..x..o..x." },
-        { "MINIMAL",    "....o.......x..." }
-    }
-};
-
-static int key_to_white_idx(uint16_t key_id)
-{
-    for (int i = 0; i < 16; ++i) {
-        if (k_white_keys[i] == key_id) return i;
-    }
-    return -1;
-}
-
-static int key_to_inst_idx(uint16_t key_id)
-{
-    for (int i = 0; i < 8; ++i) {
-        if (k_inst_keys[i] == key_id) return i;
-    }
-    return -1;
-}
-
 static int track_to_inst_idx(uint8_t trk)
 {
     for (int i = 0; i < 8; ++i) {
@@ -330,213 +201,18 @@ static void write_recipe_to_track(md_part_t *pt, uint8_t trk, const char *pat16,
     }
 }
 
-static void generate_random_track(md_ui_t *ui, md_engine_t *eng);
-
-static void apply_new_track_recipe(md_ui_t *ui, md_engine_t *eng)
-{
-    uint8_t pat = eng->project.active_pattern % MD_MAX_PATTERNS;
-    md_part_t *pt = &eng->project.patterns[pat].parts[ui->edit_part & 1u];
-    uint8_t trk = ui->selected_track % MD_NUM_TRACKS;
-    int inst = track_to_inst_idx(trk);
-    md_engine_save_undo(eng, ui->edit_part);
-    if (inst >= 0) {
-        uint8_t ridx = (uint8_t)((ui->track_recipe_idx[trk] + 1u) % MD_RECIPES_PER_INST);
-        ui->track_recipe_idx[trk] = ridx;
-        const md_track_recipe_t *rec = &k_inst_recipes[inst][ridx];
-        uint8_t ef = (trk == MD_TRK_CP || trk == MD_TRK_CB) ? MD_STEP_SEND_REV
-                   : ((trk == MD_TRK_RS) ? MD_STEP_SEND_DLY : 0u);
-        write_recipe_to_track(pt, trk, rec->steps16, ef);
-        char tbuf[32];
-        snprintf(tbuf, sizeof(tbuf), "NEW %s: %s", k_inst_short[inst], rec->name);
-        md_ui_toast(ui, tbuf);
-    } else {
-        generate_random_track(ui, eng);
-        md_ui_toast(ui, "NEW TRACK PATTERN");
-    }
-}
-
-static void alter_current_track_pattern(md_ui_t *ui, md_engine_t *eng)
-{
-    uint8_t pat = eng->project.active_pattern % MD_MAX_PATTERNS;
-    md_part_t *pt = &eng->project.patterns[pat].parts[ui->edit_part & 1u];
-    uint8_t trk = ui->selected_track % MD_NUM_TRACKS;
-    uint8_t tlen = pt->track_len[trk];
-    if (tlen < 4u || tlen > MD_MAX_STEPS) tlen = 8u;
-    int inst = track_to_inst_idx(trk);
-    const char *sname = (inst >= 0) ? k_inst_short[inst] : md_track_name(trk, eng->project.voices[trk].alt_voice != 0u);
-
-    md_engine_save_undo(eng, ui->edit_part);
-
-    /* Ensure track has a recipe base if completely empty before altering */
-    uint32_t active_hits = 0u;
-    for (uint8_t s = 0u; s < tlen; ++s) {
-        if (md_step_vel(pt->grid[trk][s]) > 0u) active_hits++;
-    }
-    if (active_hits == 0u && inst >= 0) {
-        const md_track_recipe_t *rec = &k_inst_recipes[inst][ui->track_recipe_idx[trk] % MD_RECIPES_PER_INST];
-        write_recipe_to_track(pt, trk, rec->steps16, 0u);
-    }
-
-    uint8_t mode = ui->track_var_idx[trk] % 6u;
-    ui->track_var_idx[trk] = (uint8_t)((mode + 1u) % 6u);
-    const char *mlbl = "+SYNC";
-
-    if (mode == 0u) {
-        /* +SYNC: add classic syncopated pickup/offbeat hit */
-        mlbl = "+SYNC";
-        uint8_t p = (uint8_t)((tlen >= 8u ? 6u : 3u) % tlen);
-        if (md_step_vel(pt->grid[trk][p]) == 0u) pt->grid[trk][p] = md_make_step(94u, 0u, 1u, 100u, 0u);
-        else pt->grid[trk][(uint8_t)((tlen - 2u) % tlen)] = md_make_step(88u, 0u, 1u, 100u, 0u);
-    } else if (mode == 1u) {
-        /* +GHOST: add subtle ghost hit before turnaround */
-        mlbl = "+GHOST";
-        uint8_t p = (uint8_t)(tlen - 1u);
-        pt->grid[trk][p] = md_make_step(64u, 0u, 1u, 90u, 0u);
-    } else if (mode == 2u) {
-        /* +ACC: boost accents on strong offbeats / downbeats */
-        mlbl = "+ACCENT";
-        for (uint8_t s = 0u; s < tlen; ++s) {
-            uint8_t v = md_step_vel(pt->grid[trk][s]);
-            if (v > 0u && ((s & 3u) == 0u || (s & 3u) == 2u)) {
-                uint8_t fl = (uint8_t)((pt->grid[trk][s].vel_flags & 0xF0u) ^ MD_STEP_ACCENT);
-                pt->grid[trk][s] = md_make_step(118u, fl, md_step_ratchet(pt->grid[trk][s]), 100u, 0u);
-            }
-        }
-    } else if (mode == 3u) {
-        /* +ROLL: rhythmic 2x ratchet or flam fill on final step */
-        mlbl = "+ROLL";
-        uint8_t p = (uint8_t)(tlen - 1u);
-        if (trk == MD_TRK_SD || trk == MD_TRK_CP) {
-            pt->grid[trk][p] = md_make_step(104u, MD_STEP_FLAM, 1u, 100u, 0u);
-        } else {
-            pt->grid[trk][p] = md_make_step(96u, 0u, 2u, 100u, 0u);
-        }
-    } else if (mode == 4u) {
-        /* SHIFT: rotate track +1 step for instant polymetric groove shift */
-        mlbl = "SHIFT+1";
-        md_part_rotate(pt, trk, 1);
-    } else {
-        /* BLEND: combine with next recipe's offbeat hits */
-        mlbl = "BLEND";
-        if (inst >= 0) {
-            uint8_t next_r = (uint8_t)((ui->track_recipe_idx[trk] + 1u) % MD_RECIPES_PER_INST);
-            const char *p2 = k_inst_recipes[inst][next_r].steps16;
-            for (uint8_t s = 0u; s < tlen; ++s) {
-                if ((s & 1u) == 1u && p2[s % 16u] != '.') {
-                    pt->grid[trk][s] = md_make_step(86u, 0u, 1u, 100u, 0u);
-                }
-            }
-        }
-    }
-
-    char tbuf[32];
-    snprintf(tbuf, sizeof(tbuf), "ALT %s: %s", sname, mlbl);
-    md_ui_toast(ui, tbuf);
-}
-
-static void set_global_loop_len_pow2(md_ui_t *ui, md_engine_t *eng, bool mult_up)
-{
-    uint8_t pat = eng->project.active_pattern % MD_MAX_PATTERNS;
-    md_part_t *pt = &eng->project.patterns[pat].parts[ui->edit_part & 1u];
-    uint8_t cur = pt->steps;
-    if (cur < 4u) cur = 4u;
-    if (cur > 32u) cur = 32u;
-
-    uint8_t next = cur;
-    if (mult_up) {
-        if (cur < 8u) next = 8u;
-        else if (cur < 16u) next = 16u;
-        else next = 32u;
-        if (next > cur) {
-            /* If the newly revealed half is empty across all tracks, mirror the first half */
-            bool second_empty = true;
-            for (uint8_t t = 0u; t < MD_NUM_TRACKS && second_empty; ++t) {
-                for (uint8_t s = cur; s < next; ++s) {
-                    if (md_step_vel(pt->grid[t][s]) > 0u) { second_empty = false; break; }
-                }
-            }
-            if (second_empty) {
-                for (uint8_t t = 0u; t < MD_NUM_TRACKS; ++t) {
-                    for (uint8_t s = 0u; s < cur && (uint32_t)cur + s < next; ++s) {
-                        pt->grid[t][cur + s] = pt->grid[t][s];
-                    }
-                }
-            }
-        }
-    } else {
-        if (cur > 16u) next = 16u;
-        else if (cur > 8u) next = 8u;
-        else next = 4u;
-    }
-
-    pt->steps = next;
-    for (uint8_t t = 0u; t < MD_NUM_TRACKS; ++t) {
-        pt->track_len[t] = next;
-    }
-    if (next <= 16u) {
-        ui->step_page = 0u;
-    } else if (ui->step_page > 1u) {
-        ui->step_page = 1u;
-    }
-    char tbuf[32];
-    snprintf(tbuf, sizeof(tbuf), "LOOP: %u STEPS", (unsigned)next);
-    md_ui_toast(ui, tbuf);
-}
 
 uint8_t md_ui_key_led(const md_ui_t *ui, const md_engine_t *eng, uint16_t raw_key)
 {
     if (!ui || !eng || raw_key >= 27u) return 0u;
+    if (ui->page == MD_PAGE_SPLASH || ui->page == MD_PAGE_SCREENSAVER) return 0u;
 
-    /* On CHOP_FX, MIXER, FX, and LIVE pages: all 27 keys show Live CHOP performance LEDs! */
-    if (is_chop_page(ui->page)) {
-        if ((ui->chop_key_mask & (1u << raw_key)) != 0u) return 3u;
-        int8_t wi = md_chop_key_to_white(raw_key);
-        if (wi >= 0) return (ui->chop_white < 16u) ? 2u : 1u;
-        int8_t bi = md_chop_key_to_black(raw_key);
-        if (bi >= 0) return (ui->chop_black < 11u) ? 2u : 0u;
-        return 0u;
-    }
-
-    uint8_t pat = eng->project.active_pattern % MD_MAX_PATTERNS;
-    const md_part_t *pt = &eng->project.patterns[pat].parts[ui->edit_part & 1u];
-    uint8_t trk = ui->selected_track % MD_NUM_TRACKS;
-    uint8_t tlen = pt->track_len[trk] ? pt->track_len[trk] : 8u;
-
-    /* 16 white keys = 16-step sequencer LEDs */
-    int wi = key_to_white_idx(raw_key);
-    if (wi >= 0) {
-        uint8_t sidx = (uint8_t)((ui->step_page & 1u) * 16u + (uint8_t)wi);
-        if (sidx >= tlen) return 0u;
-        uint8_t play_step = eng->seq.running
-            ? (uint8_t)((eng->seq.count > 0u ? (eng->seq.count - 1u) : 0u) % tlen)
-            : 255u;
-        if (sidx == play_step) return 3u;
-        return md_step_vel(pt->grid[trk][sidx]) ? 2u : 0u;
-    }
-
-    /* 8 black instrument keys (OP1..GLO): selected=3, sounding=2, unmuted=1, muted=0 */
-    int inst = key_to_inst_idx(raw_key);
-    if (inst >= 0) {
-        uint8_t itrk = k_inst_tracks[inst];
-        bool muted = (eng->project.mute_mask & (1u << itrk)) != 0u;
-        if (ui->page_mute_held) {
-            return muted ? 0u : 3u; /* Hold-mute view: lit = audible, dark = muted */
-        }
-        if (itrk == trk) return muted ? 1u : 3u;
-        if (muted) return 0u;
-        return (eng->mixer.peak[itrk] > 0.08f) ? 2u : 1u;
-    }
-
-    /* MONO / POLY loop-length LEDs */
-    if (raw_key == MD_KEY_MONO) return (pt->steps > 4u) ? 1u : 0u;
-    if (raw_key == MD_KEY_POLY) return (pt->steps < 32u) ? 1u : 0u;
-
-    /* Last black key (PAGE 17-32 / HOLD MUTE) */
-    if (raw_key == MD_KEY_PAGE_MUTE) {
-        if (ui->page_mute_held) return 3u;
-        if (pt->steps > 16u) return (ui->step_page & 1u) ? 3u : 1u;
-        return 0u;
-    }
+    /* 27-Key Live CHOP Performance LEDs across all active pages */
+    if ((ui->chop_key_mask & (1u << raw_key)) != 0u) return 3u;
+    int8_t wi = md_chop_key_to_white(raw_key);
+    if (wi >= 0) return (ui->chop_white < 16u) ? 2u : 1u;
+    int8_t bi = md_chop_key_to_black(raw_key);
+    if (bi >= 0) return (ui->chop_black < 11u) ? 2u : 0u;
     return 0u;
 }
 
@@ -555,6 +231,7 @@ static void sync_part_steps(md_part_t *pt)
 static bool any_hold_active(const md_ui_t *ui)
 {
     return ui->rec_held || ui->glo_held || ui->home_held || ui->seq_held || ui->arp_held
+        || ui->save_held || ui->play_held
         || ui->oct_minus_held || ui->oct_plus_held || ui->page_mute_held;
 }
 
@@ -799,153 +476,204 @@ static void fill_random_track_once(md_part_t *pt, uint8_t trk, uint8_t dens, uin
     }
 }
 
-static void generate_random_track(md_ui_t *ui, md_engine_t *eng)
+/* ---------- Curated Community-Approved Style Patterns & Element Randomizer ---------- */
+
+static const char * const k_style_kicks[MD_STYLE_COUNT][6] = {
+    /* ACID HOUSE */
+    { "X...X...X...X...", "X...X...X...X.o.", "X..oX...X...X...", "X...X..oX...X.o.", "X.o.X...X.o.X..o", "X...X.o.X..oX.o." },
+    /* PROG HOUSE */
+    { "X...X...X...X...", "X...X...X..oX...", "X...X...X...X..o", "X..oX..oX...X...", "X...X.o.X...X.o.", "X..oX...X.o.X.o." },
+    /* HIPHOP */
+    { "X..o....X.o.....", "X.....o.X..o....", "X..o..o...X..o..", "X.o...X...o.X...", "X..2....X..o..o.", "X.o..o..X.o.X..o" },
+    /* BOOM BAP */
+    { "X..o..X...X.o...", "X.....o.X.o.....", "X..o....X.o..o..", "X.o...o.X..o....", "X..o..X..oX..o..", "X.o..oX...o.X.o." },
+    /* LOFI */
+    { "X.......X..o....", "X.....o.X.......", "X..o....o.X.....", "X.......X.o..o..", "X..o..o...o.X...", "X.o.....X..o..o." },
+    /* TRANCE */
+    { "X...X...X...X...", "X...X...X...X..o", "X...X..oX...X...", "X.o.X...X.o.X...", "X..oX..oX..oX..o", "X.o.X.o.X.o.X.2." },
+    /* TECHNO */
+    { "X...X...X...X...", "X...X..oX...X...", "X..oX...X..oX...", "X.o.X...X...X.o.", "X..oX.o.X..oX.o.", "X.o.X.o.X.o.X.o." },
+    /* DNB / JUNGLE */
+    { "X.........X.....", "X.......o.X.....", "X..o......X.....", "X.........X..o..", "X..o....o.X..o..", "X.o...o...X.o.o." }
+};
+
+static const char * const k_style_hats[MD_STYLE_COUNT][6] = {
+    /* ACID HOUSE */
+    { "..X...X...X...X.", "x.X.x.X.x.X.x.X.", "Xox.Xox.Xox.Xox.", "XoxoXoxoXoxoXoxo", "Xox2Xox.Xox2Xox4", "X2o4Xox2X2o4Xox2" },
+    /* PROG HOUSE */
+    { "..X...X...X...X.", "x.x.x.x.x.x.x.x.", "X.o.X.o.X.o.X.o.", "Xox.Xox.Xox.Xox.", "XoxoXoxoXoxoXox2", "X2xoXoxoX2xoXox4" },
+    /* HIPHOP */
+    { "x.x.x.x.x.x.x.x.", "X.x.X.x.X.x.X.x.", "x.x.x.2.x.x.x.2.", "Xox2Xox.Xox2Xox4", "X2x4Xox2X2x4X2x4", "X4x2X4x2Xox4X4x2" },
+    /* BOOM BAP */
+    { "x.x.x.x.x.x.x.x.", "X.o.X.o.X.o.X.o.", "x.x.x.x.x.o.x.x.", "Xox.Xox.Xox.Xox.", "XoxoXox.XoxoXox2", "Xox2XoxoXox2Xox2" },
+    /* LOFI */
+    { "x...x...x...x...", "x.o.x.o.x.o.x.o.", "x.x.x.o.x.x.x.o.", "o.x.o.x.o.x.o.2.", "x.o.x.x.o.x.x.o.", "x.2.o.x.x.o.2.o." },
+    /* TRANCE */
+    { "..X...X...X...X.", "x.X.x.X.x.X.x.X.", "XoxoXoxoXoxoXoxo", "Xox2Xox2Xox2Xox2", "X2x2X2x2X2x2X2x4", "X4x2X4x2X4x2X4x4" },
+    /* TECHNO */
+    { "..X...X...X...X.", "xoxoxoxoxoxoxoxo", "X.X.X.X.X.X.X.X.", "Xox.Xox.Xox.Xox2", "X2o.Xox2X2o.Xox4", "X4o2X4o2X4o2X4o2" },
+    /* DNB / JUNGLE */
+    { "x.x.x.x.x.x.x.x.", "Xox.Xox.Xox.Xox.", "XoxoXoxoXoxoXoxo", "Xox2XoxoXox2Xox2", "X2x2Xox4X2x2Xox4", "X4x2X2x4X4x2X4x4" }
+};
+
+static const char * const k_curated_claps[6] = {
+    "....X.......X...", "....X.......X..o", "....X..o....X...",
+    "....X.......f...", "....X..o....X.o.", "....f.....o.X..o"
+};
+
+static const char * const k_curated_rides[6] = {
+    "x...x...x...x...", "..x...x...x...x.", "x.o.x.o.x.o.x.o.",
+    "x.x.x.x.x.x.x.x.", "X.o.x.o.X.o.x.2.", "x.2.x.o.x.2.x.o."
+};
+
+static const char * const k_curated_snares[4] = {
+    "....X.......X...", "....X..o..o.X...", "....X.....o.X..o", "....f..o....X.2."
+};
+
+static uint8_t pick_crazy_index(uint8_t crazy_pct, uint32_t *rng)
 {
-    uint8_t pat = eng->project.active_pattern % MD_MAX_PATTERNS;
-    md_part_t *pt = &eng->project.patterns[pat].parts[ui->edit_part & 1u];
-    uint8_t trk = ui->selected_track % MD_NUM_TRACKS;
-    uint8_t dens = ui->rand_density_pct;
-    if (dens < 10u) dens = 10u;
-    if (dens > 100u) dens = 100u;
-
-    md_step_t prev[MD_MAX_STEPS];
-    memcpy(prev, pt->grid[trk], sizeof(prev));
-
-    for (unsigned attempt = 0u; attempt < 4u; ++attempt) {
-        uint32_t rng = ui_next_seed(ui, eng);
-        fill_random_track_once(pt, trk, dens, &rng);
-        if (memcmp(prev, pt->grid[trk], sizeof(prev)) != 0) break;
-    }
-    ui->needs_full_redraw = true;
+    /* Map 0..100% into curated pool tiers (0..1 calm, 1..3 groovy, 3..5 crazy!) */
+    uint8_t lo = 0u, hi = 1u;
+    if (crazy_pct >= 70u)      { lo = 3u; hi = 5u; }
+    else if (crazy_pct >= 35u) { lo = 1u; hi = 4u; }
+    else                       { lo = 0u; hi = 2u; }
+    uint8_t span = (uint8_t)(hi - lo + 1u);
+    return (uint8_t)(lo + (prng_next(rng) % span));
 }
 
-static void generate_pattern_variation(md_ui_t *ui, md_engine_t *eng)
+static void generate_style_kick(md_part_t *pt, uint8_t style, uint8_t crazy_kicks, uint32_t *rng)
 {
-    uint8_t pat = eng->project.active_pattern % MD_MAX_PATTERNS;
-    md_part_t *pt = &eng->project.patterns[pat].parts[ui->edit_part & 1u];
+    uint8_t st = style % MD_STYLE_COUNT;
+    uint8_t idx = pick_crazy_index(crazy_kicks, rng);
+    write_recipe_to_track(pt, MD_TRK_BD, k_style_kicks[st][idx], 0u);
+}
+
+static void generate_style_hats(md_part_t *pt, uint8_t style, uint8_t crazy_hats, uint8_t density, uint32_t *rng)
+{
+    uint8_t st = style % MD_STYLE_COUNT;
+    uint8_t idx = pick_crazy_index(crazy_hats, rng);
+    write_recipe_to_track(pt, MD_TRK_CH, k_style_hats[st][idx], 0u);
+
+    /* Open hat complements closed hat based on style & density */
+    memset(pt->grid[MD_TRK_OH], 0, sizeof(pt->grid[MD_TRK_OH]));
+    uint8_t tlen = pt->track_len[MD_TRK_OH];
+    if (tlen < 4u || tlen > MD_MAX_STEPS) tlen = 16u;
+    bool four_on_floor = (st == MD_STYLE_ACID_HOUSE || st == MD_STYLE_PROG_HOUSE ||
+                          st == MD_STYLE_TRANCE || st == MD_STYLE_TECHNO);
+    if (four_on_floor) {
+        for (uint8_t s = 2u; s < tlen; s += 4u) {
+            if (prng_pct(rng) <= (uint32_t)(density + 25u)) {
+                pt->grid[MD_TRK_OH][s] = md_make_step(94u, MD_STEP_ACCENT, 1u, 100u, 0u);
+            }
+        }
+    } else if (density >= 30u) {
+        uint8_t s1 = (uint8_t)(6u % tlen);
+        uint8_t s2 = (uint8_t)(14u % tlen);
+        pt->grid[MD_TRK_OH][s1] = md_make_step(86u, 0u, 1u, 90u, 0u);
+        if (crazy_hats >= 45u) {
+            pt->grid[MD_TRK_OH][s2] = md_make_step(82u, 0u, 1u, 85u, 0u);
+        }
+    }
+}
+
+static void generate_style_clap(md_part_t *pt, uint8_t density, uint32_t *rng)
+{
+    uint8_t max_i = (density >= 60u) ? 6u : 3u;
+    uint8_t idx = (uint8_t)(prng_next(rng) % max_i);
+    write_recipe_to_track(pt, MD_TRK_CP, k_curated_claps[idx], MD_STEP_SEND_REV);
+}
+
+static void generate_style_ride(md_part_t *pt, uint8_t density, uint32_t *rng)
+{
+    uint8_t max_i = (density >= 60u) ? 6u : 3u;
+    uint8_t idx = (uint8_t)(prng_next(rng) % max_i);
+    write_recipe_to_track(pt, MD_TRK_CY, k_curated_rides[idx], MD_STEP_SEND_REV);
+}
+
+static void randomize_element_preset(md_ui_t *ui, md_engine_t *eng, uint8_t trk, const char *label)
+{
     uint32_t rng = ui_next_seed(ui, eng);
-    uint32_t mutations = 0u;
-
-    for (uint8_t t = 0u; t < MD_NUM_TRACKS; ++t) {
-        uint8_t tlen = pt->track_len[t];
-        if (tlen < 1u || tlen > MD_MAX_STEPS) tlen = 16u;
-
-        uint8_t orig_active = 0u;
-        for (uint8_t s = 0u; s < tlen; ++s) {
-            if (md_step_vel(pt->grid[t][s]) > 0u) orig_active++;
-        }
-
-        if (orig_active == 0u) {
-            /* Lightly sprinkle 1..2 subtle fill/accent hits on ~25% of empty tracks */
-            if (prng_pct(&rng) < 25u) {
-                uint8_t n = (uint8_t)(1u + (prng_next(&rng) % 2u));
-                for (uint8_t k = 0u; k < n; ++k) {
-                    uint8_t pos = (uint8_t)(prng_next(&rng) % tlen);
-                    uint8_t vel = (uint8_t)(64u + (prng_next(&rng) % 34u));
-                    uint8_t fl = (t == MD_TRK_RS || t == MD_TRK_CB) ? MD_STEP_SEND_DLY : 0u;
-                    pt->grid[t][pos] = md_make_step(vel, fl, 1u, 90u, 0u);
-                    mutations++;
-                }
-            }
-            continue;
-        }
-
-        md_step_t src[MD_MAX_STEPS];
-        memcpy(src, pt->grid[t], sizeof(src));
-
-        for (uint8_t s = 0u; s < tlen; ++s) {
-            md_step_t st = src[s];
-            uint8_t vel = md_step_vel(st);
-            uint8_t m = (uint8_t)(s % 16u);
-            bool anchor = (t == MD_TRK_BD && m == 0u)
-                       || ((t == MD_TRK_SD || t == MD_TRK_CP) && (m == 4u || m == 12u));
-
-            if (vel > 0u) {
-                uint32_t roll = prng_pct(&rng);
-                if (anchor) {
-                    /* Preserve backbone anchors; only occasional articulation spice */
-                    if (roll < 15u) {
-                        uint8_t fl = (uint8_t)(st.vel_flags & 0xF0u);
-                        if (t == MD_TRK_SD && prng_pct(&rng) < 50u) fl ^= MD_STEP_FLAM;
-                        else fl ^= MD_STEP_ACCENT;
-                        pt->grid[t][s] = md_make_step(vel, fl, md_step_ratchet(st), md_step_prob(st), md_step_cond(st));
-                        mutations++;
-                    }
-                } else if (roll < 14u) {
-                    /* Shift hit by +/-1 into an empty neighbor or drop it */
-                    int dir = (prng_next(&rng) & 1u) ? 1 : -1;
-                    uint8_t dst = (uint8_t)(((int)s + dir + (int)tlen) % (int)tlen);
-                    if (md_step_vel(pt->grid[t][dst]) == 0u) {
-                        pt->grid[t][dst] = st;
-                        pt->grid[t][s] = md_make_step(0u, 0u, 1u, 100u, 0u);
-                    } else {
-                        pt->grid[t][s] = md_make_step(0u, 0u, 1u, 100u, 0u);
-                    }
-                    mutations++;
-                } else if (roll < 30u) {
-                    /* Tweak velocity, accent, flam, ratchet, or probability */
-                    uint8_t fl = (uint8_t)(st.vel_flags & 0xF0u);
-                    uint8_t r = md_step_ratchet(st);
-                    uint8_t pr = md_step_prob(st);
-                    int nv = (int)vel + ((prng_next(&rng) & 1u) ? 16 : -16);
-                    if (nv < 40) nv = 40;
-                    if (nv > 127) nv = 127;
-                    uint32_t kind = prng_next(&rng) % 4u;
-                    if (kind == 0u) fl ^= MD_STEP_ACCENT;
-                    else if (kind == 1u && (t == MD_TRK_SD || t == MD_TRK_LT || t == MD_TRK_MT || t == MD_TRK_HT)) fl ^= MD_STEP_FLAM;
-                    else if (kind == 2u && (t == MD_TRK_CH || t == MD_TRK_SD)) r = (r == 1u) ? 2u : 1u;
-                    else pr = (pr == 100u) ? 80u : 100u;
-                    pt->grid[t][s] = md_make_step((uint8_t)nv, fl, r, pr, md_step_cond(st));
-                    mutations++;
-                }
-            } else {
-                /* Rest step on an active track: ~10% chance to add a ghost/syncopated hit */
-                if (prng_pct(&rng) < 10u && md_step_vel(pt->grid[t][s]) == 0u) {
-                    uint8_t gvel = (uint8_t)(52u + (prng_next(&rng) % 36u));
-                    uint8_t r = (t == MD_TRK_CH && prng_pct(&rng) < 20u) ? 2u : 1u;
-                    uint8_t pr = (prng_pct(&rng) < 35u) ? 80u : 100u;
-                    pt->grid[t][s] = md_make_step(gvel, 0u, r, pr, 0u);
-                    mutations++;
-                }
-            }
-        }
+    int inst = track_to_inst_idx(trk);
+    if (inst >= 0) {
+        uint8_t next_p = (uint8_t)((eng->project.voices[trk].preset_idx + 1u + (prng_next(&rng) % (MD_PRESETS_PER_INST - 1u))) % MD_PRESETS_PER_INST);
+        apply_inst_preset(eng, inst, next_p);
     }
-
-    /* Guarantee visible variation even on very sparse patterns */
-    if (mutations < 2u) {
-        uint8_t trk = (uint8_t)(prng_next(&rng) % MD_NUM_TRACKS);
-        uint8_t tlen = pt->track_len[trk] ? pt->track_len[trk] : 16u;
-        uint8_t p1 = (uint8_t)(prng_next(&rng) % tlen);
-        uint8_t p2 = (uint8_t)((p1 + 3u) % tlen);
-        pt->grid[trk][p1] = md_make_step(88u, MD_STEP_ACCENT, 1u, 100u, 0u);
-        pt->grid[trk][p2] = md_make_step(72u, 0u, 2u, 90u, 0u);
-    }
+    md_voice_params_t *vp = &eng->project.voices[trk];
+    int dtune = (int)(prng_next(&rng) % 7u) - 3;
+    int nt = (int)vp->tune + dtune;
+    vp->tune  = (int8_t)(nt < -18 ? -18 : (nt > 18 ? 18 : nt));
+    vp->decay = (uint8_t)(25u + (prng_next(&rng) % 65u));
+    vp->tone  = (uint8_t)(30u + (prng_next(&rng) % 65u));
+    vp->warm  = (uint8_t)(10u + (prng_next(&rng) % 60u));
+    ui->selected_track = trk;
     ui->needs_full_redraw = true;
+    char buf[32];
+    snprintf(buf, sizeof(buf), "NEW %s SOUND", label);
+    md_ui_toast(ui, buf);
 }
 
 static void generate_full_kit_beat(md_ui_t *ui, md_engine_t *eng)
 {
     uint8_t pat = eng->project.active_pattern % MD_MAX_PATTERNS;
     md_part_t *pt = &eng->project.patterns[pat].parts[ui->edit_part & 1u];
-    uint8_t dens = ui->rand_density_pct;
+    uint8_t style = eng->project.style % MD_STYLE_COUNT;
+    uint8_t crazy_hats = eng->project.crazy_hats;
+    uint8_t crazy_kicks = eng->project.crazy_kicks;
+    uint8_t dens = eng->project.density;
     if (dens < 10u) dens = 10u;
     if (dens > 100u) dens = 100u;
 
     uint32_t rng = ui_next_seed(ui, eng);
-    /* Generate fresh musical grooves across all 8 core kit instruments */
-    for (int ii = 0; ii < 8; ++ii) {
-        uint8_t trk = k_inst_tracks[ii];
-        fill_random_track_once(pt, trk, dens, &rng);
+
+    /* Apply style-authentic swing & kit character */
+    if (style == MD_STYLE_BOOM_BAP)      eng->project.swing = 62u;
+    else if (style == MD_STYLE_HIPHOP)   eng->project.swing = 58u;
+    else if (style == MD_STYLE_LOFI)     eng->project.swing = 60u;
+    else if (style == MD_STYLE_DNB)      eng->project.swing = 52u;
+    else                                 eng->project.swing = 52u;
+
+    generate_style_kick(pt, style, crazy_kicks, &rng);
+    generate_style_hats(pt, style, crazy_hats, dens, &rng);
+    generate_style_clap(pt, dens, &rng);
+
+    /* Snare layered with density */
+    if (dens >= 25u) {
+        uint8_t sidx = (uint8_t)(prng_next(&rng) % 4u);
+        write_recipe_to_track(pt, MD_TRK_SD, k_curated_snares[sidx], MD_STEP_SEND_REV);
+    } else {
+        memset(pt->grid[MD_TRK_SD], 0, sizeof(pt->grid[MD_TRK_SD]));
     }
-    /* Keep toms clean so the 8-instrument kit groove punches clearly */
-    memset(pt->grid[MD_TRK_LT], 0, sizeof(pt->grid[MD_TRK_LT]));
-    memset(pt->grid[MD_TRK_MT], 0, sizeof(pt->grid[MD_TRK_MT]));
-    memset(pt->grid[MD_TRK_HT], 0, sizeof(pt->grid[MD_TRK_HT]));
+
+    /* Ride & Perc layers scaled by Density */
+    if (dens >= 40u) {
+        generate_style_ride(pt, dens, &rng);
+    } else {
+        memset(pt->grid[MD_TRK_CY], 0, sizeof(pt->grid[MD_TRK_CY]));
+    }
+
+    if (dens >= 55u) {
+        fill_random_track_once(pt, MD_TRK_RS, (uint8_t)(dens / 2u), &rng);
+        fill_random_track_once(pt, MD_TRK_CB, (uint8_t)(dens / 2u), &rng);
+    } else {
+        memset(pt->grid[MD_TRK_RS], 0, sizeof(pt->grid[MD_TRK_RS]));
+        memset(pt->grid[MD_TRK_CB], 0, sizeof(pt->grid[MD_TRK_CB]));
+    }
+
+    if (dens >= 78u) {
+        fill_random_track_once(pt, MD_TRK_LT, (uint8_t)(dens / 3u), &rng);
+        fill_random_track_once(pt, MD_TRK_MT, (uint8_t)(dens / 3u), &rng);
+        memset(pt->grid[MD_TRK_HT], 0, sizeof(pt->grid[MD_TRK_HT]));
+    } else {
+        memset(pt->grid[MD_TRK_LT], 0, sizeof(pt->grid[MD_TRK_LT]));
+        memset(pt->grid[MD_TRK_MT], 0, sizeof(pt->grid[MD_TRK_MT]));
+        memset(pt->grid[MD_TRK_HT], 0, sizeof(pt->grid[MD_TRK_HT]));
+    }
 
     if (eng->seq.automix.active && eng->seq.automix.has_snapshot &&
         pat == eng->seq.automix.saved_pat_idx && ui->edit_part == 0u) {
         eng->seq.automix.orig_part_a = *pt;
     }
+    md_engine_sync_params(eng);
     ui->needs_full_redraw = true;
 }
 
@@ -1062,7 +790,7 @@ void md_ui_service(md_ui_t *ui, md_engine_t *eng, uint32_t dt_ms)
     }
 
     if (ui->home_held && !ui->home_hold_fired) {
-        const uint32_t home_thr = 500u;
+        const uint32_t home_thr = 450u;
         ui->home_hold_ms += dt_ms;
         if (ui->home_hold_ms >= home_thr) {
             ui->home_hold_ms = home_thr;
@@ -1070,33 +798,32 @@ void md_ui_service(md_ui_t *ui, md_engine_t *eng, uint32_t dt_ms)
             ui->active_hold = MD_HOLD_NONE;
             ui->hold_pct = 0u;
             ui->hold_overlay_visible = false;
-            clear_chop_keys(ui, eng);
-            md_ui_set_page(ui, MD_PAGE_MAIN);
+            ui->mixer_sends_mode = false;
+            md_ui_set_page(ui, MD_PAGE_MIXER);
+            md_ui_toast(ui, "LIVE MIXER");
             return;
         }
         if (cur_act == MD_HOLD_NONE && ui->home_hold_ms >= 180u) {
-            cur_act = MD_HOLD_OPEN_MAIN;
+            cur_act = MD_HOLD_OPEN_MIXER;
             cur_ms = ui->home_hold_ms;
             cur_thr = home_thr;
         }
     }
 
-    if (ui->seq_held && !ui->seq_hold_fired) {
-        ui->seq_hold_ms += dt_ms;
-        if (ui->seq_hold_ms >= MD_UI_HOLD_MS) {
-            ui->seq_hold_ms = MD_UI_HOLD_MS;
-            ui->seq_hold_fired = true;
-            md_engine_save_undo(eng, ui->edit_part);
-            generate_random_track(ui, eng);
+    if (ui->save_held && !ui->save_hold_fired) {
+        ui->save_hold_ms += dt_ms;
+        if (ui->save_hold_ms >= MD_UI_HOLD_MS) {
+            ui->save_hold_ms = MD_UI_HOLD_MS;
+            ui->save_hold_fired = true;
+            randomize_element_preset(ui, eng, MD_TRK_BD, "KICK");
             ui->active_hold = MD_HOLD_NONE;
             ui->hold_pct = 0u;
             ui->hold_overlay_visible = false;
-            md_ui_toast(ui, "NEW RANDOM TRACK");
             return;
         }
-        if (cur_act == MD_HOLD_NONE && ui->seq_hold_ms >= 180u) {
-            cur_act = MD_HOLD_RANDOM_TRACK;
-            cur_ms = ui->seq_hold_ms;
+        if (cur_act == MD_HOLD_NONE && ui->save_hold_ms >= 180u) {
+            cur_act = MD_HOLD_PRESET_KICK;
+            cur_ms = ui->save_hold_ms;
             cur_thr = MD_UI_HOLD_MS;
         }
     }
@@ -1106,17 +833,52 @@ void md_ui_service(md_ui_t *ui, md_engine_t *eng, uint32_t dt_ms)
         if (ui->arp_hold_ms >= MD_UI_HOLD_MS) {
             ui->arp_hold_ms = MD_UI_HOLD_MS;
             ui->arp_hold_fired = true;
-            md_engine_save_undo(eng, ui->edit_part);
-            generate_pattern_variation(ui, eng);
+            randomize_element_preset(ui, eng, MD_TRK_CP, "CLAP");
             ui->active_hold = MD_HOLD_NONE;
             ui->hold_pct = 0u;
             ui->hold_overlay_visible = false;
-            md_ui_toast(ui, "PATTERN VARIATION");
             return;
         }
         if (cur_act == MD_HOLD_NONE && ui->arp_hold_ms >= 180u) {
-            cur_act = MD_HOLD_PATTERN_VAR;
+            cur_act = MD_HOLD_PRESET_CLAP;
             cur_ms = ui->arp_hold_ms;
+            cur_thr = MD_UI_HOLD_MS;
+        }
+    }
+
+    if (ui->seq_held && !ui->seq_hold_fired) {
+        ui->seq_hold_ms += dt_ms;
+        if (ui->seq_hold_ms >= MD_UI_HOLD_MS) {
+            ui->seq_hold_ms = MD_UI_HOLD_MS;
+            ui->seq_hold_fired = true;
+            randomize_element_preset(ui, eng, MD_TRK_CY, "RIDE");
+            ui->active_hold = MD_HOLD_NONE;
+            ui->hold_pct = 0u;
+            ui->hold_overlay_visible = false;
+            return;
+        }
+        if (cur_act == MD_HOLD_NONE && ui->seq_hold_ms >= 180u) {
+            cur_act = MD_HOLD_PRESET_RIDE;
+            cur_ms = ui->seq_hold_ms;
+            cur_thr = MD_UI_HOLD_MS;
+        }
+    }
+
+    if (ui->play_held && !ui->play_hold_fired) {
+        ui->play_hold_ms += dt_ms;
+        if (ui->play_hold_ms >= MD_UI_HOLD_MS) {
+            ui->play_hold_ms = MD_UI_HOLD_MS;
+            ui->play_hold_fired = true;
+            randomize_element_preset(ui, eng, MD_TRK_CH, "HATS");
+            randomize_element_preset(ui, eng, MD_TRK_OH, "HATS");
+            ui->active_hold = MD_HOLD_NONE;
+            ui->hold_pct = 0u;
+            ui->hold_overlay_visible = false;
+            return;
+        }
+        if (cur_act == MD_HOLD_NONE && ui->play_hold_ms >= 180u) {
+            cur_act = MD_HOLD_PRESET_HATS;
+            cur_ms = ui->play_hold_ms;
             cur_thr = MD_UI_HOLD_MS;
         }
     }
@@ -1163,183 +925,57 @@ uint8_t md_ui_live_led(const md_ui_t *ui, unsigned raw_key)
 void md_ui_on_key(md_ui_t *ui, md_engine_t *eng, uint16_t key_id, bool down)
 {
     if (!ui || !eng || key_id >= 27u) return;
+    if (down && wake_if_saver(ui)) return;
+    if (down && ui->page == MD_PAGE_SPLASH) { md_ui_set_page(ui, MD_PAGE_STYLE); return; }
+    ui->idle_ms = 0u;
 
-    /* Smart Hybrid 27-Key Live CHOP Performance Engine on CHOP_FX, MIXER, FX, and LIVE pages! */
-    if (is_chop_page(ui->page)) {
-        if (down && wake_if_saver(ui)) return;
-        ui->idle_ms = 0u;
-        if (down) ui->chop_key_mask |= (1u << key_id);
-        else      ui->chop_key_mask &= ~(1u << key_id);
+    /* Unified 27-Key Live CHOP Performance Engine (cuts, repeats & live FX on ALL active pages) */
+    if (down) ui->chop_key_mask |= (1u << key_id);
+    else      ui->chop_key_mask &= ~(1u << key_id);
 
-        int8_t wi = md_chop_key_to_white(key_id);
-        int8_t bi = md_chop_key_to_black(key_id);
-        if (down) {
-            if (wi >= 0) ui->chop_white = (uint8_t)wi;
-            if (bi >= 0) ui->chop_black = (uint8_t)bi;
-        } else {
-            if (wi >= 0 && ui->chop_white == (uint8_t)wi) {
-                ui->chop_white = 255u;
-                for (uint16_t k = 0u; k < 27u; ++k) {
-                    if ((ui->chop_key_mask & (1u << k)) && md_chop_key_to_white(k) >= 0) {
-                        ui->chop_white = (uint8_t)md_chop_key_to_white(k);
-                    }
-                }
-            }
-            if (bi >= 0 && ui->chop_black == (uint8_t)bi) {
-                ui->chop_black = 255u;
-                for (uint16_t k = 0u; k < 27u; ++k) {
-                    if ((ui->chop_key_mask & (1u << k)) && md_chop_key_to_black(k) >= 0) {
-                        ui->chop_black = (uint8_t)md_chop_key_to_black(k);
-                    }
+    int8_t wi = md_chop_key_to_white(key_id);
+    int8_t bi = md_chop_key_to_black(key_id);
+    if (down) {
+        if (wi >= 0) ui->chop_white = (uint8_t)wi;
+        if (bi >= 0) ui->chop_black = (uint8_t)bi;
+    } else {
+        if (wi >= 0 && ui->chop_white == (uint8_t)wi) {
+            ui->chop_white = 255u;
+            for (uint16_t k = 0u; k < 27u; ++k) {
+                if ((ui->chop_key_mask & (1u << k)) && md_chop_key_to_white(k) >= 0) {
+                    ui->chop_white = (uint8_t)md_chop_key_to_white(k);
                 }
             }
         }
-        (void)md_engine_post_chop_keys(eng, ui->chop_key_mask, ui->chop_white, ui->chop_black);
-        ui->needs_full_redraw = true;
-        return;
-    }
-
-    if (ui->page == MD_PAGE_PERF) {
-        if (key_id < 4u) {
-            static const uint8_t k_divs[4] = { 1u, 2u, 4u, 8u };
-            md_cmd_t c = { .type = MD_CMD_NOTE_REPEAT_SET,
-                           .uval = ((down ? 1u : 0u) << 16) | ((uint32_t)k_divs[key_id] << 8) | ui->selected_track };
-            md_engine_post_cmd(eng, &c);
-            ui->needs_full_redraw = true;
-            return;
-        }
-        if (key_id >= 4u && key_id < 8u) {
-            static const uint8_t k_lens[4] = { 1u, 2u, 4u, 8u };
-            md_cmd_t c = { .type = MD_CMD_STEP_REPEAT_SET,
-                           .uval = ((down ? 1u : 0u) << 8) | k_lens[key_id - 4u] };
-            md_engine_post_cmd(eng, &c);
-            ui->needs_full_redraw = true;
-            return;
-        }
-        if (key_id == 8u) {
-            md_cmd_t c = { .type = MD_CMD_SCATTER_SET, .uval = down ? 1u : 0u };
-            md_engine_post_cmd(eng, &c);
-            ui->needs_full_redraw = true;
-            return;
-        }
-        if (key_id == 9u) {
-            md_cmd_t c = { .type = MD_CMD_FILL_SET, .uval = down ? 1u : 0u };
-            md_engine_post_cmd(eng, &c);
-            ui->needs_full_redraw = true;
-            return;
-        }
-        if (down && key_id == 10u) {
-            md_cmd_t c = { .type = MD_CMD_QUANTIZED_RESUME };
-            md_engine_post_cmd(eng, &c);
-            md_ui_toast(ui, "QUANT RESUME ARMED");
-            return;
-        }
-        if (down && key_id == 11u) {
-            if (md_engine_apply_recall(eng)) md_ui_toast(ui, "PATTERN RECALLED");
-            return;
-        }
-    }
-
-    /* Last black key (key 25): HOLD + OP1..GLO toggles track MUTE; TAP toggles page 1-16 <-> 17-32 (when len > 16) */
-    if (key_id == MD_KEY_PAGE_MUTE) {
-        if (down) {
-            if (wake_if_saver(ui)) return;
-            if (ui->page == MD_PAGE_SPLASH) { md_ui_set_page(ui, MD_PAGE_STEPS); return; }
-            ui->page_mute_held = true;
-            ui->page_mute_combo_used = false;
-            ui->needs_full_redraw = true;
-        } else {
-            if (ui->page_mute_held && !ui->page_mute_combo_used) {
-                uint8_t pat = eng->project.active_pattern % MD_MAX_PATTERNS;
-                const md_part_t *pt = &eng->project.patterns[pat].parts[ui->edit_part & 1u];
-                if (pt->steps > 16u) {
-                    ui->step_page = (uint8_t)((ui->step_page & 1u) ^ 1u);
-                    md_ui_toast(ui, ui->step_page ? "STEPS 17-32 (P2)" : "STEPS 1-16 (P1)");
-                } else {
-                    ui->step_page = 0u;
-                    md_ui_toast(ui, "LEN <=16 (POLY->32)");
+        if (bi >= 0 && ui->chop_black == (uint8_t)bi) {
+            ui->chop_black = 255u;
+            for (uint16_t k = 0u; k < 27u; ++k) {
+                if ((ui->chop_key_mask & (1u << k)) && md_chop_key_to_black(k) >= 0) {
+                    ui->chop_black = (uint8_t)md_chop_key_to_black(k);
                 }
             }
-            ui->page_mute_held = false;
-            ui->page_mute_combo_used = false;
-            ui->needs_full_redraw = true;
         }
-        return;
     }
-
-    if (!down) return;
-    if (wake_if_saver(ui)) return;
-    if (ui->page == MD_PAGE_SPLASH) { md_ui_set_page(ui, MD_PAGE_STEPS); return; }
-
-    /* Top black keys OP1..OP6, PIT, GLO -> select instrument (or toggle MUTE if last black key is held) */
-    int inst = key_to_inst_idx(key_id);
-    if (inst >= 0) {
-        uint8_t trk = k_inst_tracks[inst];
-        if (ui->page_mute_held) {
-            ui->page_mute_combo_used = true;
-            eng->project.mute_mask ^= (uint16_t)(1u << trk);
-            bool muted = (eng->project.mute_mask & (1u << trk)) != 0u;
-            char tbuf[32];
-            snprintf(tbuf, sizeof(tbuf), "%s: %s", muted ? "MUTE" : "UNMUTE", k_inst_names[inst]);
-            md_ui_toast(ui, tbuf);
-            return;
-        }
-        ui->selected_track = trk;
-        if ((eng->project.mute_mask & (1u << trk)) == 0u) {
-            md_cmd_t c = { .type = MD_CMD_HIT, .uval = ((uint32_t)trk << 16) | (115u << 8) };
-            md_engine_post_cmd(eng, &c);
-        }
-        ui->needs_full_redraw = true;
-        return;
-    }
-
-    /* MONO black key: loop length / 2 (min 4, default 8) */
-    if (key_id == MD_KEY_MONO) {
-        set_global_loop_len_pow2(ui, eng, false);
-        return;
-    }
-
-    /* POLY black key: loop length * 2 (max 32, default 8) */
-    if (key_id == MD_KEY_POLY) {
-        set_global_loop_len_pow2(ui, eng, true);
-        return;
-    }
-
-    /* Bottom 16 white keys: classic 16-step sequencer toggle on active page (1..16 or 17..32) */
-    int wi = key_to_white_idx(key_id);
-    if (wi >= 0) {
-        uint8_t pat = eng->project.active_pattern % MD_MAX_PATTERNS;
-        md_part_t *pt = &eng->project.patterns[pat].parts[ui->edit_part & 1u];
-        uint8_t s = (uint8_t)((ui->step_page & 1u) * 16u + (uint8_t)wi);
-        md_step_t *st = &pt->grid[ui->selected_track % MD_NUM_TRACKS][s];
-        if (md_step_vel(*st) == 0u) *st = md_make_step(108u, 0u, 1u, 100u, 0u);
-        else *st = md_make_step(0u, 0u, 1u, 100u, 0u);
-        ui->selected_step = s;
-        ui->needs_full_redraw = true;
-    }
+    (void)md_engine_post_chop_keys(eng, ui->chop_key_mask, ui->chop_white, ui->chop_black);
+    ui->needs_full_redraw = true;
 }
 
 void md_ui_on_button(md_ui_t *ui, md_engine_t *eng, uint16_t btn_id, bool down)
 {
     if (!ui || !eng) return;
 
-    /* 12 REC (33): Tap toggles CHOP_FX <-> STEPS; Hold (circular ring) sets ALL 4 CHOP groups = 100%! */
+    /* 12 REC (33): Tap toggles CHOP_FX <-> MIXER; Hold sets ALL 4 CHOP groups = 100%! */
     if (btn_id == 33u) {
         if (down) {
             if (wake_if_saver(ui)) return;
-            if (ui->page == MD_PAGE_SPLASH) { md_ui_set_page(ui, MD_PAGE_STEPS); return; }
+            if (ui->page == MD_PAGE_SPLASH) { md_ui_set_page(ui, MD_PAGE_STYLE); return; }
             ui->rec_held = true;
             ui->rec_hold_ms = 0u;
             ui->rec_hold_fired = false;
             ui->needs_full_redraw = true;
         } else {
             if (ui->rec_held && !ui->rec_hold_fired) {
-                if (ui->page == MD_PAGE_CHOP) {
-                    clear_chop_keys(ui, eng);
-                    md_ui_set_page(ui, MD_PAGE_STEPS);
-                } else {
-                    md_ui_set_page(ui, MD_PAGE_CHOP);
-                }
+                md_ui_set_page(ui, (ui->page == MD_PAGE_CHOP) ? MD_PAGE_MIXER : MD_PAGE_CHOP);
             }
             ui->rec_held = false;
             ui->rec_hold_ms = 0u;
@@ -1349,11 +985,11 @@ void md_ui_on_button(md_ui_t *ui, md_engine_t *eng, uint16_t btn_id, bool down)
         return;
     }
 
-    /* 6 GLO (27): Tap toggles 16-bar Drum Auto-Mix ON/OFF; Hold (circular ring) generates NEW FULL KIT BEAT! */
+    /* 6 GLO (27): Tap toggles 16-bar Auto-Mix; Hold generates NEW FULL TRACK using Style/Hats/Kicks/Density! */
     if (btn_id == 27u) {
         if (down) {
             if (wake_if_saver(ui)) return;
-            if (ui->page == MD_PAGE_SPLASH) { md_ui_set_page(ui, MD_PAGE_STEPS); return; }
+            if (ui->page == MD_PAGE_SPLASH) { md_ui_set_page(ui, MD_PAGE_STYLE); return; }
             ui->glo_held = true;
             ui->glo_hold_ms = 0u;
             ui->glo_hold_fired = false;
@@ -1372,17 +1008,21 @@ void md_ui_on_button(md_ui_t *ui, md_engine_t *eng, uint16_t btn_id, bool down)
         return;
     }
 
-    /* 7 HOME (28): Instant tap opens Global MIXER; Hold 500ms (circular ring) opens MAIN (BPM/SWING/STEPS/CAOS)! */
+    /* 7 HOME (28): Tap cycles 4-knob parameter pages (STYLE -> MAIN -> VOICE); Hold opens Global LIVE MIXER! */
     if (btn_id == 28u) {
         if (down) {
             if (wake_if_saver(ui)) return;
+            if (ui->page == MD_PAGE_SPLASH) { md_ui_set_page(ui, MD_PAGE_STYLE); return; }
             ui->home_held = true;
             ui->home_hold_ms = 0u;
             ui->home_hold_fired = false;
-            ui->mixer_sends_mode = false;
-            md_ui_set_page(ui, MD_PAGE_MIXER);
             ui->needs_full_redraw = true;
         } else {
+            if (ui->home_held && !ui->home_hold_fired) {
+                if (ui->page == MD_PAGE_STYLE)      md_ui_set_page(ui, MD_PAGE_MAIN);
+                else if (ui->page == MD_PAGE_MAIN)  md_ui_set_page(ui, MD_PAGE_VOICE);
+                else                                md_ui_set_page(ui, MD_PAGE_STYLE);
+            }
             ui->home_held = false;
             ui->home_hold_ms = 0u;
             ui->home_hold_fired = false;
@@ -1391,86 +1031,41 @@ void md_ui_on_button(md_ui_t *ui, md_engine_t *eng, uint16_t btn_id, bool down)
         return;
     }
 
-    /* OCT- (9) and OCT+ (3): combo clears ALL 11 tracks; short-press runs on RELEASE */
-    if (btn_id == 9u || btn_id == 3u) {
+    /* 8 SAVE (29): Tap = Mute/Unmute KICK; Hold = New random KICK preset */
+    if (btn_id == 29u) {
         if (down) {
             if (wake_if_saver(ui)) return;
-            if (ui->page == MD_PAGE_SPLASH) { md_ui_set_page(ui, MD_PAGE_STEPS); return; }
-            if (btn_id == 9u) ui->oct_minus_held = true;
-            else ui->oct_plus_held = true;
-            if (ui->oct_minus_held && ui->oct_plus_held && !ui->oct_combo_fired) {
-                ui->oct_combo_fired = true;
-                md_engine_save_undo(eng, ui->edit_part);
-                uint8_t pat = eng->project.active_pattern % MD_MAX_PATTERNS;
-                md_part_t *pt = &eng->project.patterns[pat].parts[ui->edit_part & 1u];
-                md_part_clear(pt, 255u);
-                md_ui_toast(ui, "PATTERN CLEARED");
-            }
+            if (ui->page == MD_PAGE_SPLASH) { md_ui_set_page(ui, MD_PAGE_STYLE); return; }
+            ui->save_held = true;
+            ui->save_hold_ms = 0u;
+            ui->save_hold_fired = false;
         } else {
-            bool was_held = (btn_id == 9u) ? ui->oct_minus_held : ui->oct_plus_held;
-            if (btn_id == 9u) ui->oct_minus_held = false;
-            else ui->oct_plus_held = false;
-
-            if (was_held && !ui->oct_combo_fired) {
-                if (btn_id == 9u) {
-                    if (ui->page == MD_PAGE_LIVE) {
-                        ui->live_slot = (uint8_t)((ui->live_slot + 3u) & 3u);
-                        ui->needs_full_redraw = true;
-                    } else {
-                        /* OCT- alters current track's pattern using curated drum recipes */
-                        alter_current_track_pattern(ui, eng);
-                    }
-                } else {
-                    if (ui->page == MD_PAGE_LIVE) {
-                        ui->live_slot = (uint8_t)((ui->live_slot + 1u) & 3u);
-                        ui->needs_full_redraw = true;
-                    } else {
-                        /* OCT+ creates a new curated recipe pattern on the current track */
-                        apply_new_track_recipe(ui, eng);
-                    }
-                }
+            if (ui->save_held && !ui->save_hold_fired) {
+                eng->project.mute_mask ^= (uint16_t)(1u << MD_TRK_BD);
+                bool m = (eng->project.mute_mask & (1u << MD_TRK_BD)) != 0u;
+                md_ui_toast(ui, m ? "MUTE KICK" : "UNMUTE KICK");
             }
-            if (!ui->oct_minus_held && !ui->oct_plus_held) {
-                ui->oct_combo_fired = false;
-            }
-        }
-        return;
-    }
-
-    /* SEQ (31): hold 700ms -> new random track; short-press on RELEASE -> STEPS / cycle page 1..4 */
-    if (btn_id == 31u) {
-        if (down) {
-            if (wake_if_saver(ui)) return;
-            if (ui->page == MD_PAGE_SPLASH) { md_ui_set_page(ui, MD_PAGE_STEPS); return; }
-            ui->seq_held = true;
-            ui->seq_hold_ms = 0u;
-            ui->seq_hold_fired = false;
-        } else {
-            if (ui->seq_held && !ui->seq_hold_fired) {
-                clear_chop_keys(ui, eng);
-                if (ui->page == MD_PAGE_STEPS) ui->step_page = (uint8_t)((ui->step_page + 1u) & 3u);
-                else md_ui_set_page(ui, MD_PAGE_STEPS);
-            }
-            ui->seq_held = false;
-            ui->seq_hold_ms = 0u;
-            ui->seq_hold_fired = false;
+            ui->save_held = false;
+            ui->save_hold_ms = 0u;
+            ui->save_hold_fired = false;
             ui->needs_full_redraw = true;
         }
         return;
     }
 
-    /* ARP (30): hold 700ms -> pattern variation; short-press on RELEASE -> toggle EDIT A/B */
+    /* 9 ARP (30): Tap = Mute/Unmute CLAP; Hold = New random CLAP preset */
     if (btn_id == 30u) {
         if (down) {
             if (wake_if_saver(ui)) return;
-            if (ui->page == MD_PAGE_SPLASH) { md_ui_set_page(ui, MD_PAGE_STEPS); return; }
+            if (ui->page == MD_PAGE_SPLASH) { md_ui_set_page(ui, MD_PAGE_STYLE); return; }
             ui->arp_held = true;
             ui->arp_hold_ms = 0u;
             ui->arp_hold_fired = false;
         } else {
             if (ui->arp_held && !ui->arp_hold_fired) {
-                ui->edit_part ^= 1u;
-                md_ui_toast(ui, ui->edit_part ? "EDIT PART B" : "EDIT PART A");
+                eng->project.mute_mask ^= (uint16_t)(1u << MD_TRK_CP);
+                bool m = (eng->project.mute_mask & (1u << MD_TRK_CP)) != 0u;
+                md_ui_toast(ui, m ? "MUTE CLAP" : "UNMUTE CLAP");
             }
             ui->arp_held = false;
             ui->arp_hold_ms = 0u;
@@ -1480,16 +1075,69 @@ void md_ui_on_button(md_ui_t *ui, md_engine_t *eng, uint16_t btn_id, bool down)
         return;
     }
 
+    /* 10 SEQ (31): Tap = Mute/Unmute RIDES; Hold = New random RIDE preset */
+    if (btn_id == 31u) {
+        if (down) {
+            if (wake_if_saver(ui)) return;
+            if (ui->page == MD_PAGE_SPLASH) { md_ui_set_page(ui, MD_PAGE_STYLE); return; }
+            ui->seq_held = true;
+            ui->seq_hold_ms = 0u;
+            ui->seq_hold_fired = false;
+        } else {
+            if (ui->seq_held && !ui->seq_hold_fired) {
+                eng->project.mute_mask ^= (uint16_t)(1u << MD_TRK_CY);
+                bool m = (eng->project.mute_mask & (1u << MD_TRK_CY)) != 0u;
+                md_ui_toast(ui, m ? "MUTE RIDE" : "UNMUTE RIDE");
+            }
+            ui->seq_held = false;
+            ui->seq_hold_ms = 0u;
+            ui->seq_hold_fired = false;
+            ui->needs_full_redraw = true;
+        }
+        return;
+    }
+
+    /* 11 PLAY (0): Tap = Mute/Unmute HATS (CH+OH); Hold = New random HATS preset */
+    if (btn_id == 0u) {
+        if (down) {
+            if (wake_if_saver(ui)) return;
+            if (ui->page == MD_PAGE_SPLASH) { md_ui_set_page(ui, MD_PAGE_STYLE); return; }
+            ui->play_held = true;
+            ui->play_hold_ms = 0u;
+            ui->play_hold_fired = false;
+        } else {
+            if (ui->play_held && !ui->play_hold_fired) {
+                bool was_muted = (eng->project.mute_mask & (1u << MD_TRK_CH)) != 0u;
+                uint16_t hat_bits = (uint16_t)((1u << MD_TRK_CH) | (1u << MD_TRK_OH));
+                if (was_muted) eng->project.mute_mask &= (uint16_t)~hat_bits;
+                else           eng->project.mute_mask |= hat_bits;
+                md_ui_toast(ui, was_muted ? "UNMUTE HATS" : "MUTE HATS");
+            }
+            ui->play_held = false;
+            ui->play_hold_ms = 0u;
+            ui->play_hold_fired = false;
+            ui->needs_full_redraw = true;
+        }
+        return;
+    }
+
     if (!down) return;
     if (wake_if_saver(ui)) return;
-    if (ui->page == MD_PAGE_SPLASH) { md_ui_set_page(ui, MD_PAGE_STEPS); return; }
+    if (ui->page == MD_PAGE_SPLASH) { md_ui_set_page(ui, MD_PAGE_STYLE); return; }
+
+    uint8_t pat = eng->project.active_pattern % MD_MAX_PATTERNS;
+    md_part_t *pt = &eng->project.patterns[pat].parts[ui->edit_part & 1u];
 
     switch (btn_id) {
-    case 0: { /* PLAY / STOP */
+    case 3u: { /* OCT+ -> PLAY / STOP transport */
         md_cmd_t c = { .type = eng->seq.running ? MD_CMD_STOP : MD_CMD_PLAY };
         md_engine_post_cmd(eng, &c);
         break;
     }
+    case 9u: /* OCT- -> STEPS / cycle step page 1..4 */
+        if (ui->page == MD_PAGE_STEPS) ui->step_page = (uint8_t)((ui->step_page + 1u) & 3u);
+        else md_ui_set_page(ui, MD_PAGE_STEPS);
+        break;
     case 22: /* 1 FX -> Open 5-Page Global FX (tap again cycles FX 1/5..5/5!) */
         if (ui->page == MD_PAGE_FX) {
             ui->fx_subpage = (uint8_t)((ui->fx_subpage + 1u) % 5u);
@@ -1497,37 +1145,38 @@ void md_ui_on_button(md_ui_t *ui, md_engine_t *eng, uint16_t btn_id, bool down)
             md_ui_set_page(ui, MD_PAGE_FX);
         }
         break;
-    case 23: /* 2 SEL -> VOICE */
-        clear_chop_keys(ui, eng);
-        md_ui_set_page(ui, MD_PAGE_VOICE);
+    case 23: { /* 2 SEL -> Alter KICK pattern */
+        md_engine_save_undo(eng, ui->edit_part);
+        uint32_t rng = ui_next_seed(ui, eng);
+        generate_style_kick(pt, eng->project.style, eng->project.crazy_kicks, &rng);
+        ui->selected_track = MD_TRK_BD;
+        md_ui_toast(ui, "NEW KICK PATTERN");
         break;
-    case 24: /* 3 ENV -> toggle MIXER SENDS/PAN <-> MIXER VOL/MUTE/SOLO */
-        if (ui->page == MD_PAGE_MIXER) {
-            ui->mixer_sends_mode = !ui->mixer_sends_mode;
-        } else {
-            ui->mixer_sends_mode = true;
-            md_ui_set_page(ui, MD_PAGE_MIXER);
-        }
+    }
+    case 24: { /* 3 ENV -> Alter CLAP pattern */
+        md_engine_save_undo(eng, ui->edit_part);
+        uint32_t rng = ui_next_seed(ui, eng);
+        generate_style_clap(pt, eng->project.density, &rng);
+        ui->selected_track = MD_TRK_CP;
+        md_ui_toast(ui, "NEW CLAP PATTERN");
         break;
-    case 25: /* 4 LFO -> cycle LENGTH <-> GLOBAL <-> LIVE */
-        if (ui->page == MD_PAGE_LENGTH) {
-            clear_chop_keys(ui, eng);
-            md_ui_set_page(ui, MD_PAGE_GLOBAL);
-        } else if (ui->page == MD_PAGE_GLOBAL) {
-            md_ui_set_page(ui, MD_PAGE_LIVE);
-        } else {
-            clear_chop_keys(ui, eng);
-            md_ui_set_page(ui, MD_PAGE_LENGTH);
-        }
+    }
+    case 25: { /* 4 LFO -> Alter RIDES pattern */
+        md_engine_save_undo(eng, ui->edit_part);
+        uint32_t rng = ui_next_seed(ui, eng);
+        generate_style_ride(pt, eng->project.density, &rng);
+        ui->selected_track = MD_TRK_CY;
+        md_ui_toast(ui, "NEW RIDE PATTERN");
         break;
-    case 26: /* 5 EDIT -> PERF */
-        clear_chop_keys(ui, eng);
-        md_ui_set_page(ui, MD_PAGE_PERF);
+    }
+    case 26: { /* 5 EDIT -> Alter HATS pattern */
+        md_engine_save_undo(eng, ui->edit_part);
+        uint32_t rng = ui_next_seed(ui, eng);
+        generate_style_hats(pt, eng->project.style, eng->project.crazy_hats, eng->project.density, &rng);
+        ui->selected_track = MD_TRK_CH;
+        md_ui_toast(ui, "NEW HATS PATTERN");
         break;
-    case 29: /* 8 SAVE -> SONG */
-        clear_chop_keys(ui, eng);
-        md_ui_set_page(ui, MD_PAGE_SONG);
-        break;
+    }
     default: break;
     }
     ui->needs_full_redraw = true;
@@ -1563,6 +1212,26 @@ void md_ui_on_encoder(md_ui_t *ui, md_engine_t *eng, uint16_t enc_id, int16_t de
         /* CHOP_FX Mixer: K1:KICK, K2:SD/CP, K3:HATS, K4:PERC (0..100%) */
         int v = (int)eng->project.chop_mix[enc_id] + delta * 4;
         eng->project.chop_mix[enc_id] = (uint8_t)(v < 0 ? 0 : (v > 100 ? 100 : v));
+        ui->needs_full_redraw = true;
+        return;
+    }
+
+    if (ui->page == MD_PAGE_STYLE && enc_id < 4u) {
+        /* STYLE page: K1:STYLE, K2:CRAZY HATS, K3:CRAZY KICK, K4:DENSITY */
+        if (enc_id == 0u) {
+            int dir = (delta > 0) ? 1 : -1;
+            int ns = ((int)eng->project.style + dir + (int)MD_STYLE_COUNT) % (int)MD_STYLE_COUNT;
+            eng->project.style = (uint8_t)ns;
+        } else if (enc_id == 1u) {
+            int v = (int)eng->project.crazy_hats + delta * 4;
+            eng->project.crazy_hats = (uint8_t)(v < 0 ? 0 : (v > 100 ? 100 : v));
+        } else if (enc_id == 2u) {
+            int v = (int)eng->project.crazy_kicks + delta * 4;
+            eng->project.crazy_kicks = (uint8_t)(v < 0 ? 0 : (v > 100 ? 100 : v));
+        } else {
+            int v = (int)eng->project.density + delta * 4;
+            eng->project.density = (uint8_t)(v < 10 ? 10 : (v > 100 ? 100 : v));
+        }
         ui->needs_full_redraw = true;
         return;
     }
@@ -1903,9 +1572,11 @@ static void draw_hold_ring_modal(md_gfx_t *g, const md_ui_t *ui)
     switch (ui->active_hold) {
     case MD_HOLD_CHOP_ALL_100:  title = "CHOP MIX"; sub = "ALL CHOP 100%"; ring_col = C_AMBER;  break;
     case MD_HOLD_NEW_FULL_BEAT: title = "BEAT GEN"; sub = "NEW FULL BEAT"; ring_col = C_ORANGE; break;
-    case MD_HOLD_OPEN_MAIN:     title = "MAIN CTL"; sub = "OPEN MAIN";     ring_col = C_GREEN;  break;
-    case MD_HOLD_RANDOM_TRACK:  title = "SEQ RAND"; sub = "RANDOM TRACK";  ring_col = C_CYAN;   break;
-    case MD_HOLD_PATTERN_VAR:   title = "ARP VAR";  sub = "VARIATION";     ring_col = C_AMBER;  break;
+    case MD_HOLD_OPEN_MIXER:    title = "MIXER";    sub = "OPEN MIXER";    ring_col = C_GREEN;  break;
+    case MD_HOLD_PRESET_KICK:   title = "KICK SND"; sub = "NEW KICK";      ring_col = C_CYAN;   break;
+    case MD_HOLD_PRESET_CLAP:   title = "CLAP SND"; sub = "NEW CLAP";      ring_col = C_AMBER;  break;
+    case MD_HOLD_PRESET_RIDE:   title = "RIDE SND"; sub = "NEW RIDE";      ring_col = C_GREEN;  break;
+    case MD_HOLD_PRESET_HATS:   title = "HATS SND"; sub = "NEW HATS";      ring_col = C_ORANGE; break;
     default: break;
     }
     md_gfx_fill_rect(g, 48u, 58u, 144u, 118u, C_PANEL);
@@ -2635,6 +2306,26 @@ void md_ui_render(md_ui_t *ui, const md_engine_t *eng)
                            eng->seq.running, chop_hot);
         ui->anim_dirty = false;
         footer = "K1:BD K2:SD K3:HAT K4:PRC";
+
+    } else if (ui->page == MD_PAGE_STYLE) {
+        md_gfx_draw_text(g, 8u, 30u, "STYLE // GENRE & BEAT GENERATOR", C_ORANGE, C_BG, 1u);
+
+        char vbuf[16];
+        snprintf(vbuf, sizeof(vbuf), "%s", md_style_name(eng->project.style));
+        draw_param_bar(g, 52u, "K1 STY", vbuf, ((int)(eng->project.style % MD_STYLE_COUNT) * 100) / (int)(MD_STYLE_COUNT - 1u), false, C_CYAN);
+
+        snprintf(vbuf, sizeof(vbuf), "%3u%%", (unsigned)eng->project.crazy_hats);
+        draw_param_bar(g, 80u, "K2 HAT", vbuf, (int)eng->project.crazy_hats, false, C_AMBER);
+
+        snprintf(vbuf, sizeof(vbuf), "%3u%%", (unsigned)eng->project.crazy_kicks);
+        draw_param_bar(g, 108u, "K3 KCK", vbuf, (int)eng->project.crazy_kicks, false, C_GREEN);
+
+        snprintf(vbuf, sizeof(vbuf), "%3u%%", (unsigned)eng->project.density);
+        draw_param_bar(g, 136u, "K4 DNS", vbuf, (int)eng->project.density, false, C_ORANGE);
+
+        md_gfx_draw_text(g, 8u, 168u, "HOLD GLO: NEW BEAT FROM STYLE", C_CYAN, C_BG, 1u);
+        md_gfx_draw_text(g, 8u, 186u, "SEL:KCK ENV:CLP LFO:RD EDT:HAT", C_MUTED, C_BG, 1u);
+        footer = "K1:STY K2:HAT K3:KCK K4:DNS";
 
     } else if (ui->page == MD_PAGE_MAIN) {
         uint8_t pat = eng->project.active_pattern % MD_MAX_PATTERNS;

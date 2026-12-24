@@ -715,6 +715,8 @@ void mhp_autojam_set_active(mhp_autojam_t *aj, mhp_project_t *proj, bool on)
         aj->phase = 0u;
         for (uint8_t t = 0u; t < MHP_NUM_TRACKS; ++t) {
             aj->saved_mutes[t] = proj->tracks[t].mute;
+            aj->saved_volumes[t] = proj->tracks[t].volume;
+            aj->target_volumes[t] = (proj->tracks[t].volume >= 55u) ? proj->tracks[t].volume : 80u;
         }
         aj->saved_flt_mix = proj->fx.flt_mix;
         aj->saved_flt_cut = proj->fx.flt_cutoff;
@@ -724,6 +726,7 @@ void mhp_autojam_set_active(mhp_autojam_t *aj, mhp_project_t *proj, bool on)
     } else if (aj->has_snapshot) {
         for (uint8_t t = 0u; t < MHP_NUM_TRACKS; ++t) {
             proj->tracks[t].mute = aj->saved_mutes[t];
+            proj->tracks[t].volume = aj->saved_volumes[t];
         }
         proj->fx.flt_mix    = aj->saved_flt_mix;
         proj->fx.flt_cutoff = aj->saved_flt_cut;
@@ -744,7 +747,10 @@ void mhp_autojam_on_bar(mhp_autojam_t *aj, mhp_project_t *proj, uint32_t *rng)
     /* Restore clean FX & mutes on phrase downbeats */
     if (cycle == 0u || cycle == 8u) {
         aj->phase = (cycle == 0u) ? 0u : 3u; /* GRV / HOK */
-        for (uint8_t t = 0u; t < MHP_NUM_TRACKS; ++t) proj->tracks[t].mute = 0u;
+        for (uint8_t t = 0u; t < MHP_NUM_TRACKS; ++t) {
+            proj->tracks[t].mute = 0u;
+            proj->tracks[t].volume = aj->target_volumes[t];
+        }
         proj->fx.flt_cutoff = aj->saved_flt_cut;
         proj->fx.flt_mix    = aj->saved_flt_mix;
         proj->fx.dly_mix    = aj->saved_dly_mix;
@@ -800,6 +806,14 @@ void mhp_autojam_on_bar(mhp_autojam_t *aj, mhp_project_t *proj, uint32_t *rng)
         proj->fx.flt_cutoff = 66u;
         if (mhp_rng_unif(rng) < 0.40f + 0.50f * c) {
             mhp_gen_vary_track_pattern(proj, MHP_TRK_DRUMS, rng);
+        }
+    }
+
+    /* Smoothly swell any manually lowered active channel back up to target mix volume */
+    for (uint8_t t = 0u; t < MHP_NUM_TRACKS; ++t) {
+        if (!proj->tracks[t].mute && proj->tracks[t].volume < aj->target_volumes[t]) {
+            uint8_t next_v = (uint8_t)(proj->tracks[t].volume + 20u);
+            proj->tracks[t].volume = (next_v > aj->target_volumes[t]) ? aj->target_volumes[t] : next_v;
         }
     }
 }

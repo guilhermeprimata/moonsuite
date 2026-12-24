@@ -66,6 +66,7 @@ void md_automix_set_active(md_engine_t *eng, bool on)
                 am->orig_warm[t]  = proj->voices[t].warm;
                 am->orig_tune[t]  = proj->voices[t].tune;
                 am->orig_level[t] = proj->voices[t].level;
+                am->target_level[t] = (proj->voices[t].level >= 55u) ? proj->voices[t].level : 80u;
             }
             am->orig_part_a  = proj->patterns[am->saved_pat_idx].parts[0];
             am->has_snapshot = true;
@@ -89,7 +90,7 @@ void md_automix_set_active(md_engine_t *eng, bool on)
             for (uint8_t t = 0u; t < MD_NUM_TRACKS; ++t) {
                 proj->voices[t].warm  = am->orig_warm[t];
                 proj->voices[t].tune  = am->orig_tune[t];
-                proj->voices[t].level = am->orig_level[t];
+                proj->voices[t].level = am->target_level[t];
             }
             proj->patterns[am->saved_pat_idx % MD_MAX_PATTERNS].parts[0] = am->orig_part_a;
         }
@@ -134,7 +135,7 @@ void md_automix_on_bar(md_engine_t *eng)
             for (uint8_t t = 0u; t < MD_NUM_TRACKS; ++t) {
                 proj->voices[t].warm  = am->orig_warm[t];
                 proj->voices[t].tune  = am->orig_tune[t];
-                proj->voices[t].level = am->orig_level[t];
+                proj->voices[t].level = am->target_level[t];
             }
         }
     } else if (bar < 8u) {
@@ -199,6 +200,14 @@ void md_automix_on_bar(md_engine_t *eng)
         proj->voices[MD_TRK_OH].level = clamp_u8_am((int)am->orig_level[MD_TRK_OH] + 10, 0, 100);
         if (bar == 15u) {
             proj->fx.wave_attack = clamp_i8_am((int)am->orig_wave_attack + 12, -50, 50);
+        }
+    }
+
+    /* Smoothly swell any manually lowered unmuted drum channel back up to target mix level */
+    for (uint8_t t = 0u; t < MD_NUM_TRACKS; ++t) {
+        if ((proj->mute_mask & (1u << t)) == 0u && proj->voices[t].level < am->target_level[t]) {
+            uint8_t next_lv = (uint8_t)(proj->voices[t].level + 20u);
+            proj->voices[t].level = (next_lv > am->target_level[t]) ? am->target_level[t] : next_lv;
         }
     }
 }

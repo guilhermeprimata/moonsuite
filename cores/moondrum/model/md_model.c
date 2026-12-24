@@ -5,6 +5,11 @@ static const char *k_kit_names[MD_NUM_KITS] = {
     "808 CLASSIC", "909 PUNCH", "HYBRID CLUB"
 };
 
+static const char *k_style_names[MD_STYLE_COUNT] = {
+    "ACID HSE", "PROG HSE", "HIPHOP", "BOOM BAP",
+    "LOFI", "TRANCE", "TECHNO", "DNB/JNGL"
+};
+
 static const char *k_pat_names[MD_MAX_PATTERNS] = {
     "01:ELECTRO", "02:ACID HOUSE", "03:TECHNO", "04:MIAMI BASS",
     "05:DUB 1DROP", "06:BOOM BAP", "07:BREAKBEAT", "08:BR HYBRID"
@@ -18,6 +23,7 @@ static const char *k_trk_alt[MD_NUM_TRACKS] = {
 };
 
 const char *md_kit_name(uint8_t kit_id) { return k_kit_names[kit_id % MD_NUM_KITS]; }
+const char *md_style_name(uint8_t style_id) { return k_style_names[style_id % MD_STYLE_COUNT]; }
 const char *md_pattern_preset_name(uint8_t pat_idx) { return k_pat_names[pat_idx % MD_MAX_PATTERNS]; }
 const char *md_track_name(uint8_t trk, bool alt)
 {
@@ -227,6 +233,10 @@ void md_project_init_defaults(md_project_t *proj)
     proj->chop_mix[3] = 100u;
     proj->chaos = 50u;
     proj->auto_mix = 0u;
+    proj->style = MD_STYLE_ACID_HOUSE;
+    proj->crazy_hats = 45u;
+    proj->crazy_kicks = 35u;
+    proj->density = 65u;
 
     md_project_apply_kit(proj, 2u); /* Hybrid Club default */
 

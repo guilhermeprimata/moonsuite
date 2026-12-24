@@ -26,6 +26,8 @@ typedef struct {
     uint32_t bar_count;
     uint8_t  phase;          /* 0=GRV, 1=BLD, 2=DRP, 3=HOK, 4=SWP, 5=DUB, 6=VAR */
     uint8_t  saved_mutes[MHP_NUM_TRACKS];
+    uint8_t  saved_volumes[MHP_NUM_TRACKS];
+    uint8_t  target_volumes[MHP_NUM_TRACKS];
     uint8_t  saved_flt_mix;
     uint8_t  saved_flt_cut;
     uint8_t  saved_dly_mix;
