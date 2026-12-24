@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build MOONSUITE 4-in-1 Firmware for M-VAVE FM-1 (build/moonsuite.fwsc, product FM-1_700) - NEVER flashes hardware
+# Build MOONSUITE 4-in-1 Firmware for M-VAVE FM-1 (build/moonsuite.fwsc, product FM-1_705) - NEVER flashes hardware
 set -e
 
 TC="${JIELI_TOOLCHAIN:?JIELI_TOOLCHAIN must point at the JieLi Linux x86-64 toolchain}"
@@ -168,7 +168,7 @@ python3 "$ROOT/tools/pack_ota.py" "$OUT/loader.bin" "$OUT/ota.bin"
 echo "[6/6] Packaging build/moonsuite.fwsc..."
 AC79_SDK="$SDK" python3 "$BSP/tools/fm1pkg.py" \
     "$OUT/moonsuite.bin" "$OUT/ota.bin" "$ROOT/build/moonsuite.fwsc" \
-    --product FM-1_700
+    --product FM-1_705
 cp "$OUT/moonsuite.bin" "$ROOT/build/moonsuite.bin"
 sha256sum "$ROOT/build/moonsuite.fwsc" > "$ROOT/build/moonsuite.fwsc.sha256"
 echo "Done: $ROOT/build/moonsuite.fwsc"

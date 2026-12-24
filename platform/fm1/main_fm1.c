@@ -1,4 +1,4 @@
-/* MOONSUITE FM-1 Main Entry Point (Product ID: FM-1_700) */
+/* MOONSUITE FM-1 Main Entry Point (Product ID: FM-1_705) */
 #include "ms_hal.h"
 #include "ms/ms_app.h"
 
