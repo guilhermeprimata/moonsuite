@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>MOONACID — Interactive FM-1 Simulator &amp; Beta Firmware | Projeto Primata AudioTech</title>
+  <link rel="stylesheet" href="../style.css?v=9" />
+  <link rel="stylesheet" href="../portal.css?v=9" />
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <nav class="eco-nav" aria-label="Projeto Primata Ecosystem">
+    <a class="eco-brand" href="../">
+      <span class="dot"></span>
+      <span>PROJETO PRIMATA <span class="sub">// pp.audiotech</span></span>
+    </a>
+    <div class="eco-links">
+      <a href="../">AudioTech Hub</a>
+      <a class="active" href="./">MOONACID</a>
+      <a href="../moonlofi/">MOONLOFI</a>
+      <a href="../moondrum/">MOONDRUM</a>
+      <a href="../moonix/">MOONIX</a>
+      <span class="eco-sep" aria-hidden="true"></span>
+      <a class="eco-sister" href="https://games.projetoprimata.com" target="_blank" rel="noopener">pp.games ↗</a>
+      <a href="https://www.projetoprimata.com" target="_blank" rel="noopener">projetoprimata.com ↗</a>
+    </div>
+  </nav>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>MOONACID <span class="badge">v1.0.0-rc1 · FIRMWARE BETA · GPL-3.0</span></h1>
+      <p>by Projeto Primata AudioTech — Interactive M-VAVE FM-1 Hardware Simulator &amp; Beta Firmware</p>
+    </div>
+    <div class="audio-pill" id="audio-pill">● CLICK ANY CONTROL TO ENABLE AUDIO</div>
+  </header>
+
+  <!-- REALISTIC INTERACTIVE M-VAVE FM-1 HARDWARE CHASSIS -->
+  <section class="stage">
+    <div class="fm1-ports">
+      <span>USB-C MIDI/AUDIO</span>
+      <span>TRS MIDI IN</span>
+      <span>TRS MIDI OUT</span>
+      <span>PHONES</span>
+      <span class="pwr-led" id="pwr-led" title="Audio Peak / Power LED"></span>
+    </div>
+
+    <div class="fm1-chassis" id="fm1-chassis">
+      <div class="screw tl"></div>
+      <div class="screw tr"></div>
+      <div class="screw bl"></div>
+      <div class="screw br"></div>
+
+      <div class="fm1-brandbar">
+        <span class="fm1-logo">M-VAVE <strong>FM-1</strong> <span class="slash">//</span> <span class="acid-tag">MOONACID OS</span></span>
+        <span class="fm1-hud-readout" id="hud-readout">TRACK: 7:ACID A · BPM: 132 · MODE: STEPS</span>
+      </div>
+
+      <!-- UPPER DECK: LEFT KNOBS | 240x240 DISPLAY | RIGHT ENCODERS + 12 BUTTONS -->
+      <div class="fm1-top-deck">
+        <div class="fm1-left-knobs">
+          <div class="knob-cell">
+            <div class="knob pot" data-kind="master" data-angle="35" title="Drag up/down or scroll: Master Volume">
+              <div class="knob-cap"><div class="knob-marker"></div></div>
+            </div>
+            <div class="knob-lbl">MASTER</div>
+            <div class="knob-sub" id="lbl-master">100%</div>
+          </div>
+
+          <div class="knob-cell">
+            <div class="knob enc accent-acid" data-kind="enc" data-enc="4" data-angle="-20" title="Drag up/down or scroll: Active ACID Cutoff">
+              <div class="knob-cap"><div class="knob-marker"></div></div>
+            </div>
+            <div class="knob-lbl">CUTOFF</div>
+            <div class="knob-sub">ENC 5</div>
+          </div>
+
+          <div class="knob-cell">
+            <div class="knob enc accent-magenta" data-kind="enc" data-enc="5" data-angle="0" title="Drag up/down or scroll: Master DJ Filter (LP/HP)">
+              <div class="knob-cap"><div class="knob-marker"></div></div>
+            </div>
+            <div class="knob-lbl">DJ FLT</div>
+            <div class="knob-sub">ENC 6</div>
+          </div>
+
+          <div class="knob-cell">
+            <div class="knob enc accent-cyan" data-kind="enc" data-enc="6" data-angle="0" title="Drag up/down or scroll: Page Select">
+              <div class="knob-cap"><div class="knob-marker"></div></div>
+            </div>
+            <div class="knob-lbl">PAGE</div>
+            <div class="knob-sub">ENC 7</div>
+          </div>
+        </div>
+
+        <div class="fm1-screen-bezel" id="screen-bezel" title="Click screen to wake from oscilloscope screensaver">
+          <div class="fm1-screen-glass">
+            <canvas id="canvas" width="240" height="240" oncontextmenu="event.preventDefault()"></canvas>
+          </div>
+          <div class="bezel-caption">ST7789 · 240×240 RGB565</div>
+        </div>
+
+        <div class="fm1-right-deck">
+          <div class="fm1-param-knobs">
+            <div class="knob-cell">
+              <div class="knob enc" data-kind="enc" data-enc="0" data-angle="0" title="Parameter Encoder 1 (Drag or Scroll)">
+                <div class="knob-cap"><div class="knob-marker"></div></div>
+              </div>
+              <div class="knob-lbl" id="enc0-lbl">NOTE</div>
+              <div class="knob-sub">P1</div>
+            </div>
+            <div class="knob-cell">
+              <div class="knob enc" data-kind="enc" data-enc="1" data-angle="0" title="Parameter Encoder 2 (Drag or Scroll)">
+                <div class="knob-cap"><div class="knob-marker"></div></div>
+              </div>
+              <div class="knob-lbl" id="enc1-lbl">ACCENT</div>
+              <div class="knob-sub">P2</div>
+            </div>
+            <div class="knob-cell">
+              <div class="knob enc" data-kind="enc" data-enc="2" data-angle="0" title="Parameter Encoder 3 (Drag or Scroll)">
+                <div class="knob-cap"><div class="knob-marker"></div></div>
+              </div>
+              <div class="knob-lbl" id="enc2-lbl">SLIDE</div>
+              <div class="knob-sub">P3</div>
+            </div>
+            <div class="knob-cell">
+              <div class="knob enc" data-kind="enc" data-enc="3" data-angle="0" title="Parameter Encoder 4 (Drag or Scroll)">
+                <div class="knob-cap"><div class="knob-marker"></div></div>
+              </div>
+              <div class="knob-lbl" id="enc3-lbl">BPM</div>
+              <div class="knob-sub">P4</div>
+            </div>
+          </div>
+
+          <div class="fm1-btn-row">
+            <button class="hw-btn" data-page="1" id="pbtn-1"><span class="led"></span><span class="b-main">STEPS</span><span class="b-hw">FX</span></button>
+            <button class="hw-btn" data-page="2" id="pbtn-2"><span class="led"></span><span class="b-main">VOICE</span><span class="b-hw">SEL</span></button>
+            <button class="hw-btn" data-page="3" id="pbtn-3"><span class="led"></span><span class="b-main">MIXER</span><span class="b-hw">ENV</span></button>
+            <button class="hw-btn" data-page="4" id="pbtn-4"><span class="led"></span><span class="b-main">FX</span><span class="b-hw">LFO</span></button>
+            <button class="hw-btn" data-page="6" id="pbtn-6"><span class="led"></span><span class="b-main">GEN</span><span class="b-hw">EDIT</span></button>
+            <button class="hw-btn" data-page="7" id="pbtn-7"><span class="led"></span><span class="b-main">RAND</span><span class="b-hw">GLO</span></button>
+          </div>
+
+          <div class="fm1-btn-row">
+            <button class="hw-btn" data-page="9" id="pbtn-9"><span class="led"></span><span class="b-main">ABOUT</span><span class="b-hw">HOME</span></button>
+            <button class="hw-btn" data-btn="11" id="fbtn-wave"><span class="led"></span><span class="b-main">WAVE</span><span class="b-hw">SAVE</span></button>
+            <button class="hw-btn" data-btn="4" id="fbtn-mut"><span class="led"></span><span class="b-main">MUTATE</span><span class="b-hw">ARP</span></button>
+            <button class="hw-btn" data-action="gen_or_rand" id="fbtn-gen"><span class="led"></span><span class="b-main">NEW/MIX</span><span class="b-hw">SEQ</span></button>
+            <button class="hw-btn play-btn" data-btn="0" id="fbtn-play"><span class="led"></span><span class="b-main">PLAY</span><span class="b-hw">STOP</span></button>
+            <button class="hw-btn rec-btn" data-btn="10" id="fbtn-notes"><span class="led"></span><span class="b-main">NOTES</span><span class="b-hw">REC</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="fm1-keybed-wrap">
+        <div class="fm1-oct-col">
+          <button class="hw-btn oct-btn" data-btn="9" title="Previous Track"><span class="led"></span><span class="b-main">TRK−</span><span class="b-hw">OCT−</span></button>
+          <button class="hw-btn oct-btn" data-btn="3" title="Next Track"><span class="led"></span><span class="b-main">TRK+</span><span class="b-hw">OCT+</span></button>
+        </div>
+
+        <div class="fm1-piano" id="fm1-piano" aria-label="27 Silicone Keys (F3 to G5)"></div>
+      </div>
+
+      <div class="fm1-footer-strip">
+        <span>DRAG KNOBS UP/DOWN OR USE MOUSE WHEEL</span>
+        <span>KEYS 1–16 = STEPS (OR 27-KEY LIVE PIANO WITH [NOTES])</span>
+        <span>PC KEYS: SPACE=PLAY · ←/→=PAGE · TAB=TRACK · 1–8/Z–,=STEPS</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIRMWARE BETA NOTICE -->
+  <div class="beta-banner reveal" style="max-width:1020px;" role="note" aria-label="Aviso de firmware em fase Beta">
+    <span class="beta-banner-stamp">⚠ Firmware em Fase Beta</span>
+    <p>
+      Todos os firmwares de hardware da <strong>Projeto Primata AudioTech</strong> para <strong>M-VAVE FM-1</strong>
+      (incluindo <strong>MOONACID</strong> e <strong>MOONLOFI</strong>) estão em <strong>fase Beta</strong>. Teste antes no simulador acima e mantenha sempre backup dos presets originais + <code>M-UPGRADE</code> pronto.
+    </p>
+  </div>
+
+  <!-- FIRMWARE DOWNLOAD CARD -->
+  <section class="dl-card fx-card reveal" id="download">
+    <div class="dl-meta">
+      <h2>Download MOONACID Firmware (BETA) — M-VAVE FM-1 (<code>v1.0.0-rc1 · Hardware Beta</code>)</h2>
+      <p>
+        Compilado para JieLi <code>pi32v2</code> sobre <code>felucca-bsp</code> e verificado no emulador
+        <code>fm1-live</code> (47 KB flash, 0 underruns). <strong>Aviso (Firmware BETA):</strong> todos os firmwares
+        para M-VAVE FM-1 estão em fase Beta — faça backup dos seus presets e tenha o <code>M-UPGRADE</code> pronto antes de instalar em hardware real.
+      </p>
+      <div class="dl-sha-row">
+        <span class="dl-sha" id="fwsc-sha-box">SHA-256: carregando…</span>
+        <button class="btn-ghost" type="button" id="btn-copy-sha" style="padding:4px 9px;font-size:0.72rem;">Copiar SHA-256</button>
+        <button class="btn-ghost" type="button" id="btn-open-guide" style="padding:4px 9px;font-size:0.72rem;">Guia Seguro de Instalação</button>
+      </div>
+    </div>
+    <div class="cta-row">
+      <a class="btn-primary" href="../downloads/moonacid.fwsc" download="moonacid-v1.0.0-beta.fwsc">Baixar moonacid.fwsc (Beta)</a>
+      <a class="btn-secondary" href="../downloads/moonacid.fwsc.sha256" download="moonacid.fwsc.sha256">.sha256</a>
+    </div>
+  </section>
+
+  <!-- NATIVE HTML5 <dialog> SAFE FLASH & RECOVERY GUIDE -->
+  <dialog class="pp-dialog" id="flash-guide-dialog">
+    <h3>Guia Seguro de Instalação &amp; Recuperação (M-VAVE FM-1)</h3>
+    <ol>
+      <li><strong>Backup primeiro:</strong> exporte seus presets originais antes de trocar de firmware.</li>
+      <li><strong>Verifique o hash:</strong> confira o <code>SHA-256</code> do arquivo <code>moonacid.fwsc</code> baixado.</li>
+      <li><strong>Teste sem risco antes:</strong> você pode rodar <code>moonacid.fwsc</code> no emulador <code>fm1-live</code> ou direto aqui no simulador WASM.</li>
+      <li><strong>Instalação:</strong> envie via <code>M-UPGRADE</code> / <code>fm1_install.py</code> (felucca-bsp) com bateria carregada e cabo USB estável.</li>
+      <li><strong>Recuperação garantida:</strong> o MOONACID mantém boot-guard duplo (2 falhas consecutivas caem automaticamente em <code>UBOOT</code>) e inclui o loader OTA oficial do <code>felucca-bsp</code>.</li>
+    </ol>
+    <div class="cta-row" style="justify-content:flex-end;">
+      <button class="btn-secondary" type="button" id="btn-close-guide">Entendi, fechar</button>
+    </div>
+  </dialog>
+
+  <!-- COLLAPSIBLE COMPANION TOOLS -->
+  <section class="tools-grid reveal">
+    <details class="card" open>
+      <summary>Quick Randomize Mix &amp; Acid Generator Sliders</summary>
+      <div class="card-body">
+        <div class="btn-row">
+          <label>Density <input id="gen-density" type="range" min="10" max="100" value="75" oninput="mnaGenCfg()" /></label>
+          <label>Accent <input id="gen-accent" type="range" min="0" max="100" value="35" oninput="mnaGenCfg()" /></label>
+          <label>Slide <input id="gen-slide" type="range" min="0" max="100" value="25" oninput="mnaGenCfg()" /></label>
+          <select id="gen-scale" onchange="mnaGenCfg()">
+            <option value="0">Minor</option><option value="1">Phrygian</option>
+            <option value="2">Dorian</option><option value="3">Major</option>
+            <option value="4">Pentatonic</option><option value="5">Chromatic</option>
+          </select>
+          <button onclick="mnaBtn(6)">Generate Acid</button>
+          <button onclick="mnaBtn(8)">Apply Random Mix</button>
+        </div>
+        <div id="rand-faders" class="rand-faders"></div>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>Project Backup &amp; Restore (7-bit MIDI SysEx .syx)</summary>
+      <div class="card-body">
+        <p class="hint">Export or restore full MOONACID projects as <code>.syx</code> files or connect a WebMIDI device.</p>
+        <div class="btn-row">
+          <button id="btn-export-syx">Download .syx Backup</button>
+          <label class="file-btn">Load .syx File <input type="file" id="file-syx" accept=".syx" /></label>
+          <button id="btn-midi-connect">Connect WebMIDI</button>
+        </div>
+        <p id="midi-status" class="hint">WebMIDI: not connected.</p>
+      </div>
+    </details>
+
+    <details class="card warn">
+      <summary>FM-1 Beta Firmware Installer (.fwsc via WebMIDI)</summary>
+      <div class="card-body">
+        <p class="hint"><strong>Safety Warning (BETA Firmware):</strong> All FM-1 hardware firmwares are currently in <strong>Beta</strong>. Back up your factory presets first and keep M-VAVE <code>M-UPGRADE</code> ready to restore stock firmware. Verify hardware flash revision before flashing.</p>
+        <div class="btn-row">
+          <label class="file-btn">Select moonacid.fwsc <input type="file" id="file-fwsc" accept=".fwsc,.bin" /></label>
+          <button id="btn-flash" disabled>Flash via WebMIDI</button>
+        </div>
+        <p id="flash-status" class="hint">No firmware file selected.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>Projeto Primata AudioTech &amp; Legal Info</summary>
+      <div class="card-body">
+        <ul class="links-list">
+          <li>AudioTech Portal: <a href="https://audiotech.projetoprimata.com" style="color:var(--cyan)">audiotech.projetoprimata.com</a></li>
+          <li>Upcoming DAW: <a href="../moonix/" style="color:var(--acid)">MOONIX (In Production)</a></li>
+          <li>Games Division: <a href="https://games.projetoprimata.com" target="_blank" rel="noopener" style="color:var(--magenta)">pp.games (games.projetoprimata.com)</a></li>
+          <li>Unified Hub: <a href="https://www.projetoprimata.com" target="_blank" rel="noopener" style="color:var(--text)">www.projetoprimata.com</a></li>
+        </ul>
+        <p class="hint">MOONACID is an independent open-source project (GPL-3.0) by <strong>Projeto Primata AudioTech</strong> and is <strong>not affiliated with, endorsed by, or associated with Roland Corporation or M-VAVE</strong>.</p>
+      </div>
+    </details>
+  </section>
+
+  <footer class="eco-bridge reveal">
+    <div>
+      <strong>Projeto Primata AudioTech</strong> · Conheça também nossa futura DAW <a href="../moonix/" style="color:var(--pp-cyan)">MOONIX</a>, visite nossa divisão de jogos <strong>pp.games</strong> ou o hub unificado.
+    </div>
+    <div class="eco-bridge-links">
+      <a href="../moonix/">MOONIX (Em Produção)</a>
+      <a class="games-link" href="https://games.projetoprimata.com" target="_blank" rel="noopener">pp.games ↗</a>
+      <a href="https://www.projetoprimata.com" target="_blank" rel="noopener">projetoprimata.com ↗</a>
+    </div>
+  </footer>
+  <p class="legal-foot">
+    Projeto Primata AudioTech · MOONACID Firmware Beta (GPL-3.0) · Todos os firmwares de hardware estão em fase Beta · Sem afiliação com Roland Corporation ou M-VAVE.
+  </p>
+
+  <script>
+    var Module = {
+      canvas: document.getElementById('canvas'),
+      locateFile: function (path) { return '../wasm/' + path + '?v=10'; }
+    };
+    fetch('../downloads/moonacid.fwsc.sha256')
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (t) {
+        var el = document.getElementById('fwsc-sha-box');
+        var hash = t.trim().split(/\s+/)[0];
+        if (el && hash) {
+          el.dataset.sha = hash;
+          el.textContent = 'SHA-256: ' + hash.slice(0, 20) + '…' + hash.slice(-12);
+        }
+      })
+      .catch(function () {});
+  </script>
+  <script src="../app.js?v=10"></script>
+  <script src="../portal_fx.js?v=8"></script>
+  <script async src="../wasm/moonacid.js?v=10"></script>
+</body>
+</html>

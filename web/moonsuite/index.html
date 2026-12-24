@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MOONSUITE — Firmware 4-em-1 (FM-1_700) | Projeto Primata AudioTech</title>
+  <meta name="description" content="MOONSUITE (FM-1_700): firmware unificado 4-em-1 para M-VAVE FM-1 com Launcher 2x2 animado, troca a quente entre MOONACID, MOONLOFI, MOONDRUM e MOONHOP, e partições Flash isoladas." />
+  <link rel="stylesheet" href="../style.css?v=9" />
+  <link rel="stylesheet" href="../portal.css?v=9" />
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <nav class="eco-nav" aria-label="Ecossistema Projeto Primata">
+    <a class="eco-brand" href="../">
+      <span class="dot"></span>
+      <span>PROJETO PRIMATA <span class="sub">// pp.audiotech</span></span>
+    </a>
+    <div class="eco-links">
+      <a href="../">AudioTech Hub</a>
+      <a class="active" href="./">MOONSUITE</a>
+      <a href="../moonacid/">MOONACID</a>
+      <a href="../moonlofi/">MOONLOFI</a>
+      <a href="../moondrum/">MOONDRUM</a>
+      <a href="../moonix/">MOONIX</a>
+      <span class="eco-sep" aria-hidden="true"></span>
+      <a class="eco-sister" href="https://games.projetoprimata.com" target="_blank" rel="noopener">pp.games ↗</a>
+      <a href="https://www.projetoprimata.com" target="_blank" rel="noopener">projetoprimata.com ↗</a>
+    </div>
+  </nav>
+
+  <main class="portal-wrap">
+    <header class="hero">
+      <div class="tape t1" aria-hidden="true"></div>
+      <div class="tape t2" aria-hidden="true"></div>
+      <div class="hero-grid">
+        <div>
+          <span class="hero-kicker">Projeto Primata AudioTech · FM-1_700 · Firmware 4-em-1</span>
+          <h1><em>MOONSUITE</em> — 4 instrumentos completos em um único firmware.</h1>
+          <p>
+            Firmware unificado para <strong>M-VAVE FM-1</strong> sobre <code>felucca-bsp</code> que reúne
+            <strong>MOONACID</strong> (Acid Blob), <strong>MOONLOFI</strong> (Lo-Fi Cat),
+            <strong>MOONDRUM</strong> (Beat-Bot) e <strong>MOONHOP</strong> (Boombox Buddy) com
+            <strong>Launcher 2×2</strong> no boot, troca a quente (<code>HOME + GLO</code> por 500 ms) e
+            memória persistente isolada por instrumento em <code>FL_DATA</code>.
+          </p>
+          <div class="hero-actions" id="download">
+            <a class="btn-primary" href="../downloads/moonsuite.fwsc" download>Baixar moonsuite.fwsc (FM-1_700)</a>
+            <a class="btn-secondary" href="../downloads/moonsuite.fwsc.sha256" download>SHA-256</a>
+            <a class="btn-ghost" href="https://github.com/guilhermeprimata/moonsuite" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </div>
+        <aside class="hero-spec" aria-label="Especificações">
+          <h2>Especificações FM-1_700</h2>
+          <ul>
+            <li><strong>Product ID:</strong> <code>FM-1_700</code></li>
+            <li><strong>XIP Flash:</strong> 246.172 B (42,3% de 581.564 B)</li>
+            <li><strong>SRAM Estática:</strong> 332.492 B (75,2% de 442.368 B)</li>
+            <li><strong>Auditoria RT:</strong> 0 starved @ 240 MHz e 360 MHz</li>
+            <li><strong>Atalho Launcher:</strong> segurar <code>HOME + GLO</code> (500 ms)</li>
+          </ul>
+        </aside>
+      </div>
+    </header>
+  </main>
+</body>
+</html>

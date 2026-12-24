@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Projeto Primata AudioTech — pp.audiotech | MOONACID, MOONLOFI, MOONDRUM &amp; MOONIX</title>
+  <meta name="description" content="Projeto Primata AudioTech (pp.audiotech): firmwares open-source MOONACID, MOONLOFI e MOONDRUM para M-VAVE FM-1 com simuladores WASM ao vivo e a futura DAW MOONIX." />
+  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="portal.css?v=9" />
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <nav class="eco-nav" aria-label="Ecossistema Projeto Primata">
+    <a class="eco-brand" href="./">
+      <span class="dot"></span>
+      <span>PROJETO PRIMATA <span class="sub">// pp.audiotech</span></span>
+    </a>
+    <div class="eco-links">
+      <a class="active" href="./">AudioTech Hub</a>
+      <a href="moonsuite/">MOONSUITE</a>
+      <a href="moonacid/">MOONACID</a>
+      <a href="moonlofi/">MOONLOFI</a>
+      <a href="moondrum/">MOONDRUM</a>
+      <a href="moonix/">MOONIX</a>
+      <span class="eco-sep" aria-hidden="true"></span>
+      <a class="eco-sister" href="https://games.projetoprimata.com" target="_blank" rel="noopener">pp.games ↗</a>
+      <a href="https://www.projetoprimata.com" target="_blank" rel="noopener">projetoprimata.com ↗</a>
+    </div>
+  </nav>
+
+  <main class="portal-wrap">
+    <header class="hero">
+      <div class="tape t1" aria-hidden="true"></div>
+      <div class="tape t2" aria-hidden="true"></div>
+      <div class="hero-grid">
+        <div>
+          <span class="hero-kicker">Projeto Primata AudioTech · pp.audiotech</span>
+          <h1>Síntese real, firmware bare-metal e <em>instrumentos com alma</em>.</h1>
+          <p>
+            A divisão de tecnologia musical do <strong>Projeto Primata</strong>. Projetamos instrumentos
+            digitais abertos em <strong>C11 puro</strong> — da síntese acid 100% pura no <strong>MOONACID</strong>
+            ao sampler multipistas Lo-Fi com vinyl scratch no <strong>MOONLOFI</strong> — do microcontrolador
+            portátil (<strong>firmwares em fase Beta</strong>) ao navegador via WebAssembly.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="moonsuite/">MOONSUITE 4-em-1 (.fwsc)</a>
+            <a class="btn-secondary" href="moonacid/">Abrir MOONACID (Acid WASM)</a>
+            <a class="btn-secondary" href="moonlofi/">Abrir MOONLOFI (Lo-Fi WASM)</a>
+            <a class="btn-secondary" href="moondrum/">Baixar MOONDRUM (.fwsc)</a>
+            <a class="btn-ghost" href="moonix/">MOONIX DAW</a>
+          </div>
+        </div>
+
+        <figure class="scope-panel" style="margin:0;">
+          <div class="scope-top">
+            <span>PSYCHEDELIC ACID LAB // LIVE DSP</span>
+            <span>LIQUID 18/24 DB</span>
+          </div>
+          <canvas id="hero-scope" width="440" height="220" aria-label="Osciloscópio psicodélico interativo de filtro acid"></canvas>
+          <figcaption class="scope-foot" id="scope-readout">Cutoff 640 Hz · Reso 78% — arraste pra derreter o filtro!</figcaption>
+        </figure>
+      </div>
+    </header>
+
+    <section class="telemetry-strip reveal" aria-label="Métricas de Engenharia">
+      <div class="tel-cell fx-card">
+        <div class="tel-val">100% DSP</div>
+        <div class="tel-lbl">Zero Samples / ROMs</div>
+      </div>
+      <div class="tel-cell fx-card">
+        <div class="tel-val cyan">47 KB</div>
+        <div class="tel-lbl">App Flash (pi32v2)</div>
+      </div>
+      <div class="tel-cell fx-card">
+        <div class="tel-val">0 XRUNS</div>
+        <div class="tel-lbl">Validado no fm1-live</div>
+      </div>
+      <div class="tel-cell fx-card">
+        <div class="tel-val mag">8 CANAIS</div>
+        <div class="tel-lbl">Grupos + Sidechain</div>
+      </div>
+      <div class="tel-cell fx-card">
+        <div class="tel-val cyan">GPL-3.0</div>
+        <div class="tel-lbl">Código Aberto C11</div>
+      </div>
+    </section>
+
+    <div class="beta-banner reveal" role="note" aria-label="Aviso de firmwares em fase Beta">
+      <span class="beta-banner-stamp">⚠ Todos os Firmwares são Beta</span>
+      <p>
+        Todos os firmwares de hardware para <strong>M-VAVE FM-1</strong> publicados na <strong>pp.audiotech</strong>
+        (<strong>MOONACID</strong>, <strong>MOONLOFI</strong>, <strong>MOONDRUM</strong> e futuros lançamentos) estão em <strong>fase Beta</strong>.
+        Cada firmware usa sua própria partição isolada de Flash; ainda assim, faça sempre backup dos seus presets de fábrica mantendo o
+        <code>M-UPGRADE</code> pronto antes de instalar no aparelho.
+      </p>
+    </div>
+
+    <section class="product-grid reveal" aria-label="Softwares e Firmwares">
+      <article class="product-card featured fx-card">
+        <div>
+          <span class="status-pill live">● Atualizado · Web Preview · Firmware Beta · FM-1_701</span>
+          <h2>MOONACID</h2>
+          <p>
+            Groovebox acid open-source (<strong>Firmware Beta</strong>) criada do zero em <strong>C11 portável</strong>, com o
+            <strong>M-VAVE FM-1</strong> como primeiro hardware-alvo. Motor <code>mna_core</code> isolado por
+            HAL com filtro <strong>diode-ladder 4 estágios acoplado (18/24 dB)</strong> e acesso direto <strong>EDIT → LPF</strong>.
+          </p>
+          <ul class="spec-list">
+            <li>2 vozes Acid Bass autênticas (diode-ladder acoplado + HPF feedback + accent wow bloom + slide)</li>
+            <li>Botão <code>EDIT</code> abre direto <code>LPF</code> (K1:CUT, K2:RES, K3:ENV, K4:DEC) + gráfico ao vivo</li>
+            <li>Bateria 808/909 100% sintetizada, mixer global (HOME), tela LENGTH (GLO) e MIDI bidirecional</li>
+            <li>Hold REC (limpa pista), OCT+&amp;− (limpa padrão), Hold SEQ (random), Hold ARP (variação)</li>
+          </ul>
+        </div>
+        <div class="cta-row">
+          <a class="btn-primary" href="moonacid/">Testar Simulador FM-1 Agora</a>
+          <a class="btn-secondary" href="moonacid/#download">Baixar .fwsc (Beta)</a>
+        </div>
+      </article>
+
+      <article class="product-card featured fx-card" style="box-shadow: inset 0 1.5px 0 rgba(255,246,224,0.24), inset 0 -4px 10px rgba(0,0,0,0.62), 8px 9px 0 var(--pp-amber), 0 24px 44px rgba(0,0,0,0.68);">
+        <div>
+          <span class="status-pill live" style="color:var(--pp-amber);">● Novo · Web Preview · Firmware Beta · v1.0</span>
+          <h2 style="color:var(--pp-amber);">MOONLOFI</h2>
+          <p>
+            Estação multipistas <strong>Lo-Fi Hip-Hop de 8 canais (Firmware Beta)</strong> em C11 portável para o
+            <strong>M-VAVE FM-1</strong> e WebAssembly — unindo <strong>16 samples CC0</strong> editáveis,
+            gerador de acordes Lo-Fi, texturas procedurais, quantização humanizada <em>J Dilla</em> e
+            <strong>simulador dinâmico de scratch em vinil</strong>.
+          </p>
+          <ul class="spec-list">
+            <li>8 pistas dedicadas: Kick+Sub, Snare, Hats (choke), Chop Slicer, Bass, Rhodes Chords, Pad e Deck</li>
+            <li>Gerador de Acordes Lo-Fi (m9/maj9/11/13/Drop-2, voice-leading, strum e progressões de 4 compassos)</li>
+            <li>Textura procedural (Vinyl Crackle, Tape Hiss, Chuva, Café/AM) com Kick Sidechain Ducking</li>
+            <li>Página interativa <code>SCRATCH</code> (prato girando + Live Capture 1,5s + Encoder Jog / arraste na tela)</li>
+          </ul>
+        </div>
+        <div class="cta-row">
+          <a class="btn-primary" style="background:linear-gradient(155deg,#ffd175,#f59f28);color:#161012;" href="moonlofi/">Testar Simulador MOONLOFI</a>
+          <a class="btn-secondary" href="moonlofi/#download">Baixar .fwsc (Beta)</a>
+          <a class="btn-ghost" href="https://moonlofi.projetoprimata.com" target="_blank" rel="noopener">Site Dedicado ↗</a>
+        </div>
+      </article>
+
+      <article class="product-card featured fx-card" style="box-shadow: inset 0 1.5px 0 rgba(255,246,224,0.24), inset 0 -4px 10px rgba(0,0,0,0.62), 8px 9px 0 var(--pp-cyan), 0 24px 44px rgba(0,0,0,0.68);">
+        <div>
+          <span class="status-pill live" style="color:var(--pp-cyan);">● Novo · Firmware Beta · FM-1_703</span>
+          <h2 style="color:var(--pp-cyan);">MOONDRUM</h2>
+          <p>
+            Drum machine bare-metal de <strong>8 pistas 100% sintetizadas (Firmware Beta)</strong> em C11 puro para o
+            <strong>M-VAVE FM-1</strong> — zero samples, polirritmia independente (1–32 steps), mixer global com
+            mute/solo, MIDI bidirecional e controles rápidos de palco.
+          </p>
+          <ul class="spec-list">
+            <li>8 vozes sintetizadas em tempo real: Kick, Snare, Clap, Closed/Open Hats (choke), Toms e Rim/Cymbal</li>
+            <li>Controles de palco: Hold REC (limpa pista), OCT+&amp;− (limpa padrão), HOME (Mixer), GLO (Length)</li>
+            <li>Hold SEQ (nova pista aleatória) &amp; Hold ARP (variação controlada de 20–30%)</li>
+            <li>Partição Flash isolada (<code>0x0C3000</code>), 57.5 KB XIP e 0 underruns em <code>FM1_STRICT</code></li>
+          </ul>
+        </div>
+        <div class="cta-row">
+          <a class="btn-primary" href="moondrum/">Abrir Página do MOONDRUM</a>
+          <a class="btn-secondary" href="downloads/moondrum.fwsc" download="moondrum-v1.0-beta.fwsc">Baixar moondrum.fwsc (Beta)</a>
+        </div>
+      </article>
+
+      <article class="product-card upcoming fx-card">
+        <div>
+          <span class="status-pill wip">◆ Em Produção · Lançamento Futuro</span>
+          <h2>MOONIX</h2>
+          <p>
+            A estação de trabalho de áudio (<strong>DAW</strong>) autoral da
+            <strong>Projeto Primata AudioTech</strong>. Atualmente em desenvolvimento contínuo e sem data de
+            lançamento definida — nascida da mesma arquitetura DSP de baixa latência do MOONACID.
+          </p>
+          <ul class="spec-list">
+            <li>Motor de áudio em tempo real pensado para resposta imediata e estabilidade</li>
+            <li>Workflow direto que aproxima a fluidez do hardware tátil da edição em estúdio</li>
+            <li>Síntese proprietária e efeitos integrados com o ecossistema pp.audiotech</li>
+            <li>Projeto vivo em construção — acompanhe a evolução enquanto toca o MOONACID</li>
+          </ul>
+        </div>
+        <div class="cta-row">
+          <a class="btn-secondary" href="moonix/">Explorar Página do MOONIX</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="arch-card fx-card reveal" aria-label="Arquitetura de Sinal MOONACID">
+      <h3>Arquitetura do Grafo de Áudio — 8 Canais &amp; Sidechain em Tempo Real</h3>
+      <svg class="arch-svg" viewBox="0 0 980 215" role="img" aria-label="Fluxo de sinal de 8 canais do MOONACID">
+        <defs>
+          <linearGradient id="gAcid" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#39ff7a" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#00f6ff" stop-opacity="0.12"/>
+          </linearGradient>
+          <linearGradient id="gMag" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ff2a85" stop-opacity="0.24"/>
+            <stop offset="100%" stop-color="#b040ff" stop-opacity="0.14"/>
+          </linearGradient>
+          <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#00f6ff"/>
+          </marker>
+          <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffb800"/>
+          </marker>
+        </defs>
+
+        <!-- Voices -->
+        <rect x="14" y="14" width="148" height="34" rx="7" fill="url(#gAcid)" stroke="#00f6ff" stroke-width="1.2"/>
+        <text x="88" y="35" text-anchor="middle" fill="#eef3ff" font-family="monospace" font-size="12" font-weight="700">2: KICK (808/909)</text>
+
+        <rect x="14" y="60" width="148" height="30" rx="7" fill="rgba(176,64,255,0.14)" stroke="#b040ff" stroke-width="1.2"/>
+        <text x="88" y="79" text-anchor="middle" fill="#eef3ff" font-family="monospace" font-size="11">4:RIDE · 5:CLAP · 6:HATS</text>
+
+        <rect x="14" y="114" width="148" height="34" rx="7" fill="url(#gAcid)" stroke="#39ff7a" stroke-width="1.3"/>
+        <text x="88" y="135" text-anchor="middle" fill="#39ff7a" font-family="monospace" font-size="12" font-weight="700">7: ACID A (SAW/SQR)</text>
+
+        <rect x="14" y="162" width="148" height="34" rx="7" fill="url(#gMag)" stroke="#ff2a85" stroke-width="1.3"/>
+        <text x="88" y="183" text-anchor="middle" fill="#ff9ac4" font-family="monospace" font-size="12" font-weight="700">8: ACID B (SAW/SQR)</text>
+
+        <!-- Buses -->
+        <rect x="224" y="58" width="154" height="36" rx="7" fill="rgba(176,64,255,0.18)" stroke="#b040ff" stroke-width="1.3"/>
+        <text x="301" y="75" text-anchor="middle" fill="#eef3ff" font-family="monospace" font-size="11" font-weight="700">3: ELSEKICK GROUP</text>
+        <text x="301" y="88" text-anchor="middle" fill="#ffb800" font-family="monospace" font-size="9">BUS COMP + SIDECHAIN</text>
+
+        <rect x="430" y="24" width="156" height="44" rx="7" fill="rgba(0,246,255,0.12)" stroke="#00f6ff" stroke-width="1.4"/>
+        <text x="508" y="44" text-anchor="middle" fill="#00f6ff" font-family="monospace" font-size="12" font-weight="700">1: DRUMS GROUP</text>
+        <text x="508" y="58" text-anchor="middle" fill="#9aa5c7" font-family="monospace" font-size="9">KICK + ELSEKICK + COMP</text>
+
+        <!-- Sidechain targets on Acid -->
+        <rect x="430" y="114" width="156" height="82" rx="7" fill="rgba(57,255,122,0.08)" stroke="#39ff7a" stroke-width="1.2"/>
+        <text x="508" y="138" text-anchor="middle" fill="#39ff7a" font-family="monospace" font-size="11" font-weight="700">ACID STRIPS + SC</text>
+        <text x="508" y="156" text-anchor="middle" fill="#9aa5c7" font-family="monospace" font-size="10">Vol · Pan · Drive</text>
+        <text x="508" y="172" text-anchor="middle" fill="#00f6ff" font-family="monospace" font-size="10">Sends: Delay + Reverb</text>
+        <text x="508" y="187" text-anchor="middle" fill="#ffb800" font-family="monospace" font-size="9">Ducking by Kick Env</text>
+
+        <!-- Sends & Master -->
+        <rect x="640" y="14" width="144" height="58" rx="7" fill="rgba(0,246,255,0.1)" stroke="#00f6ff" stroke-width="1.2"/>
+        <text x="712" y="36" text-anchor="middle" fill="#00f6ff" font-family="monospace" font-size="11" font-weight="700">GLOBAL SENDS</text>
+        <text x="712" y="53" text-anchor="middle" fill="#9aa5c7" font-family="monospace" font-size="10">Tape/PP Delay · FDN Rev</text>
+
+        <rect x="640" y="96" width="322" height="100" rx="10" fill="url(#gMag)" stroke="#ff2a85" stroke-width="1.5"/>
+        <text x="801" y="122" text-anchor="middle" fill="#fff" font-family="monospace" font-size="13" font-weight="700">MASTER CHAIN (STEREO OUT)</text>
+        <text x="801" y="145" text-anchor="middle" fill="#00f6ff" font-family="monospace" font-size="11">Bipolar DJ Filter (LP/HP)</text>
+        <text x="801" y="164" text-anchor="middle" fill="#39ff7a" font-family="monospace" font-size="11">Bitcrusher / Decimator → Master Comp</text>
+        <text x="801" y="183" text-anchor="middle" fill="#ffb800" font-family="monospace" font-size="11" font-weight="700">Brickwall Limiter (0 dBFS Guard)</text>
+
+        <!-- Signal Arrows -->
+        <line x1="162" y1="31" x2="424" y2="38" stroke="#00f6ff" stroke-width="1.5" marker-end="url(#arrC)"/>
+        <line x1="162" y1="75" x2="218" y2="75" stroke="#00f6ff" stroke-width="1.5" marker-end="url(#arrC)"/>
+        <line x1="378" y1="74" x2="424" y2="54" stroke="#00f6ff" stroke-width="1.5" marker-end="url(#arrC)"/>
+        <line x1="162" y1="131" x2="424" y2="136" stroke="#00f6ff" stroke-width="1.5" marker-end="url(#arrC)"/>
+        <line x1="162" y1="179" x2="424" y2="174" stroke="#00f6ff" stroke-width="1.5" marker-end="url(#arrC)"/>
+        <line x1="586" y1="46" x2="634" y2="46" stroke="#00f6ff" stroke-width="1.3" marker-end="url(#arrC)"/>
+        <line x1="586" y1="56" x2="634" y2="122" stroke="#00f6ff" stroke-width="1.5" marker-end="url(#arrC)"/>
+        <line x1="586" y1="155" x2="634" y2="155" stroke="#00f6ff" stroke-width="1.5" marker-end="url(#arrC)"/>
+        <line x1="712" y1="72" x2="712" y2="90" stroke="#00f6ff" stroke-width="1.4" marker-end="url(#arrC)"/>
+
+        <!-- Sidechain dashed amber lines from Kick -->
+        <path d="M 190 33 L 190 105 L 301 105 L 301 98" fill="none" stroke="#ffb800" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrA)"/>
+        <path d="M 190 105 L 402 105 L 402 155 L 424 155" fill="none" stroke="#ffb800" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrA)"/>
+      </svg>
+    </section>
+  </main>
+
+  <footer class="eco-bridge reveal">
+    <div>
+      <strong>Ecossistema Projeto Primata:</strong> Este é o portal focado em áudio (<code>pp.audiotech</code>).
+      Também criamos jogos em <strong>pp.games</strong> — ou navegue pelos dois universos juntos no hub
+      <strong>projetoprimata.com</strong>.
+    </div>
+    <div class="eco-bridge-links">
+      <a class="games-link" href="https://games.projetoprimata.com" target="_blank" rel="noopener">pp.games ↗</a>
+      <a href="https://www.projetoprimata.com" target="_blank" rel="noopener">Hub projetoprimata.com ↗</a>
+    </div>
+  </footer>
+  <p class="legal-foot">
+    Projeto Primata AudioTech · Software livre (GPL-3.0) · Todos os firmwares de hardware estão em fase Beta. Projeto independente, sem afiliação com Roland Corporation ou M-VAVE.
+  </p>
+
+  <script src="portal_fx.js?v=8"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MOONIX — DAW em Produção | Projeto Primata AudioTech</title>
+  <meta name="description" content="MOONIX: a futura DAW autoral da Projeto Primata AudioTech, em desenvolvimento ativo com lançamento futuro indeterminado." />
+  <link rel="stylesheet" href="../style.css?v=8" />
+  <link rel="stylesheet" href="../portal.css?v=9" />
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <nav class="eco-nav" aria-label="Ecossistema Projeto Primata">
+    <a class="eco-brand" href="../">
+      <span class="dot"></span>
+      <span>PROJETO PRIMATA <span class="sub">// pp.audiotech</span></span>
+    </a>
+    <div class="eco-links">
+      <a href="../">AudioTech Hub</a>
+      <a href="../moonacid/">MOONACID</a>
+      <a href="../moonlofi/">MOONLOFI</a>
+      <a href="../moondrum/">MOONDRUM</a>
+      <a class="active" href="./">MOONIX</a>
+      <span class="eco-sep" aria-hidden="true"></span>
+      <a class="eco-sister" href="https://games.projetoprimata.com" target="_blank" rel="noopener">pp.games ↗</a>
+      <a href="https://www.projetoprimata.com" target="_blank" rel="noopener">projetoprimata.com ↗</a>
+    </div>
+  </nav>
+
+  <main class="portal-wrap">
+    <header class="hero">
+      <div class="tape t1" aria-hidden="true"></div>
+      <div class="tape t2" aria-hidden="true"></div>
+      <div class="hero-grid">
+        <div>
+          <span class="hero-kicker">Projeto Primata AudioTech · Em Produção</span>
+          <h1><em>MOONIX</em> — A próxima DAW autoral em forja.</h1>
+          <p>
+            O <strong>MOONIX</strong> é o projeto de estação de trabalho de áudio (DAW) da
+            <strong>Projeto Primata AudioTech</strong>, atualmente em desenvolvimento contínuo e com
+            <strong>lançamento futuro ainda indeterminado</strong>. Sem promessas apressadas — foco total em
+            engenharia de áudio limpa, responsividade e musicalidade.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="../moonacid/">Testar MOONACID Hoje (WASM)</a>
+            <a class="btn-secondary" href="../">Voltar ao Hub pp.audiotech</a>
+          </div>
+        </div>
+
+        <figure class="scope-panel" style="margin:0;">
+          <div class="scope-top">
+            <span>MOONIX CONCEPT TIMELINE // WORK IN PROGRESS</span>
+            <span>MULTI-TRACK DSP</span>
+          </div>
+          <canvas id="moonix-daw-canvas" width="440" height="210" aria-label="Visualização conceitual da timeline da DAW MOONIX"></canvas>
+          <figcaption class="scope-foot">PREVIEW CONCEITUAL · MOTOR EM DESENVOLVIMENTO</figcaption>
+        </figure>
+      </div>
+    </header>
+
+    <section class="product-grid reveal">
+      <article class="product-card upcoming fx-card">
+        <div>
+          <span class="status-pill wip">◆ Status: Em Produção · Sem Data Definida</span>
+          <h2>DNA Compartilhado</h2>
+          <p>
+            Cada algoritmo de filtro, envelope, compressor e sequenciador testado sob orçamento restrito de ciclos
+            no <strong>MOONACID</strong> alimenta diretamente a fundação técnica do <strong>MOONIX</strong>.
+          </p>
+          <ul class="spec-list">
+            <li>Pipeline de áudio determinístico em tempo real, livre de alocações no callback</li>
+            <li>Interface direta inspirada na velocidade tátil de grooveboxes e sintetizadores clássicos</li>
+            <li>Síntese proprietária integrada com roteamento de grupos e sidechain nativos</li>
+            <li>Interoperabilidade planejada com os firmwares portáteis (em fase Beta) da linha pp.audiotech</li>
+          </ul>
+        </div>
+        <div class="cta-row">
+          <a class="btn-secondary" href="../">Ver Todos os Projetos AudioTech</a>
+        </div>
+      </article>
+
+      <article class="product-card featured fx-card">
+        <div>
+          <span class="status-pill live">● Pronto para Testar Agora</span>
+          <h2>Experimente o MOONACID</h2>
+          <p>
+            Quer sentir na prática a assinatura sonora da <strong>Projeto Primata AudioTech</strong> enquanto o
+            MOONIX é construído? O <strong>MOONACID</strong> já está rodando ao vivo no navegador e em firmware
+            <strong>Beta</strong> para o M-VAVE FM-1.
+          </p>
+          <ul class="spec-list">
+            <li>Simulador realista do M-VAVE FM-1 rodando em WebAssembly</li>
+            <li>Download gratuito do firmware Beta <code>moonacid.fwsc</code> (GPL-3.0)</li>
+            <li>Backup SysEx, Acid Generator e Randomize Mix em tempo real</li>
+          </ul>
+        </div>
+        <div class="cta-row">
+          <a class="btn-primary" href="../moonacid/">Abrir Simulador MOONACID</a>
+          <a class="btn-secondary" href="../moonacid/#download">Baixar .fwsc (Beta)</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="eco-bridge reveal">
+    <div>
+      <strong>Ecossistema Projeto Primata:</strong> Curte jogos independentes? Conheça a divisão
+      <strong>pp.games</strong> ou acesse tudo reunido no portal principal <strong>projetoprimata.com</strong>.
+    </div>
+    <div class="eco-bridge-links">
+      <a class="games-link" href="https://games.projetoprimata.com" target="_blank" rel="noopener">pp.games ↗</a>
+      <a href="https://www.projetoprimata.com" target="_blank" rel="noopener">Hub projetoprimata.com ↗</a>
+    </div>
+  </footer>
+  <p class="legal-foot">
+    Projeto Primata AudioTech · MOONIX em produção ativa. Lançamento futuro sem data definida.
+  </p>
+
+  <script src="../portal_fx.js?v=8"></script>
+</body>
+</html>

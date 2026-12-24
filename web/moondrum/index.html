@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MOONDRUM — Drum Machine 100% Sintetizada (FM-1 Beta) | Projeto Primata AudioTech</title>
+  <meta name="description" content="MOONDRUM (FM-1_703): bateria eletrônica bare-metal 100% sintetizada de 8 pistas em C11 puro para M-VAVE FM-1, sem samples, com mixer global, polirritmia e MIDI bidirecional." />
+  <link rel="stylesheet" href="../style.css?v=9" />
+  <link rel="stylesheet" href="../portal.css?v=9" />
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <nav class="eco-nav" aria-label="Ecossistema Projeto Primata">
+    <a class="eco-brand" href="../">
+      <span class="dot"></span>
+      <span>PROJETO PRIMATA <span class="sub">// pp.audiotech</span></span>
+    </a>
+    <div class="eco-links">
+      <a href="../">AudioTech Hub</a>
+      <a href="../moonacid/">MOONACID</a>
+      <a href="../moonlofi/">MOONLOFI</a>
+      <a class="active" href="./">MOONDRUM</a>
+      <a href="../moonix/">MOONIX</a>
+      <span class="eco-sep" aria-hidden="true"></span>
+      <a class="eco-sister" href="https://games.projetoprimata.com" target="_blank" rel="noopener">pp.games ↗</a>
+      <a href="https://www.projetoprimata.com" target="_blank" rel="noopener">projetoprimata.com ↗</a>
+    </div>
+  </nav>
+
+  <main class="portal-wrap">
+    <header class="hero">
+      <div class="tape t1" aria-hidden="true"></div>
+      <div class="tape t2" aria-hidden="true"></div>
+      <div class="hero-grid">
+        <div>
+          <span class="hero-kicker">Projeto Primata AudioTech · FM-1_703 · Firmware Beta</span>
+          <h1><em>MOONDRUM</em> — 8 pistas de bateria 100% sintetizada em bare-metal.</h1>
+          <p>
+            Drum machine portátil de <strong>8 vozes sintetizadas em tempo real</strong> (zero samples, zero ROMs)
+            escrita em <strong>C11 puro</strong> para o <strong>M-VAVE FM-1</strong> sobre <code>felucca-bsp</code>.
+            Com sequenciador polirrítmico de 1 a 32 steps por pista, mixer global com mute/solo, gerador randômico
+            e variação controlada de padrões.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#download">Baixar moondrum.fwsc (Beta)</a>
+            <a class="btn-secondary" href="../moonacid/">Testar MOONACID (WASM)</a>
+            <a class="btn-ghost" href="../">Voltar ao Hub AudioTech</a>
+          </div>
+        </div>
+
+        <figure class="scope-panel" style="margin:0;">
+          <div class="scope-top">
+            <span>MOONDRUM // 8-TRACK SYNTH ENGINE</span>
+            <span>FM-1_703 · 0 XRUNS</span>
+          </div>
+          <canvas id="moondrum-pad-canvas" width="440" height="210" aria-label="Matriz animada de 8 pistas de bateria do MOONDRUM"></canvas>
+          <figcaption class="scope-foot">KICK · SNARE · CLAP · CH · OH · LT · HT · RIM — 100% DSP C11</figcaption>
+        </figure>
+      </div>
+    </header>
+
+    <section class="telemetry-strip reveal" aria-label="Métricas MOONDRUM FM-1">
+      <div class="tel-cell fx-card">
+        <div class="tel-val">8 VOZES</div>
+        <div class="tel-lbl">100% Síntese DSP</div>
+      </div>
+      <div class="tel-cell fx-card">
+        <div class="tel-val cyan">57.5 KB</div>
+        <div class="tel-lbl">XIP Flash (9.9%)</div>
+      </div>
+      <div class="tel-cell fx-card">
+        <div class="tel-val">0 XRUNS</div>
+        <div class="tel-lbl">FM1_STRICT @ 360 MHz</div>
+      </div>
+      <div class="tel-cell fx-card">
+        <div class="tel-val mag">0x0C3000</div>
+        <div class="tel-lbl">Flash Isolada A/B</div>
+      </div>
+      <div class="tel-cell fx-card">
+        <div class="tel-val cyan">GPL-3.0</div>
+        <div class="tel-lbl">USB + TRS MIDI</div>
+      </div>
+    </section>
+
+    <div class="beta-banner reveal" role="note" aria-label="Aviso de firmware em fase Beta">
+      <span class="beta-banner-stamp">⚠ Firmware em Fase Beta</span>
+      <p>
+        O <strong>MOONDRUM (FM-1_703)</strong> usa partição de Flash isolada (<code>0x0C3000</code>, sem colidir com
+        <strong>MOONACID</strong> em <code>0x097000</code> nem <strong>MOONLOFI</strong> em <code>0x0B1000</code>).
+        Ainda assim, faça sempre backup dos seus presets originais e mantenha o <code>M-UPGRADE</code> pronto antes de instalar no hardware.
+      </p>
+    </div>
+
+    <section class="dl-card fx-card reveal" id="download">
+      <div class="dl-meta">
+        <h2>Download MOONDRUM Firmware (BETA) — M-VAVE FM-1 (<code>FM-1_703 · v1.0-beta</code>)</h2>
+        <p>
+          Compilado para JieLi <code>pi32v2</code> sobre <code>felucca-bsp</code>, validado com <code>ota_stage()</code>,
+          ASan+UBSan, auditoria <code>mul64+ld16=0</code> e <code>fm1-live FM1_STRICT=1</code> (0 starved halves).
+        </p>
+        <div class="dl-sha-row">
+          <span class="dl-sha" id="fwsc-sha-box">SHA-256: carregando…</span>
+          <button class="btn-ghost" type="button" id="btn-copy-sha" style="padding:4px 9px;font-size:0.72rem;">Copiar SHA-256</button>
+          <button class="btn-ghost" type="button" id="btn-open-guide" style="padding:4px 9px;font-size:0.72rem;">Guia Seguro de Instalação</button>
+        </div>
+      </div>
+      <div class="cta-row">
+        <a class="btn-primary" href="../downloads/moondrum.fwsc" download="moondrum-v1.0-beta.fwsc">Baixar moondrum.fwsc (Beta)</a>
+        <a class="btn-secondary" href="../downloads/moondrum.fwsc.sha256" download="moondrum.fwsc.sha256">.sha256</a>
+      </div>
+    </section>
+
+    <section class="product-grid reveal" aria-label="Controles e Recursos MOONDRUM">
+      <article class="product-card featured fx-card">
+        <div>
+          <span class="status-pill live">● Workflow Clássico de Drum Machine</span>
+          <h2>Controles no Teclado &amp; Knobs do M-VAVE FM-1</h2>
+          <ul class="spec-list">
+            <li><strong>Teclas pretas (OP1..GLO):</strong> selecionam e disparam os 8 instrumentos — <code>OP1:Kick</code>, <code>OP2:Clap</code>, <code>OP3:Snare</code>, <code>OP4:Cl.Hat</code>, <code>OP5:Op.Hat</code>, <code>OP6:Ride</code>, <code>PIT:Crash</code>, <code>GLO:Rim</code></li>
+            <li><strong>MONO / POLY:</strong> divide (÷2, mín 4) ou multiplica (×2, máx 32) o loop (padrão 8 steps)</li>
+            <li><strong>Última tecla preta (sem texto):</strong> alterna trechos 1–16 / 17–32 (em 32 steps) e <strong>segurar + OP1..GLO</strong> ativa/desativa <strong>MUTE</strong></li>
+            <li><strong>16 teclas brancas:</strong> sequenciador direto de 16 steps da pista selecionada</li>
+            <li><strong>Knobs K1..K4:</strong> <code>K1:Volume</code> · <code>K2:Pitch</code> · <code>K3:Decay</code> · <code>K4:Warm/Saturation</code></li>
+            <li><strong>PRESETS / ALGORITHM / SELECT:</strong> Presets por instrumento (48 timbres) · Groove global · Tempo global (BPM)</li>
+            <li><strong>OCT− / OCT+:</strong> altera padrão da pista / cria novo padrão com receitas clássicas (ambos juntos = limpa padrão)</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="product-card upcoming fx-card">
+        <div>
+          <span class="status-pill live" style="color:var(--pp-cyan);">● 8 Vozes Sintetizadas + MIDI</span>
+          <h2>Arquitetura &amp; Conectividade</h2>
+          <ul class="spec-list">
+            <li>8 peças sintetizadas em float C11: Kick, Snare, Clap, Closed Hat (choke), Open Hat, Low Tom, High Tom e Rim/Cymbal</li>
+            <li>MIDI Bidirecional: USB-MIDI IN/OUT + TRS-MIDI IN (notas GM canal 10, CC e MIDI Clock 24 PPQN)</li>
+            <li>Telemetria de CPU em tempo real na página GLOBAL (P50 / P99 / Peak / Late Blocks)</li>
+            <li>Partição Flash dedicada A/B com CRC32 — convive em paz com MOONACID e MOONLOFI</li>
+          </ul>
+        </div>
+        <div class="cta-row">
+          <a class="btn-secondary" href="../moonacid/">Ver MOONACID</a>
+          <a class="btn-secondary" href="../moonlofi/">Ver MOONLOFI</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <dialog class="pp-dialog" id="flash-guide-dialog">
+    <h3>Guia Seguro de Instalação &amp; Recuperação (MOONDRUM FM-1)</h3>
+    <ol>
+      <li><strong>Backup primeiro:</strong> exporte seus presets originais antes de trocar de firmware.</li>
+      <li><strong>Verifique o hash:</strong> confira o <code>SHA-256</code> do arquivo <code>moondrum.fwsc</code> baixado.</li>
+      <li><strong>Teste no emulador:</strong> você pode testar <code>moondrum.fwsc</code> no <code>fm1-live</code> antes de tocar no aparelho.</li>
+      <li><strong>Instalação:</strong> envie via <code>M-UPGRADE</code> / <code>fm1_install.py</code> (felucca-bsp) com bateria carregada e cabo USB estável.</li>
+      <li><strong>Recuperação garantida:</strong> boot-guard duplo (2 falhas consecutivas caem automaticamente em <code>UBOOT</code>) + loader OTA oficial.</li>
+    </ol>
+    <div class="cta-row" style="justify-content:flex-end;">
+      <button class="btn-secondary" type="button" id="btn-close-guide">Entendi, fechar</button>
+    </div>
+  </dialog>
+
+  <footer class="eco-bridge reveal">
+    <div>
+      <strong>Projeto Primata AudioTech</strong> · Conheça também <a href="../moonacid/" style="color:var(--pp-acid)">MOONACID</a>, <a href="../moonlofi/" style="color:var(--pp-amber)">MOONLOFI</a>, a futura DAW <a href="../moonix/" style="color:var(--pp-cyan)">MOONIX</a> e nossa divisão <strong>pp.games</strong>.
+    </div>
+    <div class="eco-bridge-links">
+      <a class="games-link" href="https://games.projetoprimata.com" target="_blank" rel="noopener">pp.games ↗</a>
+      <a href="https://www.projetoprimata.com" target="_blank" rel="noopener">Hub projetoprimata.com ↗</a>
+    </div>
+  </footer>
+  <p class="legal-foot">
+    Projeto Primata AudioTech · MOONDRUM Firmware Beta (FM-1_703 · GPL-3.0) · Projeto independente, sem afiliação com M-VAVE ou Roland Corporation.
+  </p>
+
+  <script>
+    fetch('../downloads/moondrum.fwsc.sha256')
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (t) {
+        var el = document.getElementById('fwsc-sha-box');
+        var hash = t.trim().split(/\s+/)[0];
+        if (el && hash) {
+          el.dataset.sha = hash;
+          el.textContent = 'SHA-256: ' + hash.slice(0, 20) + '…' + hash.slice(-12);
+        }
+      })
+      .catch(function () {});
+
+    var copyBtn = document.getElementById('btn-copy-sha');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var el = document.getElementById('fwsc-sha-box');
+        if (el && el.dataset.sha && navigator.clipboard) {
+          navigator.clipboard.writeText(el.dataset.sha).then(function () {
+            copyBtn.textContent = 'SHA-256 Copiado!';
+            setTimeout(function () { copyBtn.textContent = 'Copiar SHA-256'; }, 1600);
+          });
+        }
+      });
+    }
+
+    var dlg = document.getElementById('flash-guide-dialog');
+    var openBtn = document.getElementById('btn-open-guide');
+    var closeBtn = document.getElementById('btn-close-guide');
+    if (dlg && openBtn) {
+      openBtn.addEventListener('click', function () { dlg.showModal(); });
+      if (closeBtn) closeBtn.addEventListener('click', function () { dlg.close(); });
+      dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    }
+
+    /* Animated 8-track drum matrix preview */
+    (function () {
+      var c = document.getElementById('moondrum-pad-canvas');
+      if (!c || !c.getContext) return;
+      var ctx = c.getContext('2d');
+      var tracks = ['KICK', 'SNAR', 'CLAP', 'CH', 'OH', 'LTOM', 'HTOM', 'RIM'];
+      var colors = ['#ff4569', '#ffac33', '#ff2a85', '#00f6ff', '#39ff7a', '#b040ff', '#58c4ff', '#ffe066'];
+      var pats = [
+        [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0],
+        [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+        [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+        [1,0,1,0, 1,0,1,1, 1,0,1,0, 1,0,1,0],
+        [0,0,1,0, 0,0,0,0, 0,0,1,0, 0,0,0,0],
+        [0,0,0,0, 0,0,0,1, 0,0,0,0, 0,1,0,0],
+        [0,0,0,0, 0,0,0,0, 0,0,0,1, 0,0,0,1],
+        [0,1,0,0, 0,0,1,0, 0,1,0,0, 0,0,1,0]
+      ];
+      var step = 0, last = 0;
+      function frame(ts) {
+        if (ts - last > 115) { step = (step + 1) % 16; last = ts; }
+        ctx.fillStyle = '#090612';
+        ctx.fillRect(0, 0, c.width, c.height);
+        for (var r = 0; r < 8; r++) {
+          var y = 12 + r * 24;
+          ctx.fillStyle = colors[r];
+          ctx.font = 'bold 10px monospace';
+          ctx.fillText(tracks[r], 8, y + 13);
+          for (var s = 0; s < 16; s++) {
+            var x = 50 + s * 24;
+            var on = pats[r][s];
+            var cur = (s === step);
+            ctx.fillStyle = on ? colors[r] : '#171226';
+            ctx.globalAlpha = cur ? 1.0 : (on ? 0.65 : 0.7);
+            ctx.fillRect(x, y + 2, 19, 15);
+            if (cur) {
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 1.5;
+              ctx.strokeRect(x, y + 2, 19, 15);
+            }
+          }
+        }
+        ctx.globalAlpha = 1.0;
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+  <script src="../portal_fx.js?v=8"></script>
+</body>
+</html>

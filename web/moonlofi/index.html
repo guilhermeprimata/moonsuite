@@ -1,0 +1,358 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>MOONLOFI — Interactive Lo-Fi FM-1 Simulator &amp; Beta Firmware | Projeto Primata AudioTech</title>
+  <meta name="description" content="MOONLOFI: firmware Beta multipistas Lo-Fi de 8 canais para M-VAVE FM-1 com sampler CC0, gerador de acordes, texturas, quantização humanizada e simulador de scratch em WebAssembly." />
+  <link rel="stylesheet" href="lofi_style.css?v=1" />
+  <link rel="stylesheet" href="lofi_portal.css?v=2" />
+</head>
+<body>
+  <nav class="eco-nav" aria-label="Ecossistema Projeto Primata">
+    <a class="eco-brand" href="../">
+      <span class="dot"></span>
+      <span>PROJETO PRIMATA <span class="sub">// pp.audiotech</span></span>
+    </a>
+    <div class="eco-links">
+      <a href="../">AudioTech Hub</a>
+      <a href="../moonacid/">MOONACID</a>
+      <a class="active" href="./">MOONLOFI</a>
+      <a href="../moondrum/">MOONDRUM</a>
+      <a href="../moonix/">MOONIX</a>
+      <span class="eco-sep" aria-hidden="true"></span>
+      <a class="eco-sister" href="https://games.projetoprimata.com" target="_blank" rel="noopener">pp.games ↗</a>
+      <a href="https://www.projetoprimata.com" target="_blank" rel="noopener">projetoprimata.com ↗</a>
+    </div>
+  </nav>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>MOONLOFI <span class="badge">v1.0.0-beta · FIRMWARE BETA · 8-TRK LO-FI · GPL-3.0</span></h1>
+      <p>by Projeto Primata AudioTech — Interactive M-VAVE FM-1 Multitrack Lo-Fi Sampler, Chords, Vinyl Scratch &amp; Beta Firmware</p>
+    </div>
+    <div class="audio-pill" id="audio-pill">● CLICK ANY CONTROL TO ENABLE AUDIO</div>
+  </header>
+
+  <!-- REALISTIC INTERACTIVE M-VAVE FM-1 HARDWARE CHASSIS -->
+  <section class="stage">
+    <div class="fm1-ports">
+      <span>USB-C MIDI/AUDIO</span>
+      <span>TRS MIDI IN</span>
+      <span>TRS MIDI OUT</span>
+      <span>PHONES</span>
+      <span class="pwr-led" id="pwr-led" title="Audio Peak / Power LED"></span>
+    </div>
+
+    <div class="fm1-chassis" id="fm1-chassis">
+      <div class="screw tl"></div><div class="screw tr"></div>
+      <div class="screw bl"></div><div class="screw br"></div>
+
+      <div class="fm1-brandbar">
+        <span class="fm1-logo">M-VAVE <strong>FM-1</strong> <span class="slash">//</span> <span class="lofi-tag">MOONLOFI OS</span></span>
+        <span class="fm1-hud-readout" id="hud-readout">TRACK: T6:CRD · BPM: 84 · BAR 1/4 · STEPS</span>
+      </div>
+
+      <div class="fm1-top-deck">
+        <div class="fm1-left-knobs">
+          <div class="knob-cell">
+            <div class="knob pot" data-kind="master" data-angle="35" title="Drag up/down or scroll: Master Volume">
+              <div class="knob-cap"><div class="knob-marker"></div></div>
+            </div>
+            <div class="knob-lbl">MASTER</div>
+            <div class="knob-sub" id="lbl-master">100%</div>
+          </div>
+
+          <div class="knob-cell">
+            <div class="knob enc accent-amber" data-kind="enc" data-enc="4" data-angle="0" title="Drag or scroll: Track Tone / Vinyl Jog Wheel on SCRATCH">
+              <div class="knob-cap"><div class="knob-marker"></div></div>
+            </div>
+            <div class="knob-lbl" id="enc4-lbl">TONE/JOG</div>
+            <div class="knob-sub">ENC 5</div>
+          </div>
+
+          <div class="knob-cell">
+            <div class="knob enc accent-coral" data-kind="enc" data-enc="5" data-angle="0" title="Drag or scroll: Master DJ Filter (LP/HP)">
+              <div class="knob-cap"><div class="knob-marker"></div></div>
+            </div>
+            <div class="knob-lbl">DJ FLT</div>
+            <div class="knob-sub">ENC 6</div>
+          </div>
+
+          <div class="knob-cell">
+            <div class="knob enc accent-mint" data-kind="enc" data-enc="6" data-angle="0" title="Drag or scroll: Page Select">
+              <div class="knob-cap"><div class="knob-marker"></div></div>
+            </div>
+            <div class="knob-lbl">PAGE</div>
+            <div class="knob-sub">ENC 7</div>
+          </div>
+        </div>
+
+        <div class="fm1-screen-bezel" id="screen-bezel" title="Click to wake — or DRAG directly over the vinyl on the SCRATCH page!">
+          <div class="fm1-screen-glass">
+            <canvas id="canvas" width="240" height="240" oncontextmenu="event.preventDefault()"></canvas>
+          </div>
+          <div class="bezel-caption" id="bezel-caption">ST7789 · 240×240 RGB565</div>
+        </div>
+
+        <div class="fm1-right-deck">
+          <div class="fm1-param-knobs">
+            <div class="knob-cell">
+              <div class="knob enc" data-kind="enc" data-enc="0" data-angle="0"><div class="knob-cap"><div class="knob-marker"></div></div></div>
+              <div class="knob-lbl" id="enc0-lbl">NOTE</div>
+              <div class="knob-sub">P1</div>
+            </div>
+            <div class="knob-cell">
+              <div class="knob enc" data-kind="enc" data-enc="1" data-angle="0"><div class="knob-cap"><div class="knob-marker"></div></div></div>
+              <div class="knob-lbl" id="enc1-lbl">VEL</div>
+              <div class="knob-sub">P2</div>
+            </div>
+            <div class="knob-cell">
+              <div class="knob enc" data-kind="enc" data-enc="2" data-angle="0"><div class="knob-cap"><div class="knob-marker"></div></div></div>
+              <div class="knob-lbl" id="enc2-lbl">MICRO</div>
+              <div class="knob-sub">P3</div>
+            </div>
+            <div class="knob-cell">
+              <div class="knob enc" data-kind="enc" data-enc="3" data-angle="0"><div class="knob-cap"><div class="knob-marker"></div></div></div>
+              <div class="knob-lbl" id="enc3-lbl">BPM</div>
+              <div class="knob-sub">P4</div>
+            </div>
+          </div>
+
+          <div class="fm1-btn-row">
+            <button class="hw-btn" data-page="1" id="pbtn-1"><span class="led"></span><span class="b-main">STEPS</span><span class="b-hw">FX</span></button>
+            <button class="hw-btn" data-page="2" id="pbtn-2"><span class="led"></span><span class="b-main">SAMPL</span><span class="b-hw">SCL</span></button>
+            <button class="hw-btn" data-page="3" id="pbtn-3"><span class="led"></span><span class="b-main">CHORD</span><span class="b-hw">ENV</span></button>
+            <button class="hw-btn" data-page="4" id="pbtn-4"><span class="led"></span><span class="b-main">GROOV</span><span class="b-hw">LFO</span></button>
+            <button class="hw-btn" data-page="5" id="pbtn-5"><span class="led"></span><span class="b-main">TEXTR</span><span class="b-hw">EDIT</span></button>
+            <button class="hw-btn" data-page="6" id="pbtn-6"><span class="led"></span><span class="b-main">SCRTC</span><span class="b-hw">GLO</span></button>
+          </div>
+
+          <div class="fm1-btn-row">
+            <button class="hw-btn" data-page="10" id="pbtn-10"><span class="led"></span><span class="b-main">ABOUT</span><span class="b-hw">HOME</span></button>
+            <button class="hw-btn" data-page="7"  id="pbtn-7"><span class="led"></span><span class="b-main">TAPE</span><span class="b-hw">SAVE</span></button>
+            <button class="hw-btn" data-page="8"  id="pbtn-8"><span class="led"></span><span class="b-main">MIXER</span><span class="b-hw">ARP</span></button>
+            <button class="hw-btn" data-btn="6"   id="fbtn-acta"><span class="led"></span><span class="b-main">ACT A</span><span class="b-hw">SEQ</span></button>
+            <button class="hw-btn" data-btn="0"   id="fbtn-play"><span class="led"></span><span class="b-main">PLAY</span><span class="b-hw">STOP</span></button>
+            <button class="hw-btn" data-btn="4"   id="fbtn-rec"><span class="led"></span><span class="b-main">REC</span><span class="b-hw">LIVE</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Deck Strip for Bar 1-4, Notes Mode, Song, Act B, Help & Live Scratch Fader Cut -->
+      <div class="fm1-subbar">
+        <div class="subbar-group">
+          <button class="mini-pill" id="btn-bar-page" onclick="mlfBtn(5)">BAR 1/4</button>
+          <button class="mini-pill" id="btn-notes-mode" onclick="mlfBtn(8)">KEYS: STEPS</button>
+          <button class="mini-pill" onclick="mlfBtn(7)">ACT B (CHOP/MUTE)</button>
+          <button class="mini-pill" id="pbtn-9" onclick="mlfSetPage(9)">SONG / SAVE</button>
+          <button class="mini-pill" onclick="mlfBtn(10)">HELP</button>
+        </div>
+        <div class="subbar-group">
+          <button class="mini-pill cut-pad" id="btn-xfader-cut" title="Hold to cut Scratch Crossfader (Transformer / Crab!)">HOLD: XFADER CUT</button>
+        </div>
+      </div>
+
+      <div class="fm1-keybed-wrap">
+        <div class="fm1-oct-col">
+          <button class="hw-btn oct-btn" data-btn="9" title="Previous Track (T1..T8)"><span class="led"></span><span class="b-main">TRK−</span><span class="b-hw">OCT−</span></button>
+          <button class="hw-btn oct-btn" data-btn="3" title="Next Track (T1..T8)"><span class="led"></span><span class="b-main">TRK+</span><span class="b-hw">OCT+</span></button>
+        </div>
+        <div class="fm1-piano" id="fm1-piano" aria-label="27 Silicone Keys (F3 to G5)"></div>
+      </div>
+
+      <div class="fm1-footer-strip">
+        <span>DRAG KNOBS OR SCROLL · DRAG DIRECTLY ON SCREEN TO SCRATCH VINYL</span>
+        <span>KEYS 1–16 = STEPS · CHORDS = 1-FINGER JAZZ PADS · SCRATCH = CUES &amp; CUTS</span>
+        <span>PC: SPACE=PLAY · ←/→=PAGE · TAB=TRACK · G=ACT A · R=REC · 1–8/Z–,=KEYS</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIRMWARE BETA NOTICE -->
+  <div class="beta-banner" role="note" aria-label="Aviso de firmware em fase Beta">
+    <span class="beta-banner-stamp">⚠ Firmware em Fase Beta</span>
+    <p>
+      Todos os firmwares de hardware da <strong>Projeto Primata AudioTech</strong> para <strong>M-VAVE FM-1</strong>
+      (incluindo <strong>MOONLOFI</strong> e <strong>MOONACID</strong>) estão em <strong>fase Beta</strong>. Teste antes no simulador acima e mantenha sempre backup dos presets originais + <code>M-UPGRADE</code> pronto.
+    </p>
+  </div>
+
+  <!-- FIRMWARE DOWNLOAD CARD -->
+  <section class="dl-card" id="download">
+    <div class="dl-meta">
+      <h2>Download MOONLOFI Firmware (BETA) — M-VAVE FM-1 (<code>v1.0.0-beta · Hardware Beta</code>)</h2>
+      <p>
+        Compilado para JieLi <code>pi32v2</code> sobre <code>felucca-bsp</code> com 16 samples CC0 embutidos (22,05 kHz μ-law)
+        e validado no emulador <code>fm1-emu</code> em chips <code>P25Q80</code> e <code>UC25HQ80</code> com 0 underruns.
+        <strong>Aviso (Firmware BETA):</strong> faça backup dos seus presets originais e mantenha o <code>M-UPGRADE</code> pronto antes de instalar em hardware real.
+      </p>
+      <div class="dl-sha-row">
+        <span class="dl-sha" id="fwsc-sha-box">SHA-256: carregando…</span>
+        <button class="btn-ghost" type="button" id="btn-copy-sha" style="padding:4px 9px;font-size:0.72rem;">Copiar SHA-256</button>
+        <button class="btn-ghost" type="button" id="btn-open-guide" style="padding:4px 9px;font-size:0.72rem;">Guia Seguro de Instalação</button>
+      </div>
+    </div>
+    <div class="cta-row">
+      <a class="btn-primary" href="../downloads/moonlofi.fwsc" download="moonlofi-v1.0.0-beta.fwsc">Baixar moonlofi.fwsc (Beta)</a>
+      <a class="btn-secondary" href="../downloads/moonlofi.fwsc.sha256" download="moonlofi.fwsc.sha256">.sha256</a>
+    </div>
+  </section>
+
+  <dialog class="pp-dialog" id="flash-guide-dialog">
+    <h3>Guia Seguro de Instalação &amp; Recuperação (M-VAVE FM-1)</h3>
+    <ol>
+      <li><strong>Backup primeiro:</strong> exporte seus presets originais antes de trocar o firmware.</li>
+      <li><strong>Verifique o SHA-256:</strong> confira o hash do arquivo <code>moonlofi.fwsc</code> baixado.</li>
+      <li><strong>Teste sem risco:</strong> rode <code>moonlofi.fwsc</code> no <code>fm1-live</code> ou direto neste simulador WebAssembly.</li>
+      <li><strong>Instalação:</strong> use <code>M-UPGRADE</code> ou <code>fm1_install.py</code> (<code>felucca-bsp</code>) com bateria carregada e cabo USB estável.</li>
+      <li><strong>Proteção anti-brick:</strong> inclui boot-guard duplo em <code>.noinit</code> (2 falhas consecutivas caem automaticamente em <code>UBOOT</code>) e suporte dual-JEDEC (Puya + UC25HQ80).</li>
+    </ol>
+    <div class="cta-row" style="justify-content:flex-end;">
+      <button class="btn-secondary" type="button" id="btn-close-guide">Entendi, fechar</button>
+    </div>
+  </dialog>
+
+  <!-- COLLAPSIBLE COMPANION TOOLS -->
+  <section class="tools-grid">
+    <details class="card" open>
+      <summary>Lo-Fi Quick Studio — Chords, J Dilla Humanize, Texture &amp; Vinyl Scratch</summary>
+      <div class="card-body">
+        <div class="studio-rows">
+          <div class="studio-box">
+            <h4>Lo-Fi Chord Generator (4 Compassos)</h4>
+            <div class="ctrl-grid">
+              <select id="ch-style">
+                <option value="0">Jazz ii-V-I</option><option value="1">Rainy Tokyo</option>
+                <option value="2">Nujabes Chill</option><option value="3">Dorian Vamp</option>
+                <option value="4">Dusty Minor</option><option value="5">Neo-Soul</option>
+              </select>
+              <select id="ch-voicing">
+                <option value="2" selected>9th (m9/maj9)</option><option value="1">7th</option>
+                <option value="3">11th</option><option value="4">6/9</option>
+                <option value="5">13th</option><option value="6">Neo-Soul Drop-2</option>
+                <option value="7">Sus9</option><option value="0">Triad</option>
+              </select>
+              <select id="ch-scale">
+                <option value="0">Minor</option><option value="1">Dorian</option>
+                <option value="2">Major</option><option value="3">Lydian</option>
+                <option value="4">Mixolydian</option><option value="5">Harm. Minor</option>
+                <option value="6">Pentatonic</option>
+              </select>
+              <button type="button" onclick="mlfGenChords()">Gerar Progressão</button>
+            </div>
+          </div>
+
+          <div class="studio-box">
+            <h4>Humanized Quantization (J Dilla Feel)</h4>
+            <div class="ctrl-grid">
+              <label>Swing <input id="gr-swing" type="range" min="50" max="75" value="61" oninput="mlfGrooveCfg()" /></label>
+              <label>Jitter <input id="gr-jitter" type="range" min="0" max="25" value="8" oninput="mlfGrooveCfg()" /></label>
+              <label>Layback <input id="gr-layback" type="range" min="-20" max="35" value="13" oninput="mlfGrooveCfg()" /></label>
+              <label>Quantize% <input id="gr-quant" type="range" min="0" max="100" value="68" oninput="mlfGrooveCfg()" /></label>
+            </div>
+          </div>
+
+          <div class="studio-box">
+            <h4>Background Texture Generator</h4>
+            <div class="ctrl-grid">
+              <select id="tx-type" onchange="mlfTexCfg()">
+                <option value="0">Vinyl Crackle</option><option value="1">Tape Hiss</option>
+                <option value="2">Tokyo Rain</option><option value="3">Café / AM Radio</option>
+              </select>
+              <label>Dens <input id="tx-dens" type="range" min="0" max="100" value="46" oninput="mlfTexCfg()" /></label>
+              <label>Tone <input id="tx-tone" type="range" min="0" max="100" value="52" oninput="mlfTexCfg()" /></label>
+              <label>Lvl <input id="tx-lvl" type="range" min="0" max="100" value="34" oninput="mlfTexCfg()" /></label>
+              <label>Duck <input id="tx-duck" type="range" min="0" max="100" value="45" oninput="mlfTexCfg()" /></label>
+            </div>
+          </div>
+
+          <div class="studio-box">
+            <h4>Vinyl Scratch Deck Shortcuts</h4>
+            <div class="ctrl-grid">
+              <button type="button" onclick="mlfSetPage(6)">Abrir Tela SCRATCH</button>
+              <button type="button" onclick="mlfSetPage(6); mlfBtn(6)">Freeze Beat (Live 1.5s)</button>
+              <button type="button" onclick="mlfSetPage(6); mlfBtn(7)">Próximo Macro (Baby/Chirp/Crab)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>Project Backup &amp; Restore (7-bit MIDI SysEx .syx)</summary>
+      <div class="card-body">
+        <p class="hint">Exporte ou restaure projetos completos do MOONLOFI em arquivos <code>.syx</code> (64 steps × 8 pistas + presets).</p>
+        <div class="btn-row">
+          <button id="btn-export-syx">Download .syx Backup</button>
+          <label class="file-btn">Load .syx File <input type="file" id="file-syx" accept=".syx" /></label>
+          <button id="btn-midi-connect">Connect WebMIDI</button>
+        </div>
+        <p id="midi-status" class="hint">WebMIDI: not connected.</p>
+      </div>
+    </details>
+
+    <details class="card warn">
+      <summary>FM-1 Beta Firmware Verifier &amp; Installer (.fwsc via WebMIDI)</summary>
+      <div class="card-body">
+        <p class="hint"><strong>Aviso de Segurança (Firmware BETA):</strong> Todos os firmwares de hardware estão em <strong>fase Beta</strong>. Faça backup dos presets originais e mantenha o <code>M-UPGRADE</code> pronto antes de instalar em hardware real.</p>
+        <div class="btn-row">
+          <label class="file-btn">Select moonlofi.fwsc <input type="file" id="file-fwsc" accept=".fwsc,.bin" /></label>
+          <button id="btn-flash" disabled>Flash via WebMIDI</button>
+        </div>
+        <p id="flash-status" class="hint">No firmware file selected.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>Projeto Primata AudioTech &amp; Licenças (GPL-3.0 · MPL-2.0 · CC0)</summary>
+      <div class="card-body">
+        <ul class="links-list">
+          <li>AudioTech Hub: <a href="https://audiotech.projetoprimata.com" style="color:var(--mint)">audiotech.projetoprimata.com</a></li>
+          <li>Acid Groovebox: <a href="../moonacid/" style="color:var(--amber)">MOONACID (FM-1 Acid OS)</a></li>
+          <li>Futura DAW: <a href="../moonix/" style="color:var(--lav)">MOONIX (Em Produção)</a></li>
+          <li>Jogos Indie: <a href="https://games.projetoprimata.com" target="_blank" rel="noopener" style="color:var(--coral)">pp.games (games.projetoprimata.com)</a></li>
+          <li>Portal Unificado: <a href="https://www.projetoprimata.com" target="_blank" rel="noopener" style="color:var(--cream)">www.projetoprimata.com</a></li>
+        </ul>
+        <p class="hint">MOONLOFI é um projeto open-source independente (<strong>GPL-3.0</strong>) da <strong>Projeto Primata AudioTech</strong> sobre <code>felucca-bsp</code> (MPL-2.0) com 16 samples <strong>CC0</strong>. Sem afiliação com M-VAVE.</p>
+      </div>
+    </details>
+  </section>
+
+  <footer class="eco-bridge">
+    <div>
+      <strong>Projeto Primata AudioTech</strong> · Experimente também o <a href="../moonacid/" style="color:var(--pp-amber)">MOONACID</a>, conheça a futura DAW <a href="../moonix/" style="color:var(--pp-mint)">MOONIX</a>, visite <strong>pp.games</strong> ou o hub unificado.
+    </div>
+    <div class="eco-bridge-links">
+      <a href="../moonacid/">MOONACID</a>
+      <a href="../moonix/">MOONIX</a>
+      <a class="games-link" href="https://games.projetoprimata.com" target="_blank" rel="noopener">pp.games ↗</a>
+      <a href="https://www.projetoprimata.com" target="_blank" rel="noopener">projetoprimata.com ↗</a>
+    </div>
+  </footer>
+  <p class="legal-foot">
+    Projeto Primata AudioTech · MOONLOFI Firmware Beta v1.0.0-beta (GPL-3.0 · CC0 Samples) · Todos os firmwares de hardware estão em fase Beta · Sem afiliação com M-VAVE.
+  </p>
+
+  <script>
+    var Module = {
+      canvas: document.getElementById('canvas'),
+      locateFile: function (path) { return '../wasm/' + path + '?v=3'; }
+    };
+    fetch('../downloads/moonlofi.fwsc.sha256')
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (t) {
+        var el = document.getElementById('fwsc-sha-box');
+        var hash = t.trim().split(/\s+/)[0];
+        if (el && hash) {
+          el.dataset.sha = hash;
+          el.textContent = 'SHA-256: ' + hash.slice(0, 20) + '…' + hash.slice(-12);
+        }
+      })
+      .catch(function () {});
+  </script>
+  <script src="lofi_app.js?v=2"></script>
+  <script async src="../wasm/moonlofi.js?v=3"></script>
+</body>
+</html>
+
