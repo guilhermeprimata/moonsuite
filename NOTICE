@@ -1,0 +1,19 @@
+MOONACID Firmware
+Copyright (C) 2026 MOONACID Contributors
+Licensed under the GNU General Public License v3.0 (see LICENSE).
+
+This project builds on and/or incorporates the following third-party components:
+
+1. felucca-bsp
+   Repository: https://github.com/hugelton/felucca-bsp
+   License: Mozilla Public License 2.0 (MPL-2.0)
+   Contains components from the JieLi AC79 SDK (Apache License 2.0) and
+   community contributors; see third_party/felucca-bsp/NOTICE and LICENSING.md.
+
+2. Minimal C11 Unit Test Harness (third_party/mna_test/mna_test.h)
+   License: MIT / Public Domain (written for MOONACID)
+
+Trademarks:
+"Roland", "TB-303", "TR-808", and "TR-909" are registered trademarks of Roland
+Corporation. "M-VAVE" is a trademark of its respective owner. MOONACID is an
+independent open-source community firmware and is not affiliated with either company.
