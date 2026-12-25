@@ -138,6 +138,44 @@ int main(void)
     mhp_storage_io_t io_h = { direct_read, direct_erase, direct_write, 2u };
     assert(mhp_storage_load(&io_h, &p_hop, NULL) && p_hop.bpm == 95u);
 
+    /* Verify MoonDrum end-to-end normalized button mapping (0..13) inside MOONSUITE */
+    ms_app_launch_slot(&g_app, MS_SLOT_DRUM);
+    assert(g_app.ui.drum.page == MD_PAGE_STYLE);
+    /* HOME (8) tap cycles STYLE -> MAIN -> VOICE -> STYLE */
+    ms_app_on_button(&g_app, 8u, true); ms_app_on_button(&g_app, 8u, false);
+    assert(g_app.ui.drum.page == MD_PAGE_MAIN);
+    ms_app_on_button(&g_app, 8u, true); ms_app_on_button(&g_app, 8u, false);
+    assert(g_app.ui.drum.page == MD_PAGE_VOICE);
+    ms_app_on_button(&g_app, 8u, true); ms_app_on_button(&g_app, 8u, false);
+    assert(g_app.ui.drum.page == MD_PAGE_STYLE);
+    /* HOME (8) hold 600ms opens MIXER */
+    ms_app_on_button(&g_app, 8u, true);
+    ms_app_service(&g_app, 600u, g_sim_us + 600000u);
+    ms_app_on_button(&g_app, 8u, false);
+    assert(g_app.ui.drum.page == MD_PAGE_MIXER);
+    /* SEL(3)=Kick, ENV(4)=Clap, LFO(5)=Ride, EDIT(6)=Hats pattern buttons */
+    ms_app_on_button(&g_app, 3u, true); ms_app_on_button(&g_app, 3u, false);
+    assert(g_app.ui.drum.selected_track == MD_TRK_BD);
+    ms_app_on_button(&g_app, 4u, true); ms_app_on_button(&g_app, 4u, false);
+    assert(g_app.ui.drum.selected_track == MD_TRK_CP);
+    ms_app_on_button(&g_app, 5u, true); ms_app_on_button(&g_app, 5u, false);
+    assert(g_app.ui.drum.selected_track == MD_TRK_CY);
+    ms_app_on_button(&g_app, 6u, true); ms_app_on_button(&g_app, 6u, false);
+    assert(g_app.ui.drum.selected_track == MD_TRK_CH);
+    /* SAVE(9)=Kick, ARP(10)=Clap, SEQ(11)=Ride, PLAY(12)=Hats quick-tap mute toggle */
+    const uint16_t mbtns[4] = { 9u, 10u, 11u, 12u };
+    const uint8_t  mtrks[4] = { MD_TRK_BD, MD_TRK_CP, MD_TRK_CY, MD_TRK_CH };
+    for (int i = 0; i < 4; ++i) {
+        ms_app_on_button(&g_app, mbtns[i], true); ms_app_on_button(&g_app, mbtns[i], false);
+        assert((g_app.eng.drum.project.mute_mask & (1u << mtrks[i])) != 0u);
+        ms_app_on_button(&g_app, mbtns[i], true); ms_app_on_button(&g_app, mbtns[i], false);
+        assert((g_app.eng.drum.project.mute_mask & (1u << mtrks[i])) == 0u);
+    }
+    /* OCT+ (1) toggles Play/Stop */
+    ms_app_on_button(&g_app, 1u, true); ms_app_on_button(&g_app, 1u, false);
+    ms_app_audio_process(&g_app, audio, 64u);
+    assert(g_app.eng.drum.seq.running);
+
     printf("ALL MOONSUITE HOST TESTS PASSED!\n");
     return 0;
 }

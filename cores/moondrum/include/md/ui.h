@@ -144,6 +144,7 @@ void    md_ui_on_key(md_ui_t *ui, md_engine_t *eng, uint16_t key_id, bool down);
 void    md_ui_on_button(md_ui_t *ui, md_engine_t *eng, uint16_t btn_id, bool down);
 void    md_ui_on_encoder(md_ui_t *ui, md_engine_t *eng, uint16_t enc_id, int16_t delta);
 uint8_t md_ui_live_led(const md_ui_t *ui, unsigned raw_key);
+uint8_t md_ui_btn_led(const md_ui_t *ui, const md_engine_t *eng, uint16_t norm_btn_id);
 uint8_t md_ui_key_led(const md_ui_t *ui, const md_engine_t *eng, uint16_t raw_key);
 void    md_ui_render(md_ui_t *ui, const md_engine_t *eng);
 

@@ -261,7 +261,7 @@ static void build_drums_pattern(mna_scene_t *sc, mna_style_t style, uint8_t chao
             if ((p == 14u || p == 15u) && bar == 3u && mna_rng_unif(rng) < c * 0.65f) {
                 mask |= MNA_DRUM_BIT_SNARE;
             }
-            if (c > 0.40f && euclid_hit(p, euclid_k, 16u, euclid_rot) && mna_rng_unif(rng) < (c - 0.30f) * 0.55f) {
+            if (c > 0.55f && euclid_hit(p, euclid_k, 16u, euclid_rot) && mna_rng_unif(rng) < (c - 0.45f) * 0.30f) {
                 mask |= MNA_DRUM_BIT_RIDE;
             }
             int dv = (int)(mna_rng_gauss_approx(rng) * (5.0f + 14.0f * c));
@@ -532,10 +532,12 @@ void mna_gen_vary_track_pattern(mna_project_t *proj, uint8_t track_id, uint32_t 
     mna_style_t st = (mna_style_t)(proj->style % MNA_STYLE_COUNT);
 
     if (track_id == MNA_TRK_DRUMS) {
-        build_drums_pattern(&cand, st, proj->chaos, rng);
+        mna_style_t dst = (mna_style_t)((st + 1u + (mna_rng_next(rng) % (MNA_STYLE_COUNT - 1u))) % MNA_STYLE_COUNT);
+        build_drums_pattern(&cand, dst, proj->chaos, rng);
+        float drum_mut = 0.58f + 0.35f * c;
         for (uint8_t s = 0u; s < MNA_MAX_STEPS; ++s) {
-            bool anchor = ((s & 3u) == 0u);
-            if (mna_rng_unif(rng) < (anchor ? mut_prob * 0.30f : mut_prob)) {
+            bool anchor = ((s & 15u) == 0u);
+            if (mna_rng_unif(rng) < (anchor ? drum_mut * 0.25f : drum_mut)) {
                 sc->drums[s] = cand.drums[s];
             }
         }

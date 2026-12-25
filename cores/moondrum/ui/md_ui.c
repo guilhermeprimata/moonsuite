@@ -202,6 +202,43 @@ static void write_recipe_to_track(md_part_t *pt, uint8_t trk, const char *pat16,
 }
 
 
+uint8_t md_ui_btn_led(const md_ui_t *ui, const md_engine_t *eng, uint16_t norm_btn_id)
+{
+    if (!ui || !eng || norm_btn_id >= 14u) return 0u;
+    switch (norm_btn_id) {
+    case 1u: /* OCT+: PLAY / STOP */
+        if (!eng->seq.running) return 1u;
+        return ((eng->seq.count & 3u) == 0u) ? 3u : 2u;
+    case 2u: /* 1 FX */
+        return (ui->page == MD_PAGE_FX) ? 3u : 1u;
+    case 3u: /* 2 SEL: Kick pattern */
+        return (ui->selected_track == MD_TRK_BD) ? 3u : 1u;
+    case 4u: /* 3 ENV: Clap pattern */
+        return (ui->selected_track == MD_TRK_CP) ? 3u : 1u;
+    case 5u: /* 4 LFO: Ride pattern */
+        return (ui->selected_track == MD_TRK_CY) ? 3u : 1u;
+    case 6u: /* 5 EDIT: Hats pattern */
+        return (ui->selected_track == MD_TRK_CH || ui->selected_track == MD_TRK_OH) ? 3u : 1u;
+    case 7u: /* 6 GLO: Auto-Mix */
+        return eng->project.auto_mix ? 3u : 1u;
+    case 8u: /* 7 HOME: Style/Main/Voice/Mixer */
+        return (ui->page == MD_PAGE_STYLE || ui->page == MD_PAGE_MAIN ||
+                ui->page == MD_PAGE_VOICE || ui->page == MD_PAGE_MIXER) ? 3u : 1u;
+    case 9u: /* 8 SAVE: Kick mute/sound */
+        return (eng->project.mute_mask & (1u << MD_TRK_BD)) ? 0u : 2u;
+    case 10u: /* 9 ARP: Clap mute/sound */
+        return (eng->project.mute_mask & (1u << MD_TRK_CP)) ? 0u : 2u;
+    case 11u: /* 10 SEQ: Ride mute/sound */
+        return (eng->project.mute_mask & (1u << MD_TRK_CY)) ? 0u : 2u;
+    case 12u: /* 11 PLAY: Hats mute/sound */
+        return (eng->project.mute_mask & (1u << MD_TRK_CH)) ? 0u : 2u;
+    case 13u: /* 12 REC: CHOP_FX */
+        return (ui->page == MD_PAGE_CHOP || ui->chop_key_mask != 0u) ? 3u : 1u;
+    default:
+        return (ui->page == MD_PAGE_STEPS) ? 3u : 1u;
+    }
+}
+
 uint8_t md_ui_key_led(const md_ui_t *ui, const md_engine_t *eng, uint16_t raw_key)
 {
     if (!ui || !eng || raw_key >= 27u) return 0u;
@@ -790,7 +827,7 @@ void md_ui_service(md_ui_t *ui, md_engine_t *eng, uint32_t dt_ms)
     }
 
     if (ui->home_held && !ui->home_hold_fired) {
-        const uint32_t home_thr = 450u;
+        const uint32_t home_thr = 600u;
         ui->home_hold_ms += dt_ms;
         if (ui->home_hold_ms >= home_thr) {
             ui->home_hold_ms = home_thr;

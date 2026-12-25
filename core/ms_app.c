@@ -235,7 +235,7 @@ void ms_app_launch_slot(ms_app_t *app, ms_slot_id_t slot)
         (void)md_storage_load(&io, &app->eng.drum.project, NULL);
         md_engine_sync_params(&app->eng.drum);
         md_ui_init(&app->ui.drum, app->fb);
-        md_ui_set_page(&app->ui.drum, MD_PAGE_STEPS);
+        md_ui_set_page(&app->ui.drum, MD_PAGE_STYLE);
         break;
     }
     case MS_SLOT_HOP: {
@@ -375,10 +375,18 @@ void ms_app_on_button(ms_app_t *app, uint16_t btn_id, bool pressed)
         return;
     }
 
+    static const uint16_t k_md_btn_map[14] = {
+        9u, 3u, 22u, 23u, 24u, 25u, 26u, 27u, 28u, 29u, 30u, 31u, 0u, 33u
+    };
+
     switch (app->active_slot) {
     case MS_SLOT_ACID: mna_ui_on_button(&app->ui.acid, &app->eng.acid, btn_id, pressed); break;
     case MS_SLOT_LOFI: mlf_ui_on_button(&app->ui.lofi, &app->eng.lofi, btn_id, pressed); break;
-    case MS_SLOT_DRUM: md_ui_on_button(&app->ui.drum,  &app->eng.drum, btn_id, pressed); break;
+    case MS_SLOT_DRUM:
+        if (btn_id < 14u) {
+            md_ui_on_button(&app->ui.drum, &app->eng.drum, k_md_btn_map[btn_id], pressed);
+        }
+        break;
     case MS_SLOT_HOP:  mhp_ui_on_button(&app->ui.hop,  &app->eng.hop,  btn_id, pressed); break;
     default: break;
     }
@@ -487,7 +495,7 @@ void ms_app_update_leds(const ms_app_t *app)
         for (uint16_t k = 0u; k < 27u; ++k) ms_hal_led_set_level((uint16_t)(14u + k), mlf_ui_key_led(&app->ui.lofi, &app->eng.lofi, k));
         break;
     case MS_SLOT_DRUM:
-        for (uint16_t b = 0u; b < 14u; ++b) ms_hal_led_set_level(b, (b == 12u && app->eng.drum.seq.running) ? 3u : 1u);
+        for (uint16_t b = 0u; b < 14u; ++b) ms_hal_led_set_level(b, md_ui_btn_led(&app->ui.drum, &app->eng.drum, b));
         for (uint16_t k = 0u; k < 27u; ++k) ms_hal_led_set_level((uint16_t)(14u + k), md_ui_key_led(&app->ui.drum, &app->eng.drum, k));
         break;
     case MS_SLOT_HOP:

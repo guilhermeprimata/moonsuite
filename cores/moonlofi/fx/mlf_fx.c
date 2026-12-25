@@ -65,18 +65,22 @@ void mlf_mixer_fx_process(mlf_mixer_fx_t *m,
     bool run_dly = (fx->dly_mix > 0u) || (m->dly_mix_sm > 0.002f);
     bool run_rev = (fx->rev_mix > 0u) || (m->rev_mix_sm > 0.002f);
 
-    /* FX 0: Bipolar Underwater LP / DJ HP Filter */
-    bool flt_is_hp = (fx->flt_cutoff > 50u);
+    /* FX 0: Bipolar Underwater LP / DJ HP Filter with smooth center deadzone (47..53) */
+    bool flt_is_hp = (fx->flt_cutoff >= 54u);
+    bool flt_open  = (fx->flt_cutoff >= 47u && fx->flt_cutoff <= 53u);
     if (run_flt) {
-        float fc = 10000.0f;
-        if (!flt_is_hp) {
-            float n = mlf_clampf((float)fx->flt_cutoff * 0.02f, 0.0f, 1.0f);
+        float fc = 15000.0f;
+        float res = (float)fx->flt_res * 0.0076f;
+        if (flt_open) {
+            fc = 16500.0f;
+            res *= 0.25f;
+        } else if (!flt_is_hp) {
+            float n = mlf_clampf((float)fx->flt_cutoff / 46.0f, 0.0f, 1.0f);
             fc = 140.0f + n * n * 11500.0f;
         } else {
-            float n = mlf_clampf((float)(fx->flt_cutoff - 50u) * 0.02f, 0.0f, 1.0f);
+            float n = mlf_clampf((float)(fx->flt_cutoff - 54u) / 46.0f, 0.0f, 1.0f);
             fc = 38.0f + n * n * 5200.0f;
         }
-        float res = (float)fx->flt_res * 0.0078f;
         mlf_svf_set(&m->flt_l, fc, res, m->sr);
         mlf_svf_set(&m->flt_r, fc, res, m->sr);
     }
@@ -254,17 +258,18 @@ void mlf_mixer_fx_process(mlf_mixer_fx_t *m,
                 float y1 = 0.5f * (a - b + c - d);
                 float y2 = 0.5f * (a + b - c - d);
                 float y3 = 0.5f * (a - b - c + d);
-                float in_m = 0.34f * (sum_l + sum_r);
-                m->rev_b0[m->rev_i0] = mlf_flush_denormal(in_m + y0 * rev_fb);
-                m->rev_b1[m->rev_i1] = mlf_flush_denormal(in_m + y1 * rev_fb);
-                m->rev_b2[m->rev_i2] = mlf_flush_denormal(in_m + y2 * rev_fb);
-                m->rev_b3[m->rev_i3] = mlf_flush_denormal(in_m + y3 * rev_fb);
+                float in_rl = 0.42f * sum_l + 0.14f * sum_r;
+                float in_rr = 0.42f * sum_r + 0.14f * sum_l;
+                m->rev_b0[m->rev_i0] = mlf_flush_denormal(in_rl + y0 * rev_fb);
+                m->rev_b1[m->rev_i1] = mlf_flush_denormal(in_rr + y1 * rev_fb);
+                m->rev_b2[m->rev_i2] = mlf_flush_denormal(in_rl + y2 * rev_fb);
+                m->rev_b3[m->rev_i3] = mlf_flush_denormal(in_rr + y3 * rev_fb);
                 if (++m->rev_i0 >= MLF_REV_D0) m->rev_i0 = 0u;
                 if (++m->rev_i1 >= MLF_REV_D1) m->rev_i1 = 0u;
                 if (++m->rev_i2 >= MLF_REV_D2) m->rev_i2 = 0u;
                 if (++m->rev_i3 >= MLF_REV_D3) m->rev_i3 = 0u;
-                m->rev_last_l = (y0 + y2) * 0.55f;
-                m->rev_last_r = (y1 + y3) * 0.55f;
+                m->rev_last_l = (y0 + y2 * 0.85f - y1 * 0.25f) * 0.56f;
+                m->rev_last_r = (y1 + y3 * 0.85f - y0 * 0.25f) * 0.56f;
             }
             sum_l += m->rev_last_l * m->rev_mix_sm;
             sum_r += m->rev_last_r * m->rev_mix_sm;
