@@ -1,6 +1,6 @@
 /* MOONACID v2.0 — 240x240 RGB565 Cyberpunk / Deep-Space Neon UI
  * Features: Animated Acid Blob Mascot, Circular Hold Ring confirmation, Live 4-Track Mixer,
- * MAIN (BPM/SWING/STEPS 4..64/CAOS), 5-Page Global FX (w/ Auto-Bypass FX Mixer),
+ * MAIN (BPM/SWING/STEPS 4..64/CHAOS), 5-Page Global FX (w/ Auto-Bypass FX Mixer),
  * 27-Key Live CHOP Performance Remix + CHOP_FX Mixer, & Deep-Space Oscilloscope Screensaver! */
 #include "mna/ui.h"
 #include "about_links.h"
@@ -474,7 +474,7 @@ void mna_ui_on_button(mna_ui_t *ui, mna_engine_t *eng, uint16_t btn_id, bool pre
     case MNA_BTN_GLO: { /* 6 GLO tap -> Acid DJ Auto-Mix ON/OFF (starts from current beat!) */
         bool next = (eng->project.auto_mode == 0u);
         mna_automix_set_active(&eng->seq.automix, &eng->project, next);
-        set_toast(ui, next ? "ACID AUTO-MIX: ON" : "ACID AUTO-MIX: OFF");
+        set_toast(ui, next ? "AUTO-MIX ON (TAP GLO:OFF)" : "AUTO-MIX: OFF");
         break;
     }
 
@@ -631,7 +631,7 @@ void mna_ui_on_encoder(mna_ui_t *ui, mna_engine_t *eng, uint16_t enc_id, int16_t
     }
 
     if (ui->page == MNA_PAGE_MAIN) {
-        /* MAIN: K1=BPM, K2=SWING, K3=STEPS (4/8/12/16/24/32/64), K4=CAOS */
+        /* MAIN: K1=BPM, K2=SWING, K3=STEPS (4/8/12/16/24/32/64), K4=CHAOS */
         if (enc_id == MNA_ENC_K1) {
             eng->project.bpm = clamp_u8((int)eng->project.bpm + delta * 2, 80, 175);
             mna_engine_sync_params(eng);
@@ -731,7 +731,7 @@ static void draw_top_bar(mna_gfx_t *g, const mna_engine_t *eng, const char *titl
     }
 }
 
-static void draw_footer(mna_gfx_t *g, const mna_ui_t *ui, const char *hint)
+static void draw_footer(mna_gfx_t *g, const mna_ui_t *ui, const mna_engine_t *eng, const char *hint)
 {
     mna_gfx_fill_rect(g, 0u, 222u, MNA_UI_W, 18u, C_HDR);
     mna_gfx_fill_rect(g, 0u, 221u, MNA_UI_W, 1u, C_CYAN);
@@ -750,6 +750,13 @@ static void draw_footer(mna_gfx_t *g, const mna_ui_t *ui, const char *hint)
     } else if (ui->toast_ms > 0u && ui->toast[0]) {
         mna_gfx_fill_rect(g, 2u, 224u, 236u, 14u, C_PINK);
         mna_gfx_draw_text(g, 8u, 227u, ui->toast, C_TXT, C_PINK, 1u);
+    } else if (eng && eng->project.auto_mode) {
+        char abuf[38];
+        snprintf(abuf, sizeof(abuf), "AUTO-MIX [%02u/16 %s] GLO:EXIT",
+                 (unsigned)((eng->seq.automix.bar_count & 15u) + 1u),
+                 mna_automix_phase_short(eng->seq.automix.phase));
+        mna_gfx_fill_rect(g, 2u, 224u, 236u, 14u, C_GOLD);
+        mna_gfx_draw_text(g, 6u, 227u, abuf, C_BG, C_GOLD, 1u);
     } else {
         mna_gfx_draw_text(g, 6u, 227u, hint, C_CYAN, C_HDR, 1u);
     }
@@ -856,11 +863,11 @@ static void render_mixer_page(mna_gfx_t *g, const mna_ui_t *ui, const mna_engine
     snprintf(pinfo, sizeof(pinfo), "T%u:%s", (unsigned)(st + 1u), mna_preset_name(st, eng->project.tracks[st].preset));
     mna_gfx_draw_text(g, 65u, 182u, pinfo, k_trk_col[st], C_PANEL, 1u);
     char sinfo[28];
-    snprintf(sinfo, sizeof(sinfo), "%s CAOS:%u%%", mna_style_name(eng->project.style), (unsigned)eng->project.chaos);
+    snprintf(sinfo, sizeof(sinfo), "%s CHAOS:%u%%", mna_style_name(eng->project.style), (unsigned)eng->project.chaos);
     mna_gfx_draw_text(g, 65u, 195u, sinfo, C_GOLD, C_PANEL, 1u);
     mna_gfx_draw_text(g, 65u, 207u, "HLD HOME:MAIN  GLO:AUTO", C_MUTED, C_PANEL, 1u);
 
-    draw_footer(g, ui, "K1-4:VOL SEL:TRK ALG:M PRE:S");
+    draw_footer(g, ui, eng, "K1-4:VOL SEL:TRK ALG:M PRE:S");
 }
 
 static void render_chop_page(mna_gfx_t *g, const mna_ui_t *ui, const mna_engine_t *eng)
@@ -908,7 +915,7 @@ static void render_chop_page(mna_gfx_t *g, const mna_ui_t *ui, const mna_engine_
         mna_gfx_draw_text(g, 20u, 187u, "HOLD ANY KEY: LIVE CHOP!", C_CYAN, C_DARK, 1u);
     }
     mna_gfx_draw_text(g, 20u, 198u, "HOLD 12 REC -> ALL 100%!", C_MUTED, C_DARK, 1u);
-    draw_footer(g, ui, "K1-4:CHOP MIX  HLD REC:100%");
+    draw_footer(g, ui, eng, "K1-4:CHOP MIX  HLD REC:100%");
 }
 
 static void render_main_page(mna_gfx_t *g, const mna_ui_t *ui, const mna_engine_t *eng)
@@ -916,9 +923,9 @@ static void render_main_page(mna_gfx_t *g, const mna_ui_t *ui, const mna_engine_
     draw_top_bar(g, eng, "MAIN CTL", "MAIN");
     mna_gfx_fill_rect(g, 6u, 26u, 228u, 192u, C_PANEL);
     mna_gfx_draw_rect(g, 6u, 26u, 228u, 192u, C_CYAN);
-    mna_gfx_draw_text(g, 16u, 32u, "ACID MASTER GROOVE & CAOS", C_ACID, C_PANEL, 1u);
+    mna_gfx_draw_text(g, 16u, 32u, "ACID MASTER GROOVE & CHAOS", C_ACID, C_PANEL, 1u);
 
-    const char *labels[4] = { "K1: TEMPO BPM", "K2: SWING", "K3: LOOP STEPS", "K4: CAOS LEVEL" };
+    const char *labels[4] = { "K1: TEMPO BPM", "K2: SWING", "K3: LOOP STEPS", "K4: CHAOS LEVEL" };
     char vals[4][18];
     uint16_t pcts[4];
     uint16_t cols[4] = { C_CYAN, C_GOLD, C_ACID, C_PINK };
@@ -953,7 +960,7 @@ static void render_main_page(mna_gfx_t *g, const mna_ui_t *ui, const mna_engine_
              mna_note_name_pc(eng->harmony.root_pc),
              mna_scale_short(eng->harmony.scale));
     mna_gfx_draw_text(g, 14u, 197u, info, C_GOLD, C_PANEL, 1u);
-    draw_footer(g, ui, "K1-4:EDIT  ALG:STYLE  HOME:MIX");
+    draw_footer(g, ui, eng, "K1-4:EDIT  ALG:STYLE  HOME:MIX");
 }
 
 static void render_fx_page(mna_gfx_t *g, const mna_ui_t *ui, const mna_engine_t *eng)
@@ -995,7 +1002,7 @@ static void render_fx_page(mna_gfx_t *g, const mna_ui_t *ui, const mna_engine_t 
             snprintf(kb, sizeof(kb), "K%u", (unsigned)(i + 1u));
             mna_gfx_draw_text(g, (uint16_t)(sx + 16u), 199u, kb, C_GOLD, C_PANEL, 1u);
         }
-        draw_footer(g, ui, "SEL:FX 1-5  K1-4:MIX (0=OFF)");
+        draw_footer(g, ui, eng, "SEL:FX 1-5  K1-4:MIX (0=OFF)");
         return;
     }
 
@@ -1058,7 +1065,7 @@ static void render_fx_page(mna_gfx_t *g, const mna_ui_t *ui, const mna_engine_t 
 
     mna_gfx_draw_text(g, 16u, 198u, fx_on ? "STATUS: ACTIVE" : "STATUS: AUTO-BYPASS (0%)",
                       fx_on ? C_ACID : C_MUTED, C_PANEL, 1u);
-    draw_footer(g, ui, "SELECT:FX 1-5  HOME:MIXER");
+    draw_footer(g, ui, eng, "SELECT:FX 1-5  HOME:MIXER");
 }
 
 static void draw_step_cell(mna_gfx_t *g, const mna_engine_t *eng, uint8_t trk,
@@ -1138,7 +1145,7 @@ static void render_track_page(mna_gfx_t *g, const mna_ui_t *ui, const mna_engine
     }
     draw_blob_pod(g, 178u, 155u, ui, eng);
 
-    draw_footer(g, ui, "2-5:VARY  8-11:MORPH  PRE:SND");
+    draw_footer(g, ui, eng, "2-5:VARY 8-11:MUTE/SND PRE:SND");
 }
 
 static void render_about_page(mna_gfx_t *g, const mna_ui_t *ui, const mna_engine_t *eng)
@@ -1148,7 +1155,7 @@ static void render_about_page(mna_gfx_t *g, const mna_ui_t *ui, const mna_engine
     mna_gfx_draw_text(g, 42u, 48u, MNA_ABOUT_AUTHOR, C_CYAN, C_BG, 1u);
     mna_gfx_draw_qr(g, 54u, 62u, 4u, MNA_ABOUT_PROJECT_URL);
     mna_gfx_draw_text(g, 34u, 204u, "AUDIOTECH.PROJETOPRIMATA.COM", C_TXT, C_BG, 1u);
-    draw_footer(g, ui, "HOME:MIXER  FX:GLOBAL  REC:CHOP");
+    draw_footer(g, ui, eng, "HOME:MIXER  FX:GLOBAL  REC:CHOP");
 }
 
 static void render_screensaver(mna_gfx_t *g, const mna_ui_t *ui, const mna_engine_t *eng)

@@ -28,7 +28,7 @@ extern "C" {
 
 #define MNA_NUM_TRACKS       4u
 #define MNA_MAX_STEPS        64u
-#define MNA_NUM_PRESETS      6u
+#define MNA_NUM_PRESETS      18u
 #define MNA_NUM_DRUM_VOICES  6u
 #define MNA_RAVE_POLY        2u
 #define MNA_NUM_SCENES       4u

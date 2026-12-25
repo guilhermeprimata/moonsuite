@@ -1,7 +1,7 @@
 /* MOONLOFI v2.0 240x240 RGB565 UI — Cozy Midnight Rainy-Window Aesthetic
  * Preserves MoonLoFi's beloved Lo-Fi Cat wearing headphones in the rainy moonlit window,
  * steaming coffee mug, spinning cassette mascot, warm espresso/amber/coral/mint palette,
- * Circular Hold Ring, Live 4-Track Mixer, MAIN (BPM/SWING/STEPS/CAOS), 5-Page Global FX
+ * Circular Hold Ring, Live 4-Track Mixer, MAIN (BPM/SWING/STEPS/CHAOS), 5-Page Global FX
  * w/ Auto-Bypass Mini-Mixer, & 12 REC CHOP_FX + 27-Key Live CHOP Remix! */
 #include "mlf/ui.h"
 #include <stdio.h>
@@ -451,7 +451,7 @@ void mlf_ui_on_button(mlf_ui_t *ui, mlf_engine_t *eng, uint16_t btn_id, bool pre
     case MLF_BTN_GLO: { /* 6 GLO Tap: Cozy Tape Auto-Mix ON/OFF (starts from existing beat!) */
         bool next = (eng->project.auto_mode == 0u);
         mlf_automix_set_active(&eng->seq.automix, &eng->project, next);
-        mlf_ui_toast(ui, next ? "TAPE AUTO-MIX: ON" : "TAPE AUTO-MIX: OFF");
+        mlf_ui_toast(ui, next ? "AUTO-MIX ON (TAP GLO:OFF)" : "AUTO-MIX: OFF");
         break;
     }
 
@@ -706,7 +706,7 @@ static void draw_top_header(mlf_gfx_t *g, const mlf_engine_t *eng, const char *t
     }
 }
 
-static void draw_footer(mlf_gfx_t *g, const mlf_ui_t *ui, const char *hint)
+static void draw_footer(mlf_gfx_t *g, const mlf_ui_t *ui, const mlf_engine_t *eng, const char *hint)
 {
     mlf_gfx_fill_rect(g, 0u, 222u, MLF_UI_W, 18u, C_HDR);
     mlf_gfx_fill_rect(g, 0u, 222u, MLF_UI_W, 1u, C_LINE);
@@ -725,6 +725,13 @@ static void draw_footer(mlf_gfx_t *g, const mlf_ui_t *ui, const char *hint)
     } else if (ui->toast_ms > 0u && ui->toast[0]) {
         mlf_gfx_fill_rect(g, 3u, 224u, 234u, 14u, C_CORAL);
         mlf_gfx_draw_text(g, 8u, 227u, ui->toast, C_BG, C_CORAL, 1u);
+    } else if (eng && eng->project.auto_mode) {
+        char abuf[38];
+        snprintf(abuf, sizeof(abuf), "AUTO-MIX [%02u/16 %s] GLO:EXIT",
+                 (unsigned)((eng->seq.automix.bar_count & 15u) + 1u),
+                 mlf_automix_phase_short(eng->seq.automix.phase));
+        mlf_gfx_fill_rect(g, 3u, 224u, 234u, 14u, C_AMBER);
+        mlf_gfx_draw_text(g, 6u, 227u, abuf, C_BG, C_AMBER, 1u);
     } else {
         mlf_gfx_fill_rect(g, 3u, 224u, 234u, 14u, C_DARK);
         mlf_gfx_draw_text(g, 6u, 227u, hint, C_MINT, C_DARK, 1u);
@@ -838,11 +845,11 @@ static void render_mixer_page(mlf_gfx_t *g, const mlf_ui_t *ui, const mlf_engine
     snprintf(sinfo, sizeof(sinfo), "%s", mlf_style_name(eng->project.style));
     mlf_gfx_draw_text(g, 98u, 186u, sinfo, C_GOLD, C_PANEL, 1u);
     char cinfo[26];
-    snprintf(cinfo, sizeof(cinfo), "CAOS:%u%% LEN:%u SW:%u",
+    snprintf(cinfo, sizeof(cinfo), "CHAOS:%u%% LEN:%u SW:%u",
              (unsigned)eng->project.chaos, (unsigned)eng->project.tracks[st].length, (unsigned)eng->project.swing);
     mlf_gfx_draw_text(g, 98u, 199u, cinfo, C_TAUPE, C_PANEL, 1u);
 
-    draw_footer(g, ui, "K1-4:VOL SEL:TRK ALG:M PRE:S");
+    draw_footer(g, ui, eng, "K1-4:VOL SEL:TRK ALG:M PRE:S");
 }
 
 static void render_chop_page(mlf_gfx_t *g, const mlf_ui_t *ui, const mlf_engine_t *eng)
@@ -888,7 +895,7 @@ static void render_chop_page(mlf_gfx_t *g, const mlf_ui_t *ui, const mlf_engine_
         mlf_gfx_draw_text(g, 20u, 189u, "HOLD ANY KEY: LIVE CHOP!", C_MINT, C_DARK, 1u);
     }
     mlf_gfx_draw_text(g, 20u, 200u, "HOLD REC -> ALL TRACKS 100%", C_TAUPE, C_DARK, 1u);
-    draw_footer(g, ui, "K1-4:CHOP MIX  HOLD REC:100%");
+    draw_footer(g, ui, eng, "K1-4:CHOP MIX  HOLD REC:100%");
 }
 
 static void render_main_page(mlf_gfx_t *g, const mlf_ui_t *ui, const mlf_engine_t *eng)
@@ -896,9 +903,9 @@ static void render_main_page(mlf_gfx_t *g, const mlf_ui_t *ui, const mlf_engine_
     draw_top_header(g, eng, "MAIN CTL", "MAIN");
     mlf_gfx_draw_panel(g, 6u, 24u, 228u, 194u, C_PANEL, C_MINT);
     mlf_gfx_fill_rect(g, 8u, 26u, 224u, 13u, C_HDR);
-    mlf_gfx_draw_text(g, 14u, 29u, "COZY GROOVE & CAOS", C_MINT, C_HDR, 1u);
+    mlf_gfx_draw_text(g, 14u, 29u, "COZY GROOVE & CHAOS", C_MINT, C_HDR, 1u);
 
-    const char *labels[4] = { "K1: TEMPO BPM", "K2: DILLA SWG", "K3: LOOP STEPS", "K4: CAOS LEVEL" };
+    const char *labels[4] = { "K1: TEMPO BPM", "K2: DILLA SWG", "K3: LOOP STEPS", "K4: CHAOS LEVEL" };
     char vals[4][18];
     uint16_t pcts[4];
     uint16_t cols[4] = { C_AMBER, C_GOLD, C_MINT, C_CORAL };
@@ -932,7 +939,7 @@ static void render_main_page(mlf_gfx_t *g, const mlf_ui_t *ui, const mlf_engine_
              mlf_note_name_pc(eng->harmony.root_pc),
              mlf_scale_short(eng->harmony.scale));
     mlf_gfx_draw_text(g, 16u, 196u, info, C_AMBER, C_PANEL, 1u);
-    draw_footer(g, ui, "K1-4:EDIT  ALG:STYLE  HOME:MIX");
+    draw_footer(g, ui, eng, "K1-4:EDIT  ALG:STYLE  HOME:MIX");
 }
 
 static void render_fx_page(mlf_gfx_t *g, const mlf_ui_t *ui, const mlf_engine_t *eng)
@@ -973,7 +980,7 @@ static void render_fx_page(mlf_gfx_t *g, const mlf_ui_t *ui, const mlf_engine_t 
             snprintf(kb, sizeof(kb), "K%u", (unsigned)(i + 1u));
             mlf_gfx_draw_text(g, (uint16_t)(sx + 16u), 202u, kb, C_AMBER, C_PANEL, 1u);
         }
-        draw_footer(g, ui, "SEL:PAGE 1-5  K1-4:MIX (0=OFF)");
+        draw_footer(g, ui, eng, "SEL:PAGE 1-5  K1-4:MIX (0=OFF)");
         return;
     }
 
@@ -1034,7 +1041,7 @@ static void render_fx_page(mlf_gfx_t *g, const mlf_ui_t *ui, const mlf_engine_t 
 
     mlf_gfx_draw_text(g, 16u, 196u, fx_on ? "STATUS: ACTIVE" : "STATUS: BYPASS (MIX 0%)",
                       fx_on ? C_MINT : C_TAUPE, C_PANEL, 1u);
-    draw_footer(g, ui, "TURN SELECT: FX 1-5  HOME:MIX");
+    draw_footer(g, ui, eng, "TURN SELECT: FX 1-5  HOME:MIX");
 }
 
 static void draw_step_cell(mlf_gfx_t *g, const mlf_engine_t *eng, uint8_t trk,
@@ -1115,7 +1122,7 @@ static void render_track_page(mlf_gfx_t *g, const mlf_ui_t *ui, const mlf_engine
                        eng->mixer.peak[MLF_TRK_DRUMS], eng->mixer.peak[MLF_TRK_CHORD],
                        eng->project.auto_mode != 0u, ui->chop_key_mask != 0u, eng->seq.playing);
 
-    draw_footer(g, ui, "2-5:VARY  8-11:TIMBRE  PRE:SND");
+    draw_footer(g, ui, eng, "2-5:VARY 8-11:MUTE/SND PRE:SND");
 }
 
 static void render_about_page(mlf_gfx_t *g, const mlf_engine_t *eng)

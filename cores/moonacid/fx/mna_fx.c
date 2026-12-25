@@ -66,6 +66,23 @@ void mna_mixer_fx_process(mna_mixer_fx_t *m,
     bool run_dly = (fx->dly_mix > 0u) || (m->dly_mix_sm > 0.002f);
     bool run_rev = (fx->rev_mix > 0u) || (m->rev_mix_sm > 0.002f);
 
+    /* Deterministic buffer hygiene: clear stale FX tails/integrators once auto-bypassed */
+    if (!run_dly && (m->dly_last_l != 0.0f || m->dly_last_r != 0.0f)) {
+        memset(m->dly_buf_l, 0, sizeof(m->dly_buf_l));
+        memset(m->dly_buf_r, 0, sizeof(m->dly_buf_r));
+        m->dly_last_l = 0.0f;
+        m->dly_last_r = 0.0f;
+    }
+    if (!run_rev && (m->rev_last_l != 0.0f || m->rev_last_r != 0.0f)) {
+        memset(m->rev_b0, 0, sizeof(m->rev_b0));
+        memset(m->rev_b1, 0, sizeof(m->rev_b1));
+        memset(m->rev_b2, 0, sizeof(m->rev_b2));
+        memset(m->rev_b3, 0, sizeof(m->rev_b3));
+        memset(m->rev_lp, 0, sizeof(m->rev_lp));
+        m->rev_last_l = 0.0f;
+        m->rev_last_r = 0.0f;
+    }
+
     bool flt_is_hp = (fx->flt_cutoff >= 54u);
     bool flt_open  = (fx->flt_cutoff >= 47u && fx->flt_cutoff <= 53u);
     if (run_flt) {
@@ -266,8 +283,8 @@ void mna_mixer_fx_process(mna_mixer_fx_t *m,
         if (m->comp_env > 0.65f) {
             glue_g = mna_clampf(1.0f - (m->comp_env - 0.65f) * 0.52f, 0.55f, 1.0f);
         }
-        sum_l = mna_sanitize(mna_soft_clip(sum_l * glue_g * 1.08f * mg));
-        sum_r = mna_sanitize(mna_soft_clip(sum_r * glue_g * 1.08f * mg));
+        sum_l = mna_sanitize(mna_soft_clip(sum_l * glue_g * 0.74f * mg));
+        sum_r = mna_sanitize(mna_soft_clip(sum_r * glue_g * 0.74f * mg));
         sum_l = mna_clampf(sum_l, -0.985f, 0.985f);
         sum_r = mna_clampf(sum_r, -0.985f, 0.985f);
 

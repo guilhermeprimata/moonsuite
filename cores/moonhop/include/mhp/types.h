@@ -14,7 +14,7 @@
 
 #define MHP_NUM_TRACKS       4u
 #define MHP_MAX_STEPS        64u
-#define MHP_NUM_PRESETS      6u
+#define MHP_NUM_PRESETS      18u
 #define MHP_NUM_DRUM_VOICES  6u
 #define MHP_MID_POLY         3u
 #define MHP_HI_POLY          2u

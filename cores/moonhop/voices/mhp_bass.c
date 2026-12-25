@@ -28,7 +28,7 @@ void mhp_bass_note_on(mhp_bass_t *b, uint8_t midi_note, uint8_t vel, bool slide,
     while (clamped < 24u) clamped = (uint8_t)(clamped + 12u);
     while (clamped > 48u) clamped = (uint8_t)(clamped - 12u);
 
-    uint8_t pr = cfg->preset % MHP_NUM_PRESETS;
+    uint8_t pr = ((cfg->preset % MHP_NUM_PRESETS) % 6u);
     float glide_n = (float)cfg->p[1] * 0.01f;
     float decay_n = (float)cfg->p[3] * 0.01f;
     float hz = mhp_midi_to_hz((float)clamped);
@@ -84,7 +84,7 @@ void mhp_bass_process(mhp_bass_t *b, const mhp_track_cfg_t *cfg, float *out_mono
         return;
     }
 
-    uint8_t pr = cfg->preset % MHP_NUM_PRESETS;
+    uint8_t pr = ((cfg->preset % MHP_NUM_PRESETS) % 6u);
     float cut_n   = (float)cfg->p[0] * 0.01f;
     float drive_n = (float)cfg->p[2] * 0.01f;
     float inv_sr  = 1.0f / b->sr;

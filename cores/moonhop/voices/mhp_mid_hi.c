@@ -43,7 +43,7 @@ static void mid_trigger_single(mhp_mid_t *m, uint8_t note, uint8_t vel, const mh
     }
 
     mhp_mid_voice_t *v = &m->v[slot];
-    uint8_t pr = cfg->preset % MHP_NUM_PRESETS;
+    uint8_t pr = ((cfg->preset % MHP_NUM_PRESETS) % 6u);
     float env_n = (float)cfg->p[2] * 0.01f;
 
     v->active = 1u;
@@ -119,7 +119,7 @@ void mhp_mid_process(mhp_mid_t *m, const mhp_track_cfg_t *cfg, float *out_l, flo
         return;
     }
 
-    uint8_t pr = cfg->preset % MHP_NUM_PRESETS;
+    uint8_t pr = ((cfg->preset % MHP_NUM_PRESETS) % 6u);
     float cut_n   = (float)cfg->p[0] * 0.01f;
     float col_n   = (float)cfg->p[1] * 0.01f;
     float mod_n   = (float)cfg->p[3] * 0.01f;
@@ -271,7 +271,7 @@ void mhp_hi_note_on(mhp_hi_t *h, uint8_t midi_note, uint8_t vel, bool slide, con
     while (midi_note < 72u) midi_note = (uint8_t)(midi_note + 12u);
     while (midi_note > 94u) midi_note = (uint8_t)(midi_note - 12u);
 
-    uint8_t pr = cfg->preset % MHP_NUM_PRESETS;
+    uint8_t pr = ((cfg->preset % MHP_NUM_PRESETS) % 6u);
     float dec_n = (float)cfg->p[2] * 0.01f;
 
     /* G-Funk Whistle is classic Mono/Legato; other Hi presets use 2-voice poly */
@@ -336,7 +336,7 @@ void mhp_hi_process(mhp_hi_t *h, const mhp_track_cfg_t *cfg, float *out_l, float
         return;
     }
 
-    uint8_t pr = cfg->preset % MHP_NUM_PRESETS;
+    uint8_t pr = ((cfg->preset % MHP_NUM_PRESETS) % 6u);
     float cut_n = (float)cfg->p[0] * 0.01f;
     float gld_n = (float)cfg->p[1] * 0.01f;
     float air_n = (float)cfg->p[3] * 0.01f;

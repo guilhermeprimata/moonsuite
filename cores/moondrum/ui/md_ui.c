@@ -46,7 +46,7 @@ static const char *k_inst_keylbl[8] = {
 #define MD_KEY_MONO      20u
 #define MD_KEY_POLY      22u
 #define MD_KEY_PAGE_MUTE 25u
-#define MD_PRESETS_PER_INST 6u
+#define MD_PRESETS_PER_INST 18u
 #define MD_RECIPES_PER_INST 8u
 
 typedef struct {
@@ -65,75 +65,171 @@ typedef struct {
 static const md_inst_preset_t k_inst_presets[8][MD_PRESETS_PER_INST] = {
     /* 0: KICK (OP1 -> BD) */
     {
-        { "808 SUB",    MD_CHAR_808,    0u, -2, 82u, 38u, 28u,  0u,  0u },
-        { "909 PUNCH",  MD_CHAR_909,    0u,  0, 52u, 76u, 22u,  0u,  0u },
-        { "TECHNO KCK", MD_CHAR_HYBRID, 0u,  2, 60u, 82u, 48u,  0u,  4u },
-        { "MIAMI BOOM", MD_CHAR_808,    0u, -5, 95u, 30u, 35u,  0u,  0u },
-        { "WARM TAPE",  MD_CHAR_HYBRID, 0u, -1, 66u, 52u, 68u,  0u,  6u },
-        { "HARD CLUB",  MD_CHAR_909,    0u,  4, 44u, 90u, 75u,  0u,  0u }
+        { "808 SUB", MD_CHAR_808, 0u, -2, 82u, 38u, 28u, 0u, 0u },
+        { "909 PUNCH", MD_CHAR_909, 0u, 0, 52u, 76u, 22u, 0u, 0u },
+        { "TECHNO KCK", MD_CHAR_HYBRID, 0u, 2, 60u, 82u, 48u, 0u, 4u },
+        { "MIAMI BOOM", MD_CHAR_808, 0u, -5, 95u, 30u, 35u, 0u, 0u },
+        { "WARM TAPE", MD_CHAR_HYBRID, 0u, -1, 66u, 52u, 68u, 0u, 6u },
+        { "HARD CLUB", MD_CHAR_909, 0u, 4, 44u, 90u, 75u, 0u, 0u },
+        { "808 SU WRM", MD_CHAR_808, 0u, -5, 96u, 24u, 56u, 6u, 10u },
+        { "909 PU WRM", MD_CHAR_808, 0u, -3, 66u, 62u, 50u, 6u, 10u },
+        { "TECHNO WRM", MD_CHAR_808, 0u, -1, 74u, 68u, 76u, 6u, 14u },
+        { "MIAMI WRM", MD_CHAR_808, 0u, -8, 98u, 18u, 63u, 6u, 10u },
+        { "WARM T WRM", MD_CHAR_808, 0u, -4, 80u, 38u, 92u, 6u, 16u },
+        { "HARD C WRM", MD_CHAR_808, 0u, 1, 58u, 76u, 92u, 6u, 10u },
+        { "808 SU NEO", MD_CHAR_909, 0u, 1, 70u, 52u, 40u, 0u, 0u },
+        { "909 PU NEO", MD_CHAR_909, 0u, 3, 40u, 90u, 34u, 0u, 0u },
+        { "TECHNO NEO", MD_CHAR_909, 0u, 5, 48u, 96u, 60u, 0u, 4u },
+        { "MIAMI NEO", MD_CHAR_909, 0u, -2, 83u, 44u, 47u, 0u, 0u },
+        { "WARM T NEO", MD_CHAR_909, 0u, 2, 54u, 66u, 80u, 0u, 6u },
+        { "HARD C NEO", MD_CHAR_909, 0u, 7, 32u, 96u, 87u, 0u, 0u }
     },
     /* 1: CLAP (OP2 -> CP) */
     {
-        { "808 CLAP",   MD_CHAR_808,    0u,  0, 58u, 58u, 15u, 10u, 24u },
-        { "909 SNAP",   MD_CHAR_909,    0u,  2, 46u, 78u, 20u,  8u, 20u },
-        { "WIDE HALL",  MD_CHAR_HYBRID, 0u, -2, 74u, 64u, 26u, 24u, 48u },
-        { "TIGHT DRY",  MD_CHAR_909,    0u,  5, 28u, 82u, 12u,  0u,  4u },
-        { "TAPE CRUSH", MD_CHAR_808,    0u, -4, 62u, 46u, 72u, 16u, 18u },
-        { "MARACAS",    MD_CHAR_808,    1u,  2, 34u, 70u, 10u, 14u, 10u }
+        { "808 CLAP", MD_CHAR_808, 0u, 0, 58u, 58u, 15u, 10u, 24u },
+        { "909 SNAP", MD_CHAR_909, 0u, 2, 46u, 78u, 20u, 8u, 20u },
+        { "WIDE HALL", MD_CHAR_HYBRID, 0u, -2, 74u, 64u, 26u, 24u, 48u },
+        { "TIGHT DRY", MD_CHAR_909, 0u, 5, 28u, 82u, 12u, 0u, 4u },
+        { "TAPE CRUSH", MD_CHAR_808, 0u, -4, 62u, 46u, 72u, 16u, 18u },
+        { "MARACAS", MD_CHAR_808, 1u, 2, 34u, 70u, 10u, 14u, 10u },
+        { "808 CL WRM", MD_CHAR_808, 0u, -3, 72u, 44u, 43u, 16u, 34u },
+        { "909 SN WRM", MD_CHAR_808, 0u, -1, 60u, 64u, 48u, 14u, 30u },
+        { "WIDE H WRM", MD_CHAR_808, 0u, -5, 88u, 50u, 54u, 30u, 58u },
+        { "TIGHT WRM", MD_CHAR_808, 0u, 2, 42u, 68u, 40u, 6u, 14u },
+        { "TAPE C WRM", MD_CHAR_808, 0u, -7, 76u, 32u, 92u, 22u, 28u },
+        { "MARACA WRM", MD_CHAR_808, 1u, -1, 48u, 56u, 38u, 20u, 20u },
+        { "808 CL NEO", MD_CHAR_909, 0u, 3, 46u, 72u, 27u, 10u, 24u },
+        { "909 SN NEO", MD_CHAR_909, 0u, 5, 34u, 92u, 32u, 8u, 20u },
+        { "WIDE H NEO", MD_CHAR_909, 0u, 1, 62u, 78u, 38u, 24u, 48u },
+        { "TIGHT NEO", MD_CHAR_909, 0u, 8, 16u, 96u, 24u, 0u, 4u },
+        { "TAPE C NEO", MD_CHAR_909, 0u, -1, 50u, 60u, 84u, 16u, 18u },
+        { "MARACA NEO", MD_CHAR_909, 1u, 5, 22u, 84u, 22u, 14u, 10u }
     },
     /* 2: SNARE (OP3 -> SD) */
     {
-        { "909 CRACK",  MD_CHAR_909,    0u,  1, 48u, 74u, 22u,  0u, 22u },
-        { "808 SNARE",  MD_CHAR_808,    0u, -2, 54u, 52u, 18u,  0u, 18u },
-        { "TIGHT TRAP", MD_CHAR_909,    0u,  6, 30u, 86u, 28u,  6u, 12u },
-        { "FAT BOOM",   MD_CHAR_HYBRID, 0u, -4, 66u, 62u, 55u,  0u, 28u },
-        { "DUB VERB",   MD_CHAR_808,    0u, -1, 60u, 68u, 32u, 38u, 52u },
-        { "OVERDRIVE",  MD_CHAR_HYBRID, 0u,  3, 44u, 88u, 80u,  8u, 16u }
+        { "909 CRACK", MD_CHAR_909, 0u, 1, 48u, 74u, 22u, 0u, 22u },
+        { "808 SNARE", MD_CHAR_808, 0u, -2, 54u, 52u, 18u, 0u, 18u },
+        { "TIGHT TRAP", MD_CHAR_909, 0u, 6, 30u, 86u, 28u, 6u, 12u },
+        { "FAT BOOM", MD_CHAR_HYBRID, 0u, -4, 66u, 62u, 55u, 0u, 28u },
+        { "DUB VERB", MD_CHAR_808, 0u, -1, 60u, 68u, 32u, 38u, 52u },
+        { "OVERDRIVE", MD_CHAR_HYBRID, 0u, 3, 44u, 88u, 80u, 8u, 16u },
+        { "909 CR WRM", MD_CHAR_808, 0u, -2, 62u, 60u, 50u, 6u, 32u },
+        { "808 SN WRM", MD_CHAR_808, 0u, -5, 68u, 38u, 46u, 6u, 28u },
+        { "TIGHT WRM", MD_CHAR_808, 0u, 3, 44u, 72u, 56u, 12u, 22u },
+        { "FAT BO WRM", MD_CHAR_808, 0u, -7, 80u, 48u, 83u, 6u, 38u },
+        { "DUB VE WRM", MD_CHAR_808, 0u, -4, 74u, 54u, 60u, 44u, 62u },
+        { "OVERDR WRM", MD_CHAR_808, 0u, 0, 58u, 74u, 92u, 14u, 26u },
+        { "909 CR NEO", MD_CHAR_909, 0u, 4, 36u, 88u, 34u, 0u, 22u },
+        { "808 SN NEO", MD_CHAR_909, 0u, 1, 42u, 66u, 30u, 0u, 18u },
+        { "TIGHT NEO", MD_CHAR_909, 0u, 9, 18u, 96u, 40u, 6u, 12u },
+        { "FAT BO NEO", MD_CHAR_909, 0u, -1, 54u, 76u, 67u, 0u, 28u },
+        { "DUB VE NEO", MD_CHAR_909, 0u, 2, 48u, 82u, 44u, 38u, 52u },
+        { "OVERDR NEO", MD_CHAR_909, 0u, 6, 32u, 96u, 90u, 8u, 16u }
     },
     /* 3: CL.HAT (OP4 -> CH) */
     {
-        { "808 TICK",   MD_CHAR_808,    0u,  0, 24u, 56u,  8u,  0u,  0u },
-        { "909 CRISP",  MD_CHAR_909,    0u,  2, 28u, 76u, 10u,  0u,  4u },
-        { "TIGHT METL", MD_CHAR_HYBRID, 0u,  6, 16u, 88u, 18u,  8u,  0u },
-        { "DUSTY LOFI", MD_CHAR_808,    0u, -6, 30u, 34u, 62u,  6u, 10u },
-        { "BRIGHT SIZ", MD_CHAR_909,    0u,  5, 36u, 94u, 14u,  0u,  8u },
-        { "DARK CLUB",  MD_CHAR_HYBRID, 0u, -4, 22u, 48u, 38u, 12u,  6u }
+        { "808 TICK", MD_CHAR_808, 0u, 0, 24u, 56u, 8u, 0u, 0u },
+        { "909 CRISP", MD_CHAR_909, 0u, 2, 28u, 76u, 10u, 0u, 4u },
+        { "TIGHT METL", MD_CHAR_HYBRID, 0u, 6, 16u, 88u, 18u, 8u, 0u },
+        { "DUSTY LOFI", MD_CHAR_808, 0u, -6, 30u, 34u, 62u, 6u, 10u },
+        { "BRIGHT SIZ", MD_CHAR_909, 0u, 5, 36u, 94u, 14u, 0u, 8u },
+        { "DARK CLUB", MD_CHAR_HYBRID, 0u, -4, 22u, 48u, 38u, 12u, 6u },
+        { "808 TI WRM", MD_CHAR_808, 0u, -3, 38u, 42u, 36u, 6u, 10u },
+        { "909 CR WRM", MD_CHAR_808, 0u, -1, 42u, 62u, 38u, 6u, 14u },
+        { "TIGHT WRM", MD_CHAR_808, 0u, 3, 30u, 74u, 46u, 14u, 10u },
+        { "DUSTY WRM", MD_CHAR_808, 0u, -9, 44u, 20u, 90u, 12u, 20u },
+        { "BRIGHT WRM", MD_CHAR_808, 0u, 2, 50u, 80u, 42u, 6u, 18u },
+        { "DARK C WRM", MD_CHAR_808, 0u, -7, 36u, 34u, 66u, 18u, 16u },
+        { "808 TI NEO", MD_CHAR_909, 0u, 3, 12u, 70u, 20u, 0u, 0u },
+        { "909 CR NEO", MD_CHAR_909, 0u, 5, 16u, 90u, 22u, 0u, 4u },
+        { "TIGHT NEO", MD_CHAR_909, 0u, 9, 12u, 96u, 30u, 8u, 0u },
+        { "DUSTY NEO", MD_CHAR_909, 0u, -3, 18u, 48u, 74u, 6u, 10u },
+        { "BRIGHT NEO", MD_CHAR_909, 0u, 8, 24u, 96u, 26u, 0u, 8u },
+        { "DARK C NEO", MD_CHAR_909, 0u, -1, 12u, 62u, 50u, 12u, 6u }
     },
     /* 4: OP.HAT (OP5 -> OH) */
     {
-        { "909 OPEN",   MD_CHAR_909,    0u,  0, 68u, 74u, 12u,  0u,  8u },
-        { "808 SIZZLE", MD_CHAR_808,    0u,  0, 74u, 58u, 10u,  0u,  6u },
-        { "LONG WASH",  MD_CHAR_909,    0u, -2, 92u, 80u, 18u, 10u, 22u },
-        { "SHORT BARK", MD_CHAR_HYBRID, 0u,  3, 42u, 82u, 24u,  0u,  4u },
-        { "DARK TAPE",  MD_CHAR_808,    0u, -5, 66u, 38u, 60u,  8u, 16u },
-        { "CLUB CUT",   MD_CHAR_909,    0u,  4, 58u, 92u, 30u,  0u, 10u }
+        { "909 OPEN", MD_CHAR_909, 0u, 0, 68u, 74u, 12u, 0u, 8u },
+        { "808 SIZZLE", MD_CHAR_808, 0u, 0, 74u, 58u, 10u, 0u, 6u },
+        { "LONG WASH", MD_CHAR_909, 0u, -2, 92u, 80u, 18u, 10u, 22u },
+        { "SHORT BARK", MD_CHAR_HYBRID, 0u, 3, 42u, 82u, 24u, 0u, 4u },
+        { "DARK TAPE", MD_CHAR_808, 0u, -5, 66u, 38u, 60u, 8u, 16u },
+        { "CLUB CUT", MD_CHAR_909, 0u, 4, 58u, 92u, 30u, 0u, 10u },
+        { "909 OP WRM", MD_CHAR_808, 0u, -3, 82u, 60u, 40u, 6u, 18u },
+        { "808 SI WRM", MD_CHAR_808, 0u, -3, 88u, 44u, 38u, 6u, 16u },
+        { "LONG W WRM", MD_CHAR_808, 0u, -5, 98u, 66u, 46u, 16u, 32u },
+        { "SHORT WRM", MD_CHAR_808, 0u, 0, 56u, 68u, 52u, 6u, 14u },
+        { "DARK T WRM", MD_CHAR_808, 0u, -8, 80u, 24u, 88u, 14u, 26u },
+        { "CLUB C WRM", MD_CHAR_808, 0u, 1, 72u, 78u, 58u, 6u, 20u },
+        { "909 OP NEO", MD_CHAR_909, 0u, 3, 56u, 88u, 24u, 0u, 8u },
+        { "808 SI NEO", MD_CHAR_909, 0u, 3, 62u, 72u, 22u, 0u, 6u },
+        { "LONG W NEO", MD_CHAR_909, 0u, 1, 80u, 94u, 30u, 10u, 22u },
+        { "SHORT NEO", MD_CHAR_909, 0u, 6, 30u, 96u, 36u, 0u, 4u },
+        { "DARK T NEO", MD_CHAR_909, 0u, -2, 54u, 52u, 72u, 8u, 16u },
+        { "CLUB C NEO", MD_CHAR_909, 0u, 7, 46u, 96u, 42u, 0u, 10u }
     },
     /* 5: RIDE (OP6 -> CY alt=1) */
     {
-        { "909 RIDE",   MD_CHAR_909,    1u,  0, 78u, 68u, 12u,  0u, 20u },
-        { "808 CYMBAL", MD_CHAR_808,    1u, -2, 84u, 54u, 16u,  0u, 18u },
-        { "JAZZ PING",  MD_CHAR_HYBRID, 1u,  5, 62u, 80u, 10u,  8u, 28u },
-        { "DARK WASH",  MD_CHAR_808,    1u, -6, 90u, 40u, 48u,  6u, 32u },
-        { "TECHNO RD",  MD_CHAR_909,    1u,  3, 56u, 88u, 36u,  0u, 14u },
-        { "BRIGHT TOP", MD_CHAR_909,    1u,  7, 72u, 95u, 20u, 12u, 24u }
+        { "909 RIDE", MD_CHAR_909, 1u, 0, 78u, 68u, 12u, 0u, 20u },
+        { "808 CYMBAL", MD_CHAR_808, 1u, -2, 84u, 54u, 16u, 0u, 18u },
+        { "JAZZ PING", MD_CHAR_HYBRID, 1u, 5, 62u, 80u, 10u, 8u, 28u },
+        { "DARK WASH", MD_CHAR_808, 1u, -6, 90u, 40u, 48u, 6u, 32u },
+        { "TECHNO RD", MD_CHAR_909, 1u, 3, 56u, 88u, 36u, 0u, 14u },
+        { "BRIGHT TOP", MD_CHAR_909, 1u, 7, 72u, 95u, 20u, 12u, 24u },
+        { "909 RI WRM", MD_CHAR_808, 1u, -3, 92u, 54u, 40u, 6u, 30u },
+        { "808 CY WRM", MD_CHAR_808, 1u, -5, 98u, 40u, 44u, 6u, 28u },
+        { "JAZZ P WRM", MD_CHAR_808, 1u, 2, 76u, 66u, 38u, 14u, 38u },
+        { "DARK W WRM", MD_CHAR_808, 1u, -9, 98u, 26u, 76u, 12u, 42u },
+        { "TECHNO WRM", MD_CHAR_808, 1u, 0, 70u, 74u, 64u, 6u, 24u },
+        { "BRIGHT WRM", MD_CHAR_808, 1u, 4, 86u, 81u, 48u, 18u, 34u },
+        { "909 RI NEO", MD_CHAR_909, 1u, 3, 66u, 82u, 24u, 0u, 20u },
+        { "808 CY NEO", MD_CHAR_909, 1u, 1, 72u, 68u, 28u, 0u, 18u },
+        { "JAZZ P NEO", MD_CHAR_909, 1u, 8, 50u, 94u, 22u, 8u, 28u },
+        { "DARK W NEO", MD_CHAR_909, 1u, -3, 78u, 54u, 60u, 6u, 32u },
+        { "TECHNO NEO", MD_CHAR_909, 1u, 6, 44u, 96u, 48u, 0u, 14u },
+        { "BRIGHT NEO", MD_CHAR_909, 1u, 10, 60u, 96u, 32u, 12u, 24u }
     },
     /* 6: CRASH (PIT -> CB alt=1) */
     {
-        { "909 CRASH",  MD_CHAR_909,    1u,  0, 82u, 72u, 14u,  0u, 32u },
-        { "808 SPLASH", MD_CHAR_808,    1u,  2, 68u, 60u, 18u,  6u, 26u },
-        { "DARK TRASH", MD_CHAR_HYBRID, 1u, -5, 76u, 48u, 62u,  8u, 30u },
-        { "LONG SHIM",  MD_CHAR_909,    1u,  4, 96u, 86u, 16u, 12u, 44u },
-        { "SHORT HIT",  MD_CHAR_909,    1u,  6, 44u, 82u, 24u,  0u, 14u },
-        { "808 COWBEL", MD_CHAR_808,    0u,  0, 48u, 60u, 22u, 18u, 12u }
+        { "909 CRASH", MD_CHAR_909, 1u, 0, 82u, 72u, 14u, 0u, 32u },
+        { "808 SPLASH", MD_CHAR_808, 1u, 2, 68u, 60u, 18u, 6u, 26u },
+        { "DARK TRASH", MD_CHAR_HYBRID, 1u, -5, 76u, 48u, 62u, 8u, 30u },
+        { "LONG SHIM", MD_CHAR_909, 1u, 4, 96u, 86u, 16u, 12u, 44u },
+        { "SHORT HIT", MD_CHAR_909, 1u, 6, 44u, 82u, 24u, 0u, 14u },
+        { "808 COWBEL", MD_CHAR_808, 0u, 0, 48u, 60u, 22u, 18u, 12u },
+        { "909 CR WRM", MD_CHAR_808, 1u, -3, 96u, 58u, 42u, 6u, 42u },
+        { "808 SP WRM", MD_CHAR_808, 1u, -1, 82u, 46u, 46u, 12u, 36u },
+        { "DARK T WRM", MD_CHAR_808, 1u, -8, 90u, 34u, 90u, 14u, 40u },
+        { "LONG S WRM", MD_CHAR_808, 1u, 1, 98u, 72u, 44u, 18u, 54u },
+        { "SHORT WRM", MD_CHAR_808, 1u, 3, 58u, 68u, 52u, 6u, 24u },
+        { "808 CO WRM", MD_CHAR_808, 0u, -3, 62u, 46u, 50u, 24u, 22u },
+        { "909 CR NEO", MD_CHAR_909, 1u, 3, 70u, 86u, 26u, 0u, 32u },
+        { "808 SP NEO", MD_CHAR_909, 1u, 5, 56u, 74u, 30u, 6u, 26u },
+        { "DARK T NEO", MD_CHAR_909, 1u, -2, 64u, 62u, 74u, 8u, 30u },
+        { "LONG S NEO", MD_CHAR_909, 1u, 7, 84u, 96u, 28u, 12u, 44u },
+        { "SHORT NEO", MD_CHAR_909, 1u, 9, 32u, 96u, 36u, 0u, 14u },
+        { "808 CO NEO", MD_CHAR_909, 0u, 3, 36u, 74u, 34u, 18u, 12u }
     },
     /* 7: RIM (GLO -> RS) */
     {
-        { "808 RIM",    MD_CHAR_808,    0u,  0, 30u, 64u, 16u, 22u, 10u },
-        { "909 STICK",  MD_CHAR_909,    0u,  2, 26u, 78u, 18u, 16u, 12u },
-        { "WOOD CLAVE", MD_CHAR_808,    1u,  0, 34u, 68u, 10u, 28u, 14u },
-        { "DUB PING",   MD_CHAR_HYBRID, 0u, -3, 42u, 72u, 36u, 54u, 36u },
-        { "DRY CLICK",  MD_CHAR_909,    0u,  7, 16u, 86u, 20u,  0u,  0u },
-        { "HIGH BLOCK", MD_CHAR_808,    1u,  5, 28u, 76u, 28u, 24u, 16u }
+        { "808 RIM", MD_CHAR_808, 0u, 0, 30u, 64u, 16u, 22u, 10u },
+        { "909 STICK", MD_CHAR_909, 0u, 2, 26u, 78u, 18u, 16u, 12u },
+        { "WOOD CLAVE", MD_CHAR_808, 1u, 0, 34u, 68u, 10u, 28u, 14u },
+        { "DUB PING", MD_CHAR_HYBRID, 0u, -3, 42u, 72u, 36u, 54u, 36u },
+        { "DRY CLICK", MD_CHAR_909, 0u, 7, 16u, 86u, 20u, 0u, 0u },
+        { "HIGH BLOCK", MD_CHAR_808, 1u, 5, 28u, 76u, 28u, 24u, 16u },
+        { "808 RI WRM", MD_CHAR_808, 0u, -3, 44u, 50u, 44u, 28u, 20u },
+        { "909 ST WRM", MD_CHAR_808, 0u, -1, 40u, 64u, 46u, 22u, 22u },
+        { "WOOD C WRM", MD_CHAR_808, 1u, -3, 48u, 54u, 38u, 34u, 24u },
+        { "DUB PI WRM", MD_CHAR_808, 0u, -6, 56u, 58u, 64u, 60u, 46u },
+        { "DRY CL WRM", MD_CHAR_808, 0u, 4, 30u, 72u, 48u, 6u, 10u },
+        { "HIGH B WRM", MD_CHAR_808, 1u, 2, 42u, 62u, 56u, 30u, 26u },
+        { "808 RI NEO", MD_CHAR_909, 0u, 3, 18u, 78u, 28u, 22u, 10u },
+        { "909 ST NEO", MD_CHAR_909, 0u, 5, 14u, 92u, 30u, 16u, 12u },
+        { "WOOD C NEO", MD_CHAR_909, 1u, 3, 22u, 82u, 22u, 28u, 14u },
+        { "DUB PI NEO", MD_CHAR_909, 0u, 0, 30u, 86u, 48u, 54u, 36u },
+        { "DRY CL NEO", MD_CHAR_909, 0u, 10, 12u, 96u, 32u, 0u, 0u },
+        { "HIGH B NEO", MD_CHAR_909, 1u, 8, 16u, 90u, 40u, 24u, 16u }
     }
 };
 
@@ -515,65 +611,100 @@ static void fill_random_track_once(md_part_t *pt, uint8_t trk, uint8_t dens, uin
 
 /* ---------- Curated Community-Approved Style Patterns & Element Randomizer ---------- */
 
-static const char * const k_style_kicks[MD_STYLE_COUNT][6] = {
-    /* ACID HOUSE */
-    { "X...X...X...X...", "X...X...X...X.o.", "X..oX...X...X...", "X...X..oX...X.o.", "X.o.X...X.o.X..o", "X...X.o.X..oX.o." },
+static const char * const k_style_kicks[MD_STYLE_COUNT][18] = {
+    /* ACID HOUSE (18 curated patterns: calm 0..5, groovy 6..11, crazy 12..17) */
+    { "X...X...X...X...", "X...X...X...X.o.", "X...X...X...X..o", "X..oX...X...X...", "X...X..oX...X...", "X...X...X..oX...",
+      "X...X..oX...X.o.", "X.o.X...X...X.o.", "X...X.o.X...X..o", "X..oX...X..oX...", "X...X...X.o.X.o.", "X.o.X..oX...X...",
+      "X.o.X...X.o.X..o", "X...X.o.X..oX.o.", "X..oX.o.X..oX.o.", "X.o.X.o.X...X.2.", "X..2X...X.o.X..o", "X.o.X..2X.o.X.o." },
     /* PROG HOUSE */
-    { "X...X...X...X...", "X...X...X..oX...", "X...X...X...X..o", "X..oX..oX...X...", "X...X.o.X...X.o.", "X..oX...X.o.X.o." },
+    { "X...X...X...X...", "X...X...X..oX...", "X...X...X...X..o", "X...X.o.X...X...", "X..oX...X...X...", "X...X...X...X.o.",
+      "X..oX..oX...X...", "X...X.o.X...X.o.", "X...X..oX.o.X...", "X.o.X...X..oX...", "X...X...X.o.X..o", "X..oX...X...X.o.",
+      "X..oX...X.o.X.o.", "X.o.X..oX.o.X...", "X...X.o.X.o.X.o.", "X..oX.o.X...X.2.", "X.o.X...X..2X.o.", "X..oX.o.X.o.X..o" },
     /* HIPHOP */
-    { "X..o....X.o.....", "X.....o.X..o....", "X..o..o...X..o..", "X.o...X...o.X...", "X..2....X..o..o.", "X.o..o..X.o.X..o" },
+    { "X..o....X.o.....", "X.....o.X..o....", "X.......X.o.....", "X..o....X.......", "X.....o.X.......", "X.......X..o....",
+      "X..o..o...X..o..", "X.o...X...o.X...", "X..o....X..o..o.", "X.....o.X.o...o.", "X.o.....X..o.o..", "X..o..X...o.....",
+      "X..2....X..o..o.", "X.o..o..X.o.X..o", "X..o.o..X..2..o.", "X.o...o.X.o.X.o.", "X..2..o.X.o...2.", "X.o.X..oX..oX..o" },
     /* BOOM BAP */
-    { "X..o..X...X.o...", "X.....o.X.o.....", "X..o....X.o..o..", "X.o...o.X..o....", "X..o..X..oX..o..", "X.o..oX...o.X.o." },
+    { "X..o..X...X.o...", "X.....o.X.o.....", "X.......X.o.....", "X..o....X.o.....", "X.....X...X.....", "X..o..X...o.....",
+      "X..o....X.o..o..", "X.o...o.X..o....", "X..o..X...o.X...", "X.....o.X..o..o.", "X.o...X...X.o...", "X..o..o.X.o.....",
+      "X..o..X..oX..o..", "X.o..oX...o.X.o.", "X..o.oX...X.o.o.", "X.o...o.X..2.o..", "X..2..X..oX.o...", "X.o.o.X.o.X..o.o" },
     /* LOFI */
-    { "X.......X..o....", "X.....o.X.......", "X..o....o.X.....", "X.......X.o..o..", "X..o..o...o.X...", "X.o.....X..o..o." },
+    { "X.......X..o....", "X.....o.X.......", "X.......o.X.....", "X..o....X.......", "X.......X...o...", "X.....o...X.....",
+      "X..o....o.X.....", "X.......X.o..o..", "X..o..o...X.....", "X.....o.X...o...", "X.o.....o.X.....", "X.......o.X..o..",
+      "X..o..o...o.X...", "X.o.....X..o..o.", "X..o....o.X.o.o.", "X.o...o...o.X.o.", "X..o..o.o.X..o..", "X.o..o..X..o.o.." },
     /* TRANCE */
-    { "X...X...X...X...", "X...X...X...X..o", "X...X..oX...X...", "X.o.X...X.o.X...", "X..oX..oX..oX..o", "X.o.X.o.X.o.X.2." },
+    { "X...X...X...X...", "X...X...X...X..o", "X...X..oX...X...", "X...X...X...X.o.", "X..oX...X...X...", "X...X...X..oX...",
+      "X.o.X...X.o.X...", "X..oX...X..oX...", "X...X.o.X...X.o.", "X.o.X..oX...X...", "X...X...X.o.X.2.", "X..oX..oX...X..o",
+      "X..oX..oX..oX..o", "X.o.X.o.X.o.X.2.", "X.o.X.o.X.o.X.o.", "X..2X...X..2X.o.", "X.o.X..2X.o.X.2.", "X2..X.o.X2..X.o." },
     /* TECHNO */
-    { "X...X...X...X...", "X...X..oX...X...", "X..oX...X..oX...", "X.o.X...X...X.o.", "X..oX.o.X..oX.o.", "X.o.X.o.X.o.X.o." },
+    { "X...X...X...X...", "X...X..oX...X...", "X...X...X...X.o.", "X..oX...X...X...", "X...X...X..oX...", "X...X.o.X...X...",
+      "X..oX...X..oX...", "X.o.X...X...X.o.", "X...X..oX...X..o", "X.o.X..oX...X...", "X...X.o.X..oX...", "X..oX...X.o.X...",
+      "X..oX.o.X..oX.o.", "X.o.X.o.X.o.X.o.", "X..2X.o.X..2X.o.", "X.o.X..oX.o.X.2.", "X..oX..2X..oX.o.", "X.2.X.o.X.2.X.o." },
     /* DNB / JUNGLE */
-    { "X.........X.....", "X.......o.X.....", "X..o......X.....", "X.........X..o..", "X..o....o.X..o..", "X.o...o...X.o.o." }
+    { "X.........X.....", "X.......o.X.....", "X.........X..o..", "X..o......X.....", "X.........o.X...", "X.....o...X.....",
+      "X..o......X..o..", "X.......o.X..o..", "X.o.......X.o...", "X..o....o.X.....", "X.....o...X..o..", "X..o....X...o...",
+      "X..o....o.X..o..", "X.o...o...X.o.o.", "X..2......X..o.o", "X.o..o..o.X..o..", "X..o..o...X.2.o.", "X.o.o...o.X..2.." }
 };
 
-static const char * const k_style_hats[MD_STYLE_COUNT][6] = {
+static const char * const k_style_hats[MD_STYLE_COUNT][18] = {
     /* ACID HOUSE */
-    { "..X...X...X...X.", "x.X.x.X.x.X.x.X.", "Xox.Xox.Xox.Xox.", "XoxoXoxoXoxoXoxo", "Xox2Xox.Xox2Xox4", "X2o4Xox2X2o4Xox2" },
+    { "..X...X...X...X.", "x.X.x.X.x.X.x.X.", "o.X.o.X.o.X.o.X.", "x.x.x.x.x.x.x.x.", "..X.o.X...X.o.X.", "x.X...X.x.X...X.",
+      "Xox.Xox.Xox.Xox.", "XoxoXoxoXoxoXoxo", "xoxXxoxXxoxXxoxX", "X.oXX.oXX.oXX.oX", "oxX.oxX.oxX.oxX.", "Xox.XoxoXox.Xoxo",
+      "Xox2Xox.Xox2Xox4", "X2o4Xox2X2o4Xox2", "Xox2Xox2Xox2Xox4", "X2x.X2x.X2x.X4x2", "Xox4X2o.Xox4X2o2", "X4o2Xox2X4o2Xox4" },
     /* PROG HOUSE */
-    { "..X...X...X...X.", "x.x.x.x.x.x.x.x.", "X.o.X.o.X.o.X.o.", "Xox.Xox.Xox.Xox.", "XoxoXoxoXoxoXox2", "X2xoXoxoX2xoXox4" },
+    { "..X...X...X...X.", "x.x.x.x.x.x.x.x.", "o.X.o.X.o.X.o.X.", "x.X.x.X.x.X.x.X.", "..x...x...x...x.", "x.o.x.o.x.o.x.o.",
+      "X.o.X.o.X.o.X.o.", "Xox.Xox.Xox.Xox.", "XoxoXoxoXoxoXoxo", "o.Xxo.Xxo.Xxo.Xx", "X.oxX.oxX.oxX.ox", "xoxoxoxoxoxoxoxo",
+      "XoxoXoxoXoxoXox2", "X2xoXoxoX2xoXox4", "Xox2XoxoXox2Xoxo", "X2o.X2o.X2o.X4o.", "Xox2X2xoXox2Xox4", "X2x2Xox.X2x2Xox4" },
     /* HIPHOP */
-    { "x.x.x.x.x.x.x.x.", "X.x.X.x.X.x.X.x.", "x.x.x.2.x.x.x.2.", "Xox2Xox.Xox2Xox4", "X2x4Xox2X2x4X2x4", "X4x2X4x2Xox4X4x2" },
+    { "x.x.x.x.x.x.x.x.", "X.x.X.x.X.x.X.x.", "x.o.x.o.x.o.x.o.", "x...x...x...x...", "x.x.x.o.x.x.x.o.", "X.o.x.o.X.o.x.o.",
+      "x.x.x.2.x.x.x.2.", "X.x.2.x.X.x.2.x.", "x.x.x.x.x.2.x.4.", "Xox.Xox2Xox.Xox.", "x.2.x.x.x.x.2.x.", "X.x2X.x.X.x2X.x4",
+      "Xox2Xox.Xox2Xox4", "X2x4Xox2X2x4X2x4", "X4x2X4x2Xox4X4x2", "x.2.4.x.x.2.4.2.", "X2x.X4x.X2x.X4x4", "X4x4X2x.X4x2X4x4" },
     /* BOOM BAP */
-    { "x.x.x.x.x.x.x.x.", "X.o.X.o.X.o.X.o.", "x.x.x.x.x.o.x.x.", "Xox.Xox.Xox.Xox.", "XoxoXox.XoxoXox2", "Xox2XoxoXox2Xox2" },
+    { "x.x.x.x.x.x.x.x.", "X.o.X.o.X.o.X.o.", "x.o.x.o.x.o.x.o.", "x.x.x.o.x.x.x.o.", "X.x.X.x.X.x.X.x.", "o.x.o.x.o.x.o.x.",
+      "x.x.x.x.x.o.x.x.", "Xox.Xox.Xox.Xox.", "X.oxX.o.X.oxX.o.", "x.x.o.x.x.x.o.2.", "Xox.X.o.Xox.X.o.", "x.o.x.x.x.o.x.2.",
+      "XoxoXox.XoxoXox2", "Xox2XoxoXox2Xox2", "X2oxXox.X2oxXox4", "Xox.X2o.Xox2Xox2", "X2x.Xox2X2x.Xox2", "Xox2X2x.Xox4Xox2" },
     /* LOFI */
-    { "x...x...x...x...", "x.o.x.o.x.o.x.o.", "x.x.x.o.x.x.x.o.", "o.x.o.x.o.x.o.2.", "x.o.x.x.o.x.x.o.", "x.2.o.x.x.o.2.o." },
+    { "x...x...x...x...", "x.o.x.o.x.o.x.o.", "o...x...o...x...", "x.o...o.x.o...o.", "x...o...x...o...", "..x...o...x...o.",
+      "x.x.x.o.x.x.x.o.", "o.x.o.x.o.x.o.2.", "x.o.x.x.o.x.o...", "x...x.o.x...x.o.", "o.x.o...o.x.o.x.", "x.o.x...x.o.x.2.",
+      "x.o.x.x.o.x.x.o.", "x.2.o.x.x.o.2.o.", "o.x.2.o.x.o.x.2.", "x.o.2.x.o.x.2.o.", "x.2.x.o.x.2.x.o.", "o.2.x.o.2.x.o.2." },
     /* TRANCE */
-    { "..X...X...X...X.", "x.X.x.X.x.X.x.X.", "XoxoXoxoXoxoXoxo", "Xox2Xox2Xox2Xox2", "X2x2X2x2X2x2X2x4", "X4x2X4x2X4x2X4x4" },
+    { "..X...X...X...X.", "x.X.x.X.x.X.x.X.", "o.X.o.X.o.X.o.X.", "..X.o.X...X.o.X.", "x.x.X.x.x.x.X.x.", "X.X.X.X.X.X.X.X.",
+      "XoxoXoxoXoxoXoxo", "Xox2Xox2Xox2Xox2", "xoxXxoxXxoxXxoxX", "X.o2X.o2X.o2X.o2", "Xox.Xox2Xox.Xox2", "oXXooXXooXXooXXo",
+      "X2x2X2x2X2x2X2x4", "X4x2X4x2X4x2X4x4", "X2o2X2o2X2o2X4o4", "Xox4Xox4Xox4Xox4", "X2x4X2x2X2x4X2x4", "X4x4X4x2X4x4X4x4" },
     /* TECHNO */
-    { "..X...X...X...X.", "xoxoxoxoxoxoxoxo", "X.X.X.X.X.X.X.X.", "Xox.Xox.Xox.Xox2", "X2o.Xox2X2o.Xox4", "X4o2X4o2X4o2X4o2" },
+    { "..X...X...X...X.", "xoxoxoxoxoxoxoxo", "X.X.X.X.X.X.X.X.", "o.X.o.X.o.X.o.X.", "x.X.x.X.x.X.x.X.", "..X.x.X...X.x.X.",
+      "Xox.Xox.Xox.Xox2", "X.oXX.oXX.oXX.oX", "xoxXxoxXxoxXxox2", "Xox2Xox.Xox2Xox.", "oxX.oxX2oxX.oxX.", "XoxoXox2XoxoXox2",
+      "X2o.Xox2X2o.Xox4", "X4o2X4o2X4o2X4o2", "X2x2Xox2X2x2Xox4", "Xox4X2x.Xox4X2x2", "X4o.X4o2X4o.X4o4", "X2x4X2x4X2x4X4x4" },
     /* DNB / JUNGLE */
-    { "x.x.x.x.x.x.x.x.", "Xox.Xox.Xox.Xox.", "XoxoXoxoXoxoXoxo", "Xox2XoxoXox2Xox2", "X2x2Xox4X2x2Xox4", "X4x2X2x4X4x2X4x4" }
+    { "x.x.x.x.x.x.x.x.", "X.x.X.x.X.x.X.x.", "Xox.Xox.Xox.Xox.", "x.o.x.x.x.o.x.x.", "X.o.X.o.X.o.X.o.", "x.x.X.x.x.x.X.x.",
+      "XoxoXoxoXoxoXoxo", "Xox2XoxoXox2Xox2", "Xox.Xox2Xox.Xox4", "xoxXxoxXxoxXxox2", "X.oxX2oxX.oxX2ox", "Xox2X.oxXox2X.ox",
+      "X2x2Xox4X2x2Xox4", "X4x2X2x4X4x2X4x4", "X2x4X2x2X4x2X2x4", "Xox4X4x2Xox4X4x4", "X2o4X2x2X2o4X4x4", "X4x4X2x4X4x4X4x4" }
 };
 
-static const char * const k_curated_claps[6] = {
-    "....X.......X...", "....X.......X..o", "....X..o....X...",
-    "....X.......f...", "....X..o....X.o.", "....f.....o.X..o"
+static const char * const k_curated_claps[18] = {
+    "....X.......X...", "....X.......X..o", "....X..o....X...", "....X.......f...", "....X..o....X.o.", "....f.....o.X..o",
+    "....X.....o.X...", "....X.......X.o.", "..o.X.......X...", "....X..o..o.X...", "....X.......X.2.", "....f.......f...",
+    "....X..o....f..o", "....X.....o.X.2.", "..o.X..o....X.o.", "....X.o...o.X..o", "....f..o..o.f...", "....X..2....X..2"
 };
 
-static const char * const k_curated_rides[6] = {
-    "x...x...x...x...", "..x...x...x...x.", "x.o.x.o.x.o.x.o.",
-    "x.x.x.x.x.x.x.x.", "X.o.x.o.X.o.x.2.", "x.2.x.o.x.2.x.o."
+static const char * const k_curated_rides[18] = {
+    "x...x...x...x...", "..x...x...x...x.", "x.o.x.o.x.o.x.o.", "x.x.x.x.x.x.x.x.", "X.o.x.o.X.o.x.2.", "x.2.x.o.x.2.x.o.",
+    "X...x...X...x...", "..X...x...X...x.", "x...x.o.x...x.o.", "o.x.o.x.o.x.o.x.", "X.x.o.x.X.x.o.x.", "x.o.X.o.x.o.X.o.",
+    "Xox.Xox.Xox.Xox.", "x.x.2.x.x.x.2.x.", "X.o.x.2.X.o.x.2.", "x.2.x.x.x.2.x.x.", "Xox2Xox.Xox2Xox.", "X.2.x.o.X.2.x.2."
 };
 
-static const char * const k_curated_snares[4] = {
-    "....X.......X...", "....X..o..o.X...", "....X.....o.X..o", "....f..o....X.2."
+static const char * const k_curated_snares[12] = {
+    "....X.......X...", "....X..o..o.X...", "....X.....o.X..o", "....f..o....X.2.",
+    "....X..o....X.o.", "....X....o..X...", "....X..o.o..X..o", "....X.......X.2.",
+    "....f.......X..o", "..o.X..o..o.X...", "....X..o..o.f.2.", "....X.o..o..X.o2"
 };
 
 static uint8_t pick_crazy_index(uint8_t crazy_pct, uint32_t *rng)
 {
-    /* Map 0..100% into curated pool tiers (0..1 calm, 1..3 groovy, 3..5 crazy!) */
-    uint8_t lo = 0u, hi = 1u;
-    if (crazy_pct >= 70u)      { lo = 3u; hi = 5u; }
-    else if (crazy_pct >= 35u) { lo = 1u; hi = 4u; }
-    else                       { lo = 0u; hi = 2u; }
+    uint8_t lo = 0u, hi = 5u;
+    if (crazy_pct >= 70u)      { lo = 10u; hi = 17u; }
+    else if (crazy_pct >= 35u) { lo = 4u;  hi = 12u; }
+    else                       { lo = 0u;  hi = 5u;  }
     uint8_t span = (uint8_t)(hi - lo + 1u);
     return (uint8_t)(lo + (prng_next(rng) % span));
 }
@@ -615,14 +746,14 @@ static void generate_style_hats(md_part_t *pt, uint8_t style, uint8_t crazy_hats
 
 static void generate_style_clap(md_part_t *pt, uint8_t density, uint32_t *rng)
 {
-    uint8_t max_i = (density >= 60u) ? 6u : 3u;
+    uint8_t max_i = (density >= 65u) ? 18u : ((density >= 35u) ? 12u : 6u);
     uint8_t idx = (uint8_t)(prng_next(rng) % max_i);
     write_recipe_to_track(pt, MD_TRK_CP, k_curated_claps[idx], MD_STEP_SEND_REV);
 }
 
 static void generate_style_ride(md_part_t *pt, uint8_t density, uint32_t *rng)
 {
-    uint8_t max_i = (density >= 60u) ? 6u : 3u;
+    uint8_t max_i = (density >= 65u) ? 18u : ((density >= 35u) ? 12u : 6u);
     uint8_t idx = (uint8_t)(prng_next(rng) % max_i);
     write_recipe_to_track(pt, MD_TRK_CY, k_curated_rides[idx], MD_STEP_SEND_REV);
 }
@@ -675,7 +806,7 @@ static void generate_full_kit_beat(md_ui_t *ui, md_engine_t *eng)
 
     /* Snare layered with density */
     if (dens >= 25u) {
-        uint8_t sidx = (uint8_t)(prng_next(&rng) % 4u);
+        uint8_t sidx = (uint8_t)(prng_next(&rng) % 12u);
         write_recipe_to_track(pt, MD_TRK_SD, k_curated_snares[sidx], MD_STEP_SEND_REV);
     } else {
         memset(pt->grid[MD_TRK_SD], 0, sizeof(pt->grid[MD_TRK_SD]));
@@ -1035,7 +1166,7 @@ void md_ui_on_button(md_ui_t *ui, md_engine_t *eng, uint16_t btn_id, bool down)
             if (ui->glo_held && !ui->glo_hold_fired) {
                 bool next = (eng->project.auto_mix == 0u);
                 md_automix_set_active(eng, next);
-                md_ui_toast(ui, next ? "AUTO-MIX: ON" : "AUTO-MIX: OFF");
+                md_ui_toast(ui, next ? "AUTO-MIX ON (TAP GLO:OFF)" : "AUTO-MIX: OFF");
             }
             ui->glo_held = false;
             ui->glo_hold_ms = 0u;
@@ -1274,7 +1405,7 @@ void md_ui_on_encoder(md_ui_t *ui, md_engine_t *eng, uint16_t enc_id, int16_t de
     }
 
     if (ui->page == MD_PAGE_MAIN && enc_id < 4u) {
-        /* MAIN page: K1:BPM, K2:SWING, K3:LOOP STEPS, K4:CAOS */
+        /* MAIN page: K1:BPM, K2:SWING, K3:LOOP STEPS, K4:CHAOS */
         if (enc_id == 0u) {
             int bpm = (int)eng->project.bpm + delta * 2;
             eng->project.bpm = (uint16_t)(bpm < 40 ? 40 : (bpm > 240 ? 240 : bpm));
@@ -1577,7 +1708,7 @@ static void draw_header(md_ui_t *ui, const md_engine_t *eng)
     ui->last_fill_held = eng->seq.fill_held;
 }
 
-static void draw_footer(md_gfx_t *g, const md_ui_t *ui, const char *hint)
+static void draw_footer(md_gfx_t *g, const md_ui_t *ui, const md_engine_t *eng, const char *hint)
 {
     md_gfx_fill_rect(g, 0u, 217u, MD_UI_W, 1u, C_ORANGE);
     if (ui->chop_white < 16u || ui->chop_black < 11u) {
@@ -1592,6 +1723,15 @@ static void draw_footer(md_gfx_t *g, const md_ui_t *ui, const char *hint)
         }
         md_gfx_fill_rect(g, 0u, 218u, MD_UI_W, 18u, C_AMBER);
         md_gfx_draw_text(g, 6u, 224u, cbuf, C_BG, C_AMBER, 1u);
+        return;
+    }
+    if (eng && eng->project.auto_mix && eng->seq.automix.active) {
+        char abuf[38];
+        snprintf(abuf, sizeof(abuf), "AUTO-MIX [%02u/16 %s] GLO:EXIT",
+                 (unsigned)(eng->seq.automix.bar + 1u),
+                 md_automix_phase_short(eng->seq.automix.phase));
+        md_gfx_fill_rect(g, 0u, 218u, MD_UI_W, 18u, C_AMBER);
+        md_gfx_draw_text(g, 6u, 224u, abuf, C_BG, C_AMBER, 1u);
         return;
     }
     md_gfx_fill_rect(g, 0u, 218u, MD_UI_W, 18u, C_HDR);
@@ -2367,7 +2507,7 @@ void md_ui_render(md_ui_t *ui, const md_engine_t *eng)
     } else if (ui->page == MD_PAGE_MAIN) {
         uint8_t pat = eng->project.active_pattern % MD_MAX_PATTERNS;
         const md_part_t *pt = &eng->project.patterns[pat].parts[ui->edit_part & 1u];
-        md_gfx_draw_text(g, 8u, 30u, "MAIN // GROOVE, STEPS & CAOS", C_ORANGE, C_BG, 1u);
+        md_gfx_draw_text(g, 8u, 30u, "MAIN // GROOVE, STEPS & CHAOS", C_ORANGE, C_BG, 1u);
 
         char vbuf[16];
         snprintf(vbuf, sizeof(vbuf), "%3u", (unsigned)eng->project.bpm);
@@ -2380,7 +2520,7 @@ void md_ui_render(md_ui_t *ui, const md_engine_t *eng)
         draw_param_bar(g, 108u, "K3 STP", vbuf, ((int)pt->steps * 100) / 64, false, C_GREEN);
 
         snprintf(vbuf, sizeof(vbuf), "%3u%%", (unsigned)eng->project.chaos);
-        draw_param_bar(g, 136u, "K4 CAO", vbuf, (int)eng->project.chaos, false, C_ORANGE);
+        draw_param_bar(g, 136u, "K4 CHS", vbuf, (int)eng->project.chaos, false, C_ORANGE);
 
         snprintf(buf, sizeof(buf), "AUTO-MIX:%s  BAR:%u/16 (%s)",
                  eng->project.auto_mix ? "ON " : "OFF",
@@ -2388,7 +2528,7 @@ void md_ui_render(md_ui_t *ui, const md_engine_t *eng)
                  md_automix_phase_short(eng->seq.automix.phase));
         md_gfx_draw_text(g, 8u, 168u, buf, eng->project.auto_mix ? C_AMBER : C_MUTED, C_BG, 1u);
         md_gfx_draw_text(g, 8u, 188u, "GLO TAP:AUTO-MIX  HOLD:NEW BEAT", C_CYAN, C_BG, 1u);
-        footer = "K1:BPM K2:SWG K3:STP K4:CAO";
+        footer = "K1:BPM K2:SWG K3:STP K4:CHS";
 
     } else if (ui->page == MD_PAGE_FX) {
         const md_fx_params_t *fx = &eng->project.fx;
@@ -2569,7 +2709,7 @@ void md_ui_render(md_ui_t *ui, const md_engine_t *eng)
         footer = "HOME:MIX  SEQ:STEPS  GLO:LEN";
     }
 
-    draw_footer(g, ui, footer);
+    draw_footer(g, ui, eng, footer);
 
     if (ui->toast_ms > 0u) {
         md_gfx_fill_rect(g, 12u, 214u, 216u, 20u, C_ORANGE);

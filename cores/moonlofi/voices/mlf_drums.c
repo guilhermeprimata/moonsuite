@@ -34,7 +34,7 @@ void mlf_drums_trigger(mlf_drums_t *d, uint8_t mask, uint8_t vel, uint8_t accent
 {
     if (!d || !cfg || mask == 0u) return;
 
-    uint8_t kit = cfg->preset % MLF_NUM_PRESETS;
+    uint8_t kit = ((cfg->preset % MLF_NUM_PRESETS) % 6u);
     float tune_n   = ((float)cfg->p[0] - 50.0f) * 0.02f;
     float tune_mul = 1.0f + tune_n * 0.28f;
     float decay_n  = (float)cfg->p[1] * 0.01f;
@@ -149,7 +149,7 @@ void mlf_drums_process(mlf_drums_t *d, const mlf_track_cfg_t *cfg, float *out_l,
         return;
     }
 
-    uint8_t kit = cfg->preset % MLF_NUM_PRESETS;
+    uint8_t kit = ((cfg->preset % MLF_NUM_PRESETS) % 6u);
     float tune_mul = 1.0f + ((float)cfg->p[0] - 50.0f) * 0.0056f;
     float punch_n  = (float)cfg->p[2] * 0.01f;
     float dust_n   = (float)cfg->p[3] * 0.01f;

@@ -31,8 +31,12 @@ void mna_rave_hi_note_on(mna_rave_hi_t *h, uint8_t midi_note, uint8_t vel, bool 
     while (midi_note < 60u) midi_note = (uint8_t)(midi_note + 12u);
     while (midi_note > 92u) midi_note = (uint8_t)(midi_note - 12u);
 
-    uint8_t pr = cfg->preset % MNA_NUM_PRESETS;
+    uint8_t raw_p = cfg->preset % MNA_NUM_PRESETS;
+    uint8_t pr = raw_p % 6u;
+    uint8_t bank = raw_p / 6u;
     float dec_n = (float)cfg->p[2] * 0.01f;
+    if (bank == 1u) dec_n = mna_clampf(dec_n + 0.16f, 0.0f, 1.0f);
+    else if (bank == 2u) dec_n = mna_clampf(dec_n - 0.12f, 0.0f, 1.0f);
 
     /* 2-voice allocation (CYBER ARP prefers crisp mono-legato on slides) */
     uint32_t slot = 0u;
@@ -96,10 +100,14 @@ void mna_rave_hi_process(mna_rave_hi_t *h, const mna_track_cfg_t *cfg, float *ou
         return;
     }
 
-    uint8_t pr   = cfg->preset % MNA_NUM_PRESETS;
+    uint8_t raw_p = cfg->preset % MNA_NUM_PRESETS;
+    uint8_t pr   = raw_p % 6u;
+    uint8_t bank = raw_p / 6u;
     float cut_n  = (float)cfg->p[0] * 0.01f;
     float glid_n = (float)cfg->p[1] * 0.01f;
     float air_n  = (float)cfg->p[3] * 0.01f;
+    if (bank == 1u) cut_n = mna_clampf(cut_n * 0.86f, 0.08f, 1.0f);
+    else if (bank == 2u) air_n = mna_clampf(air_n + 0.18f, 0.0f, 1.0f);
     float inv_sr = 1.0f / h->sr;
 
     float base_fc   = 650.0f + cut_n * cut_n * 9200.0f;

@@ -63,6 +63,27 @@ void mhp_mixer_fx_process(mhp_mixer_fx_t *m,
     bool run_dly = (fx->dly_mix > 0u) || (m->dly_mix_sm > 0.002f);
     bool run_rev = (fx->rev_mix > 0u) || (m->rev_mix_sm > 0.002f);
 
+    /* Deterministic buffer hygiene: clear stale FX tails/integrators once auto-bypassed */
+    if (!run_flt && (m->flt_l.ic1eq != 0.0f || m->flt_r.ic1eq != 0.0f)) {
+        mhp_svf_reset(&m->flt_l);
+        mhp_svf_reset(&m->flt_r);
+    }
+    if (!run_dly && (m->dly_last_l != 0.0f || m->dly_last_r != 0.0f)) {
+        memset(m->dly_buf_l, 0, sizeof(m->dly_buf_l));
+        memset(m->dly_buf_r, 0, sizeof(m->dly_buf_r));
+        m->dly_last_l = 0.0f;
+        m->dly_last_r = 0.0f;
+    }
+    if (!run_rev && (m->rev_last_l != 0.0f || m->rev_last_r != 0.0f)) {
+        memset(m->rev_b0, 0, sizeof(m->rev_b0));
+        memset(m->rev_b1, 0, sizeof(m->rev_b1));
+        memset(m->rev_b2, 0, sizeof(m->rev_b2));
+        memset(m->rev_b3, 0, sizeof(m->rev_b3));
+        memset(m->rev_lp, 0, sizeof(m->rev_lp));
+        m->rev_last_l = 0.0f;
+        m->rev_last_r = 0.0f;
+    }
+
     /* FX 0: Bipolar DJ Filter setup with smooth center deadzone (47..53) */
     bool flt_is_hp = (fx->flt_cutoff >= 54u);
     bool flt_open  = (fx->flt_cutoff >= 47u && fx->flt_cutoff <= 53u);
@@ -277,8 +298,8 @@ void mhp_mixer_fx_process(mhp_mixer_fx_t *m,
         if (m->comp_env > 0.65f) {
             glue_g = mhp_clampf(1.0f - (m->comp_env - 0.65f) * 0.52f, 0.55f, 1.0f);
         }
-        sum_l *= glue_g * 1.08f;
-        sum_r *= glue_g * 1.08f;
+        sum_l *= glue_g * 1.32f;
+        sum_r *= glue_g * 1.32f;
 
         /* Brickwall limiter (strict ceiling <= 0.985, zero NaN/Inf) */
         sum_l = mhp_sanitize(mhp_soft_clip(sum_l));

@@ -229,8 +229,9 @@ void mhp_chop_process(mhp_chop_t *c, float *io_l, float *io_r, uint32_t frames, 
                     read_buf_interp(c, c->loop_start + c->read_pos, &l, &r);
                     /* Tiny 16-sample anti-click taper at slice edges */
                     float edge = 1.0f;
-                    if (c->read_pos < 16.0f) edge = c->read_pos * (1.0f / 16.0f);
-                    else if (c->loop_len - c->read_pos < 16.0f) edge = (c->loop_len - c->read_pos) * (1.0f / 16.0f);
+                    if (c->read_pos < 32.0f) edge = c->read_pos * (1.0f / 32.0f);
+                    else if (c->loop_len - c->read_pos < 32.0f) edge = (c->loop_len - c->read_pos) * (1.0f / 32.0f);
+                    if (w == 10u && c->speed < 0.08f) edge *= (c->speed * 12.5f);
                     if (edge < 0.0f) edge = 0.0f;
                     l *= edge;
                     r *= edge;
@@ -262,6 +263,12 @@ void mhp_chop_process(mhp_chop_t *c, float *io_l, float *io_r, uint32_t frames, 
                 c->read_pos = (c->speed < 0.0f) ? (cur_len - 2.0f) : 0.0f;
             }
             read_buf_interp(c, c->loop_start + c->read_pos, &l, &r);
+            float bedge = 1.0f;
+            if (c->read_pos < 24.0f) bedge = c->read_pos * (1.0f / 24.0f);
+            else if (cur_len - c->read_pos < 24.0f) bedge = (cur_len - c->read_pos) * (1.0f / 24.0f);
+            if (bedge < 0.0f) bedge = 0.0f;
+            l *= bedge;
+            r *= bedge;
             c->read_pos += c->speed * inv_sr_2;
             if (c->speed > 0.0f && c->read_pos >= cur_len) c->read_pos = 0.0f;
             else if (c->speed < 0.0f && c->read_pos < 0.0f) c->read_pos = cur_len - 2.0f;

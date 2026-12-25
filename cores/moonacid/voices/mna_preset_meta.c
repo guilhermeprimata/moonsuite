@@ -1,4 +1,4 @@
-/* MOONACID v2.0 — 4 Acid Tracks x 6 Curated Presets (24 total) Metadata & Defaults */
+/* MOONACID v2.1 — 4 Acid Tracks x 18 Curated Presets (72 total, 3x repertoire) Metadata & Defaults */
 #include "mna/voices.h"
 
 static const char *k_trk_names[MNA_NUM_TRACKS] = {
@@ -10,14 +10,30 @@ static const char *k_trk_shorts[MNA_NUM_TRACKS] = {
 };
 
 static const char *k_presets[MNA_NUM_TRACKS][MNA_NUM_PRESETS] = {
-    /* Track 1: DRUMS (Acid Techno/House 808/909 Kits) */
-    { "909 TECHNO",  "808 ELECTRO", "ACID HOUSE",  "RAVE BREAK",  "INDUSTRIAL",  "MINIMAL 909" },
-    /* Track 2: ACID A (Primary ZDF Diode-Ladder Acid Bassline) */
-    { "CLASSIC SAW", "HOLLOW SQR",  "DEVIL OVRDR", "SQUELCH 24D", "SUB ACID",    "RAVE RESO"   },
-    /* Track 3: ACID B (Counter-Acid Line, HPF >=130 Hz, stereo) */
-    { "UPPER SAW",   "LIQUID SQR",  "HYPNO 18DB",  "SCREAM DIST", "SYNC LEAD",   "ACID STAB"   },
-    /* Track 4: RAVE HI (2-voice Warehouse/Detroit Chords, Stabs, Bells & Arps) */
-    { "RAVE STAB",   "DETROIT PAD", "WAREHOUSE",   "LASER BELL",  "CYBER ARP",   "NOISE WASH"  }
+    /* Track 1: DRUMS (18 Acid/Techno/House/Rave/Electro Kits across 3 character banks) */
+    {
+        "909 TECHNO",  "808 ELECTRO", "ACID HOUSE",  "RAVE BREAK",  "INDUSTRIAL",  "MINIMAL 909",
+        "BERLIN 909",  "MIAMI 808",   "CHICAGO 707", "JUNGLE BRK",  "WAREHSE DRK", "DUB TECHNO",
+        "HARD 909",    "DETROIT 808", "JACKIN HSE",  "ACID TRANCE", "GABBER KCK",  "MICRO CLICK"
+    },
+    /* Track 2: ACID A (18 ZDF Diode-Ladder Acid Basslines) */
+    {
+        "CLASSIC SAW", "HOLLOW SQR",  "DEVIL OVRDR", "SQUELCH 24D", "SUB ACID",    "RAVE RESO",
+        "WARM 303",    "RUBBER SQR",  "TUBE ACID",   "LIQUID 303",  "DEEP 808SUB", "CHICAGO SAW",
+        "SCREAM 303",  "ACID PULSE",  "DISTORT 303", "LASER SQLCH", "DARK TECH",   "SHARP RAVE"
+    },
+    /* Track 3: ACID B (18 Counter-Acid Lines, HPF >=130 Hz, stereo) */
+    {
+        "UPPER SAW",   "LIQUID SQR",  "HYPNO 18DB",  "SCREAM DIST", "SYNC LEAD",   "ACID STAB",
+        "DETROIT B",   "BUBBLE SQR",  "TAPE COUNTER","FUZZY ACID",  "FM SYNC B",   "PLUCK ACID",
+        "TRANCE SAW",  "GLASS SQR",   "BERLIN RESO", "RAZOR ACID",  "HIGH SYNC",   "CHORD ACID"
+    },
+    /* Track 4: RAVE HI (18 Warehouse/Detroit Chords, Stabs, Bells & Arps) */
+    {
+        "RAVE STAB",   "DETROIT PAD", "WAREHOUSE",   "LASER BELL",  "CYBER ARP",   "NOISE WASH",
+        "HOOVER STB",  "WARM STRING", "CHORD HIT",   "FM CHIME",    "TRANCE ARP",  "AIR SWEEP",
+        "ORGAN STAB",  "COSMIC PAD",  "92 PIANO",    "ACID BELL",   "SEQ PLUCK",   "DUB SHIMMR"
+    }
 };
 
 static const char *k_param_labels[MNA_NUM_TRACKS][4] = {
@@ -30,39 +46,39 @@ static const char *k_param_labels[MNA_NUM_TRACKS][4] = {
 static const uint8_t k_preset_defaults[MNA_NUM_TRACKS][MNA_NUM_PRESETS][4] = {
     /* Track 1: DRUMS (TUNE, DCAY, PNCH, GRIT) */
     {
-        { 52u, 48u, 82u, 22u }, /* 909 TECHNO */
-        { 46u, 72u, 58u, 14u }, /* 808 ELECTRO */
-        { 50u, 55u, 72u, 18u }, /* ACID HOUSE */
-        { 56u, 44u, 78u, 46u }, /* RAVE BREAK */
-        { 42u, 60u, 90u, 76u }, /* INDUSTRIAL */
-        { 58u, 32u, 66u, 10u }  /* MINIMAL 909 */
+        { 52u, 48u, 82u, 22u }, { 46u, 72u, 58u, 14u }, { 50u, 55u, 72u, 18u },
+        { 56u, 44u, 78u, 46u }, { 42u, 60u, 90u, 76u }, { 58u, 32u, 66u, 10u },
+        { 46u, 58u, 88u, 38u }, { 38u, 88u, 64u, 26u }, { 54u, 46u, 68u, 30u },
+        { 62u, 38u, 84u, 54u }, { 36u, 70u, 92u, 82u }, { 48u, 42u, 58u, 24u },
+        { 56u, 52u, 94u, 64u }, { 44u, 64u, 70u, 20u }, { 52u, 50u, 76u, 28u },
+        { 58u, 40u, 86u, 32u }, { 40u, 66u, 96u, 92u }, { 64u, 24u, 72u, 12u }
     },
     /* Track 2: ACID A (CUTF, RESO, EMOD, DCAY) */
     {
-        { 38u, 64u, 72u, 42u }, /* CLASSIC SAW */
-        { 34u, 68u, 76u, 48u }, /* HOLLOW SQR */
-        { 44u, 82u, 84u, 56u }, /* DEVIL OVRDR */
-        { 36u, 88u, 80u, 38u }, /* SQUELCH 24D */
-        { 26u, 48u, 58u, 52u }, /* SUB ACID */
-        { 54u, 78u, 74u, 44u }  /* RAVE RESO */
+        { 38u, 64u, 72u, 42u }, { 34u, 68u, 76u, 48u }, { 44u, 82u, 84u, 56u },
+        { 36u, 88u, 80u, 38u }, { 26u, 48u, 58u, 52u }, { 54u, 78u, 74u, 44u },
+        { 30u, 56u, 64u, 58u }, { 28u, 74u, 72u, 62u }, { 40u, 70u, 78u, 50u },
+        { 46u, 84u, 86u, 46u }, { 22u, 40u, 48u, 68u }, { 42u, 66u, 68u, 40u },
+        { 58u, 92u, 90u, 36u }, { 48u, 76u, 82u, 32u }, { 52u, 88u, 88u, 60u },
+        { 62u, 90u, 84u, 28u }, { 32u, 62u, 66u, 54u }, { 66u, 80u, 78u, 34u }
     },
     /* Track 3: ACID B (CUTF, RESO, EMOD, DCAY) */
     {
-        { 52u, 62u, 68u, 36u }, /* UPPER SAW */
-        { 48u, 74u, 74u, 42u }, /* LIQUID SQR */
-        { 42u, 70u, 64u, 32u }, /* HYPNO 18DB */
-        { 58u, 84u, 82u, 48u }, /* SCREAM DIST */
-        { 64u, 66u, 72u, 38u }, /* SYNC LEAD */
-        { 56u, 76u, 86u, 22u }  /* ACID STAB */
+        { 52u, 62u, 68u, 36u }, { 48u, 74u, 74u, 42u }, { 42u, 70u, 64u, 32u },
+        { 58u, 84u, 82u, 48u }, { 64u, 66u, 72u, 38u }, { 56u, 76u, 86u, 22u },
+        { 46u, 58u, 60u, 50u }, { 40u, 80u, 78u, 44u }, { 38u, 64u, 58u, 46u },
+        { 54u, 78u, 76u, 54u }, { 68u, 72u, 80u, 30u }, { 60u, 68u, 84u, 18u },
+        { 72u, 74u, 76u, 40u }, { 66u, 82u, 70u, 36u }, { 50u, 86u, 82u, 34u },
+        { 74u, 90u, 88u, 44u }, { 78u, 68u, 74u, 28u }, { 62u, 60u, 78u, 26u }
     },
     /* Track 4: RAVE HI (CUTF, GLID, DCAY, AIR) */
     {
-        { 68u, 14u, 34u, 52u }, /* RAVE STAB */
-        { 56u, 28u, 78u, 62u }, /* DETROIT PAD */
-        { 72u, 10u, 42u, 48u }, /* WAREHOUSE */
-        { 78u, 18u, 64u, 72u }, /* LASER BELL */
-        { 66u, 22u, 30u, 54u }, /* CYBER ARP */
-        { 60u, 40u, 84u, 82u }  /* NOISE WASH */
+        { 68u, 14u, 34u, 52u }, { 56u, 28u, 78u, 62u }, { 72u, 10u, 42u, 48u },
+        { 78u, 18u, 64u, 72u }, { 66u, 22u, 30u, 54u }, { 60u, 40u, 84u, 82u },
+        { 62u, 46u, 48u, 44u }, { 48u, 36u, 88u, 58u }, { 74u,  8u, 36u, 42u },
+        { 82u, 12u, 70u, 76u }, { 70u, 16u, 26u, 60u }, { 52u, 54u, 90u, 88u },
+        { 64u,  6u, 40u, 38u }, { 58u, 42u, 92u, 78u }, { 76u,  4u, 52u, 46u },
+        { 84u, 24u, 58u, 68u }, { 72u, 10u, 22u, 50u }, { 66u, 32u, 82u, 84u }
     }
 };
 

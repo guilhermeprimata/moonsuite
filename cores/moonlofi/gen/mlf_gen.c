@@ -47,19 +47,31 @@ typedef struct {
     uint8_t qual[4];
 } mlf_prog_t;
 
-static const mlf_prog_t k_progs[MLF_STYLE_COUNT][2] = {
-    /* RAINY LOFI: ii9 - V9 - Imaj9 - vi9,  IVmaj9 - iii9 - ii9 - Imaj9 */
-    { { { 2, 7, 0, 9 },  { 0, 2, 1, 0 } }, { { 5, 4, 2, 0 },  { 1, 0, 0, 1 } } },
-    /* JAZZ HOP:   ii9 - V9 - Imaj9 - vi9,  iii9 - vi9 - ii9 - V9 */
-    { { { 2, 7, 0, 9 },  { 0, 2, 1, 0 } }, { { 4, 9, 2, 7 },  { 0, 0, 0, 2 } } },
-    /* COZY TAPE:  Imaj9 - vi9 - IVmaj9 - V9, i9 - IV9 - bVIImaj9 - i9 */
-    { { { 0, 9, 5, 7 },  { 1, 0, 1, 2 } }, { { 0, 5, 10, 0 }, { 0, 2, 1, 0 } } },
-    /* STUDY CHILL: Imaj9 - IVmaj9 - iii9 - vi9, ii9 - IVmaj9 - Imaj9 - V9 */
-    { { { 0, 5, 4, 9 },  { 1, 1, 0, 0 } }, { { 2, 5, 0, 7 },  { 0, 1, 1, 2 } } },
-    /* DUSTY BOOM: i9 - bVII9 - bVImaj9 - V9, i9 - iv9 - bVII9 - i9 */
-    { { { 0, 10, 8, 7 }, { 0, 2, 1, 2 } }, { { 0, 5, 10, 0 }, { 0, 0, 2, 0 } } },
-    /* MIDNIGHT DUB: i9 - bVImaj9 - iv9 - i9, i9 - sus2 - bVIImaj9 - i9 */
-    { { { 0, 8, 5, 0 },  { 0, 1, 0, 0 } }, { { 0, 2, 10, 0 }, { 0, 3, 1, 0 } } }
+static const mlf_prog_t k_progs[MLF_STYLE_COUNT][6] = {
+    /* RAINY LOFI */
+    { { { 2, 7, 0, 9 },  { 0, 2, 1, 0 } }, { { 5, 4, 2, 0 },  { 1, 0, 0, 1 } },
+      { { 0, 4, 5, 7 },  { 1, 0, 1, 2 } }, { { 9, 2, 7, 0 },  { 0, 0, 2, 1 } },
+      { { 5, 7, 4, 9 },  { 1, 2, 0, 0 } }, { { 2, 5, 0, 9 },  { 0, 1, 1, 0 } } },
+    /* JAZZ HOP */
+    { { { 2, 7, 0, 9 },  { 0, 2, 1, 0 } }, { { 4, 9, 2, 7 },  { 0, 0, 0, 2 } },
+      { { 0, 5, 2, 7 },  { 0, 2, 0, 2 } }, { { 9, 5, 2, 7 },  { 0, 1, 0, 2 } },
+      { { 0, 3, 5, 7 },  { 0, 1, 0, 2 } }, { { 2, 1, 0, 9 },  { 0, 2, 1, 0 } } },
+    /* COZY TAPE */
+    { { { 0, 9, 5, 7 },  { 1, 0, 1, 2 } }, { { 0, 5, 10, 0 }, { 0, 2, 1, 0 } },
+      { { 0, 2, 4, 5 },  { 1, 0, 0, 1 } }, { { 5, 0, 2, 7 },  { 1, 1, 0, 2 } },
+      { { 0, 7, 9, 5 },  { 1, 3, 0, 1 } }, { { 9, 5, 0, 7 },  { 0, 1, 1, 3 } } },
+    /* STUDY CHILL */
+    { { { 0, 5, 4, 9 },  { 1, 1, 0, 0 } }, { { 2, 5, 0, 7 },  { 0, 1, 1, 2 } },
+      { { 0, 2, 5, 0 },  { 1, 3, 1, 1 } }, { { 4, 5, 2, 0 },  { 0, 1, 0, 1 } },
+      { { 5, 2, 9, 0 },  { 1, 0, 0, 1 } }, { { 0, 9, 2, 5 },  { 1, 0, 0, 1 } } },
+    /* DUSTY BOOM */
+    { { { 0, 10, 8, 7 }, { 0, 2, 1, 2 } }, { { 0, 5, 10, 0 }, { 0, 0, 2, 0 } },
+      { { 0, 3, 8, 7 },  { 0, 1, 1, 2 } }, { { 0, 8, 5, 7 },  { 0, 1, 0, 2 } },
+      { { 0, 2, 5, 7 },  { 0, 3, 0, 2 } }, { { 0, 10, 5, 8 }, { 0, 1, 0, 1 } } },
+    /* MIDNIGHT DUB */
+    { { { 0, 8, 5, 0 },  { 0, 1, 0, 0 } }, { { 0, 2, 10, 0 }, { 0, 3, 1, 0 } },
+      { { 0, 10, 8, 10 },{ 0, 1, 1, 1 } }, { { 0, 5, 8, 7 },  { 0, 0, 1, 2 } },
+      { { 0, 7, 8, 5 },  { 0, 3, 1, 0 } }, { { 0, 10, 5, 7 }, { 0, 1, 0, 2 } } }
 };
 
 const char *mlf_note_name_pc(uint8_t pc) { return k_note_pc[pc % 12u]; }
@@ -375,6 +387,7 @@ static void build_chord_pattern(mlf_scene_t *sc, const mlf_harmony_ctx_t *h, mlf
 {
     memset(sc->chord, 0, sizeof(sc->chord));
     float c = (float)chaos * 0.01f;
+    uint8_t arch = (uint8_t)(mlf_rng_next(rng) % 4u);
 
     for (uint8_t bar = 0u; bar < 4u; ++bar) {
         uint8_t broot = h->bar_roots[bar] % 12u;
@@ -387,7 +400,7 @@ static void build_chord_pattern(mlf_scene_t *sc, const mlf_harmony_ctx_t *h, mlf
         else if (qual == 2u) voicing = MLF_VOIC_DOM9;
         else if (qual == 3u) voicing = MLF_VOIC_SUS2;
         else voicing = (bar & 1u) ? MLF_VOIC_MIN9_B : MLF_VOIC_MIN9_A;
-        if (style == MLF_STYLE_JAZZ_HOP && bar == 2u && c > 0.25f) voicing = MLF_VOIC_QUARTAL;
+        if ((style == MLF_STYLE_JAZZ_HOP || style == MLF_STYLE_RAINY_LOFI) && bar == 2u && c > 0.25f) voicing = MLF_VOIC_QUARTAL;
 
         for (uint8_t p = 0u; p < 16u; ++p) {
             uint8_t s = (uint8_t)(bar * 16u + p);
@@ -395,18 +408,24 @@ static void build_chord_pattern(mlf_scene_t *sc, const mlf_harmony_ctx_t *h, mlf
             uint8_t glen = 6u;
 
             if (style == MLF_STYLE_MIDNIGHT_DUB) {
-                hit = (p == 2u || p == 10u) || (p == 6u && mlf_rng_unif(rng) < 0.45f + 0.30f * c);
+                if (arch == 0u)      hit = (p == 2u || p == 10u) || (p == 6u && mlf_rng_unif(rng) < 0.45f + 0.30f * c);
+                else if (arch == 1u) hit = (p == 2u || p == 6u || p == 10u || p == 14u);
+                else if (arch == 2u) hit = (p == 0u || p == 6u || p == 14u);
+                else                 hit = (p == 4u || p == 10u);
                 glen = 2u;
             } else if (style == MLF_STYLE_COZY_TAPE || style == MLF_STYLE_STUDY_CHILL) {
-                hit = (p == 0u) || (p == 10u && mlf_rng_unif(rng) < 0.62f + 0.25f * c);
-                glen = (p == 0u) ? 8u : 5u;
+                if (arch == 0u)      { hit = (p == 0u) || (p == 10u && mlf_rng_unif(rng) < 0.65f + 0.25f * c); glen = (p == 0u) ? 8u : 5u; }
+                else if (arch == 1u) { hit = (p == 0u || p == 8u); glen = 7u; }
+                else if (arch == 2u) { hit = (p == 0u || (p == 14u && (bar & 1u))); glen = (p == 0u) ? 10u : 2u; }
+                else                 { hit = (p == 0u || p == 6u || p == 12u); glen = 4u; }
             } else { /* RAINY LOFI / JAZZ HOP / DUSTY BOOM */
-                hit = (p == 0u) || (p == 6u && mlf_rng_unif(rng) < 0.35f) ||
-                      (p == 10u && mlf_rng_unif(rng) < 0.58f + 0.28f * c);
-                glen = (p == 0u) ? 6u : 4u;
+                if (arch == 0u)      { hit = (p == 0u || p == 10u || (p == 14u && (bar & 1u))); glen = (p == 0u) ? 6u : 3u; }
+                else if (arch == 1u) { hit = ((bar & 1u) == 0u) ? (p == 0u || p == 6u) : (p == 2u || p == 10u); glen = 4u; }
+                else if (arch == 2u) { hit = (p == 0u || p == 4u || p == 11u); glen = 3u; }
+                else                 { hit = (p == 0u || p == 7u || p == 12u); glen = 5u; }
             }
 
-            if (!hit && (p == 14u) && mlf_rng_unif(rng) < c * 0.30f) {
+            if (!hit && (p == 14u) && mlf_rng_unif(rng) < c * 0.28f) {
                 hit = true;
                 glen = 2u;
             }
@@ -426,51 +445,57 @@ static void build_lead_pattern(mlf_scene_t *sc, const mlf_harmony_ctx_t *h, mlf_
     memset(sc->lead, 0, sizeof(sc->lead));
     float c = (float)chaos * 0.01f;
     uint8_t slen = k_scale_lens[h->scale % MLF_SCALE_COUNT];
+    uint8_t arch = (uint8_t)(mlf_rng_next(rng) % 4u);
 
-    int8_t motif_deg[4];
+    int8_t motif_deg[6];
     motif_deg[0] = (int8_t)(mlf_rng_next(rng) % slen);
-    for (int i = 1; i < 4; ++i) {
-        int step = (int)(mlf_rng_next(rng) % 3u) - 1;
-        if (c > 0.55f && (mlf_rng_next(rng) & 3u) == 0u) step *= 2;
+    for (int i = 1; i < 6; ++i) {
+        int step = (int)(mlf_rng_next(rng) % 5u) - 2;
+        if (arch == 1u) step = (step <= 0) ? -1 : -2; /* dreamy descending bell cascade */
+        if (step == 0) step = (mlf_rng_next(rng) & 1u) ? 1 : -1;
         int d = (int)motif_deg[i - 1] + step;
         while (d < 0) d += (int)slen;
         motif_deg[i] = (int8_t)(d % (int)slen);
     }
 
-    uint8_t phrase_steps[4] = { 2u, 6u, 10u, 14u };
-    if (style == MLF_STYLE_COZY_TAPE || style == MLF_STYLE_STUDY_CHILL) {
-        phrase_steps[0] = 0u; phrase_steps[1] = 6u; phrase_steps[2] = 10u; phrase_steps[3] = 12u;
-    }
+    uint8_t phrase_steps[6] = { 2u, 6u, 10u, 14u, 4u, 12u };
+    uint8_t n_pts = 4u;
+    if (arch == 0u)      { phrase_steps[0]=2u; phrase_steps[1]=6u; phrase_steps[2]=10u; phrase_steps[3]=14u; n_pts=4u; }
+    else if (arch == 1u) { phrase_steps[0]=3u; phrase_steps[1]=7u; phrase_steps[2]=11u; phrase_steps[3]=15u; n_pts=4u; }
+    else if (arch == 2u) { phrase_steps[0]=0u; phrase_steps[1]=3u; phrase_steps[2]=6u;  phrase_steps[3]=10u; phrase_steps[4]=13u; n_pts=5u; }
+    else                 { phrase_steps[0]=4u; phrase_steps[1]=8u; phrase_steps[2]=12u; n_pts=3u; }
+    if (style == MLF_STYLE_JAZZ_HOP && arch == 2u) { phrase_steps[5]=15u; n_pts=6u; }
 
     for (uint8_t bar = 0u; bar < 4u; ++bar) {
         uint8_t broot = h->bar_roots[bar] % 12u;
         uint8_t bqual = h->bar_qual[bar];
+        bool answer_bar = (bar == 1u || bar == 3u);
 
-        for (int i = 0; i < 4; ++i) {
-            float prob = (i == 0) ? 0.68f : (0.32f + 0.42f * c);
+        for (uint8_t i = 0u; i < n_pts; ++i) {
+            float prob = (i == 0u) ? 0.74f : (0.42f + 0.42f * c);
             if (mlf_rng_unif(rng) > prob) continue;
 
             uint8_t p = phrase_steps[i];
-            if (c > 0.35f && mlf_rng_unif(rng) < c * 0.30f) {
-                p = (uint8_t)((p + 2u) & 15u);
-            }
             uint8_t s = (uint8_t)(bar * 16u + p);
-            uint8_t deg = (uint8_t)((motif_deg[i] + (bar == 3u ? 1 : 0)) % slen);
+            int m_idx = answer_bar ? ((int)n_pts - 1 - (int)i) : (int)i;
+            if (m_idx < 0) m_idx = 0;
+            uint8_t deg = (uint8_t)((motif_deg[m_idx % 6] + (bar == 2u ? 2 : 0)) % slen);
             uint8_t iv = k_scale_deg[h->scale % MLF_SCALE_COUNT][deg];
             uint8_t note = (uint8_t)(72u + ((h->root_pc + iv) % 12u));
-            if (c > 0.65f && mlf_rng_unif(rng) < 0.22f) note = (uint8_t)(note + 12u);
+            if (answer_bar && mlf_rng_unif(rng) < 0.38f + 0.25f * c) note = (uint8_t)(note + 12u);
 
-            if (bar == 3u && i == 3) {
+            if (bar == 3u && i + 1u == n_pts) {
                 note = (uint8_t)(72u + ((h->root_pc + ((mlf_rng_next(rng) & 1u) ? 0u : 7u)) % 12u));
             }
 
             note = guard_anti_b9(note, broot, bqual, h->root_pc, h->scale);
+            while (note > 96u) note = (uint8_t)(note - 12u);
 
-            bool slide = (i > 0) && (mlf_rng_unif(rng) < 0.42f);
+            bool slide = (i > 0u) && (mlf_rng_unif(rng) < 0.45f);
             sc->lead[s].note = note;
-            sc->lead[s].vel = (uint8_t)(72u + (i == 0 ? 16u : 0u));
+            sc->lead[s].vel = (uint8_t)(72u + (i == 0u ? 16u : 0u));
             sc->lead[s].flags = (uint8_t)(1u | (slide ? 2u : 0u));
-            sc->lead[s].gate_len = 4u;
+            sc->lead[s].gate_len = (arch == 3u) ? 6u : 4u;
         }
     }
 }
@@ -513,7 +538,7 @@ void mlf_gen_full_beat(mlf_project_t *proj, uint32_t *rng)
     memset(&h, 0, sizeof(h));
     h.root_pc = proj->root_pc;
     h.scale = proj->scale;
-    const mlf_prog_t *pr = &k_progs[st][mlf_rng_next(rng) & 1u];
+    const mlf_prog_t *pr = &k_progs[st][mlf_rng_next(rng) % 6u];
     for (int b = 0; b < 4; ++b) {
         h.bar_roots[b] = (uint8_t)((h.root_pc + 12u + pr->roots[b]) % 12u);
         h.bar_qual[b] = pr->qual[b];
@@ -560,7 +585,7 @@ void mlf_gen_vary_track_pattern(mlf_project_t *proj, uint8_t track_id, uint32_t 
     memcpy(&candidate, sc, sizeof(candidate));
 
     float c = (float)proj->chaos * 0.01f;
-    float mut_prob = 0.22f + 0.68f * c;
+    float mut_prob = 0.62f + 0.34f * c;
     mlf_style_t st = (mlf_style_t)(proj->style % MLF_STYLE_COUNT);
 
     if (track_id == MLF_TRK_DRUMS) {
@@ -710,11 +735,11 @@ void mlf_automix_on_bar(mlf_automix_t *am, mlf_project_t *proj, uint32_t *rng)
     uint32_t cycle = am->bar_count & 15u; /* 16-bar Cozy Tape cycle */
 
     if (cycle == 0u) {
-        /* Bar 1: PKT — Full Cozy Lo-Fi Pocket (restore clean snapshot) */
+        /* Bar 1: PKT — Full Cozy Lo-Fi Pocket (bring all tracks cleanly in) */
         am->phase = 0u; /* PKT */
         for (uint8_t t = 0u; t < MLF_NUM_TRACKS; ++t) {
-            proj->tracks[t].mute = am->saved_mutes[t];
-            if (!proj->tracks[t].mute) proj->tracks[t].volume = am->target_volumes[t];
+            proj->tracks[t].mute = 0u;
+            proj->tracks[t].volume = am->target_volumes[t];
         }
         proj->fx.flt_mix    = am->saved_flt_mix;
         proj->fx.flt_cutoff = am->saved_flt_cut;

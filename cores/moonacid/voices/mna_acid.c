@@ -222,13 +222,15 @@ void mna_acid_track_init(mna_acid_track_t *at, float sr, bool is_acid_b)
 void mna_acid_track_sync(mna_acid_track_t *at, const mna_track_cfg_t *cfg)
 {
     if (!at || !cfg) return;
-    uint8_t pr = cfg->preset % MNA_NUM_PRESETS;
-    if (at->params_synced && pr == at->last_preset &&
+    uint8_t raw_p = cfg->preset % MNA_NUM_PRESETS;
+    uint8_t pr    = raw_p % 6u;
+    uint8_t bank  = raw_p / 6u;
+    if (at->params_synced && raw_p == at->last_preset &&
         cfg->p[0] == at->last_p[0] && cfg->p[1] == at->last_p[1] &&
         cfg->p[2] == at->last_p[2] && cfg->p[3] == at->last_p[3]) {
         return;
     }
-    at->last_preset = pr;
+    at->last_preset = raw_p;
     for (int i = 0; i < 4; ++i) at->last_p[i] = cfg->p[i];
     at->params_synced = true;
 
@@ -277,6 +279,16 @@ void mna_acid_track_sync(mna_acid_track_t *at, const mna_track_cfg_t *cfg)
             ap.waveform = MNA_ACID_WAVE_SQUARE; ap.filter_18db = false; ap.overdrive = 0.36f; ap.accent_amt = 0.90f; ap.extended_mode = false; ap.decay_ms = 65.0f + dec_n * 240.0f; break;
         }
     }
+    if (bank == 1u) {
+        ap.filter_18db = true;
+        ap.overdrive = mna_clampf(ap.overdrive + 0.14f, 0.0f, 0.92f);
+        ap.decay_ms *= 1.18f;
+    } else if (bank == 2u) {
+        ap.filter_18db = false;
+        ap.overdrive = mna_clampf(ap.overdrive + 0.28f, 0.0f, 0.98f);
+        ap.accent_amt = mna_clampf(ap.accent_amt + 0.08f, 0.0f, 1.0f);
+        ap.extended_mode = true;
+    }
     mna_acid_set_params(&at->voice, &ap);
 }
 
@@ -311,9 +323,11 @@ void mna_acid_track_process(mna_acid_track_t *at, const mna_track_cfg_t *cfg, fl
         return;
     }
 
-    uint8_t pr = cfg->preset % MNA_NUM_PRESETS;
-    bool add_sub = (!at->is_acid_b && pr == MNA_ACIDA_SUB_ACID);
-    bool sync_bite = (at->is_acid_b && pr == MNA_ACIDB_SYNC_LEAD);
+    uint8_t raw_p = cfg->preset % MNA_NUM_PRESETS;
+    uint8_t pr    = raw_p % 6u;
+    uint8_t bank  = raw_p / 6u;
+    bool add_sub = (!at->is_acid_b && (pr == MNA_ACIDA_SUB_ACID || bank == 1u));
+    bool sync_bite = (at->is_acid_b && (pr == MNA_ACIDB_SYNC_LEAD || bank == 2u));
 
     for (uint32_t i = 0u; i < frames; ++i) {
         float s = mna_acid_tick(&at->voice);

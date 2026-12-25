@@ -43,7 +43,7 @@ static void chord_trigger_single(mlf_chord_t *m, uint8_t note, uint8_t vel, cons
     }
 
     mlf_chord_voice_t *v = &m->v[slot];
-    uint8_t pr = cfg->preset % MLF_NUM_PRESETS;
+    uint8_t pr = ((cfg->preset % MLF_NUM_PRESETS) % 6u);
     float env_n = (float)cfg->p[2] * 0.01f;
 
     v->active = 1u;
@@ -119,7 +119,7 @@ void mlf_chord_process(mlf_chord_t *m, const mlf_track_cfg_t *cfg, float *out_l,
         return;
     }
 
-    uint8_t pr = cfg->preset % MLF_NUM_PRESETS;
+    uint8_t pr = ((cfg->preset % MLF_NUM_PRESETS) % 6u);
     float cut_n  = (float)cfg->p[0] * 0.01f;
     float wow_n  = (float)cfg->p[1] * 0.01f;
     float trem_n = (float)cfg->p[3] * 0.01f;
@@ -272,7 +272,7 @@ void mlf_lead_note_on(mlf_lead_t *h, uint8_t midi_note, uint8_t vel, bool slide,
     while (midi_note < 67u) midi_note = (uint8_t)(midi_note + 12u);
     while (midi_note > 91u) midi_note = (uint8_t)(midi_note - 12u);
 
-    uint8_t pr = cfg->preset % MLF_NUM_PRESETS;
+    uint8_t pr = ((cfg->preset % MLF_NUM_PRESETS) % 6u);
     float dec_n = (float)cfg->p[2] * 0.01f;
 
     uint32_t slot = 0u;
@@ -336,7 +336,7 @@ void mlf_lead_process(mlf_lead_t *h, const mlf_track_cfg_t *cfg, float *out_l, f
         return;
     }
 
-    uint8_t pr = cfg->preset % MLF_NUM_PRESETS;
+    uint8_t pr = ((cfg->preset % MLF_NUM_PRESETS) % 6u);
     float cut_n = (float)cfg->p[0] * 0.01f;
     float vib_n = (float)cfg->p[1] * 0.01f;
     float air_n = (float)cfg->p[3] * 0.01f;

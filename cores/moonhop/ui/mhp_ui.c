@@ -1,6 +1,6 @@
 /* MOONHOP 240x240 RGB565 UI — West Coast 90s x Vaporwave x Classic Desktop 3.1
  * ATEK303-inspired instant controls, Circular Hold Ring confirmation, Live 4-Track Mixer,
- * MAIN (BPM/SWING/STEPS/CAOS), 5-Page Global FX w/ Auto-Bypass FX Mixer, & Bandana Boombox Mascot! */
+ * MAIN (BPM/SWING/STEPS/CHAOS), 5-Page Global FX w/ Auto-Bypass FX Mixer, & Bandana Boombox Mascot! */
 #include "mhp/ui.h"
 #include <stdio.h>
 #include <string.h>
@@ -371,7 +371,7 @@ void mhp_ui_on_button(mhp_ui_t *ui, mhp_engine_t *eng, uint16_t btn_id, bool pre
     case MHP_BTN_GLO: { /* 6 GLO quick tap -> Toggle Auto-Jam (starts from existing beat!) */
         bool next = (eng->project.auto_mode == 0u);
         mhp_autojam_set_active(&eng->seq.autojam, &eng->project, next);
-        set_toast(ui, next ? "AUTO-JAM: ON" : "AUTO-JAM: OFF");
+        set_toast(ui, next ? "AUTO-MIX ON (TAP GLO:OFF)" : "AUTO-MIX: OFF");
         break;
     }
 
@@ -536,7 +536,7 @@ void mhp_ui_on_encoder(mhp_ui_t *ui, mhp_engine_t *eng, uint16_t enc_id, int16_t
     }
 
     if (ui->page == MHP_PAGE_MAIN) {
-        /* MAIN page: K1=TEMPO BPM, K2=SWING, K3=STEPS (4/8/12/16/24/32/64), K4=CAOS */
+        /* MAIN page: K1=TEMPO BPM, K2=SWING, K3=STEPS (4/8/12/16/24/32/64), K4=CHAOS */
         if (enc_id == MHP_ENC_K1) {
             eng->project.bpm = clamp_u8((int)eng->project.bpm + delta * 2, 60, 170);
             mhp_engine_sync_params(eng);
@@ -653,7 +653,7 @@ static void draw_top_taskbar(mhp_gfx_t *g, const mhp_ui_t *ui, const mhp_engine_
     (void)ui;
 }
 
-static void draw_footer_status(mhp_gfx_t *g, const mhp_ui_t *ui, const char *hint)
+static void draw_footer_status(mhp_gfx_t *g, const mhp_ui_t *ui, const mhp_engine_t *eng, const char *hint)
 {
     mhp_gfx_draw_win31_frame(g, 0u, 222u, MHP_UI_W, 18u, C_WIN_31, true);
     if (ui->chop_white < 16u || ui->chop_black < 11u) {
@@ -671,6 +671,13 @@ static void draw_footer_status(mhp_gfx_t *g, const mhp_ui_t *ui, const char *hin
     } else if (ui->toast_ms > 0u && ui->toast[0]) {
         mhp_gfx_fill_rect(g, 3u, 224u, 234u, 13u, C_MAG);
         mhp_gfx_draw_text(g, 8u, 227u, ui->toast, C_WHITE, C_MAG, 1u);
+    } else if (eng && eng->project.auto_mode) {
+        char abuf[38];
+        snprintf(abuf, sizeof(abuf), "AUTO-MIX [%02u/16 %s] GLO:EXIT",
+                 (unsigned)((eng->seq.autojam.bar_count & 15u) + 1u),
+                 mhp_autojam_phase_short(eng->seq.autojam.phase));
+        mhp_gfx_fill_rect(g, 3u, 224u, 234u, 13u, C_GOLD);
+        mhp_gfx_draw_text(g, 6u, 227u, abuf, C_DARK, C_GOLD, 1u);
     } else {
         mhp_gfx_fill_rect(g, 3u, 224u, 234u, 13u, C_DARK);
         mhp_gfx_draw_text(g, 6u, 227u, hint, C_CYAN, C_DARK, 1u);
@@ -786,13 +793,13 @@ static void render_mixer_page(mhp_gfx_t *g, const mhp_ui_t *ui, const mhp_engine
     snprintf(pinfo, sizeof(pinfo), "T%u:%s", (unsigned)(st + 1u), mhp_preset_name(st, eng->project.tracks[st].preset));
     mhp_gfx_draw_text(g, 62u, 183u, pinfo, k_trk_col[st], C_WIN_BODY, 1u);
     char sinfo[28];
-    snprintf(sinfo, sizeof(sinfo), "%s  CAOS:%u%%  LEN:%u",
+    snprintf(sinfo, sizeof(sinfo), "%s  CHAOS:%u%%  LEN:%u",
              mhp_style_name(eng->project.style), (unsigned)eng->project.chaos,
              (unsigned)eng->project.tracks[st].length);
     mhp_gfx_draw_text(g, 62u, 197u, sinfo, C_GOLD, C_WIN_BODY, 1u);
     mhp_gfx_draw_text(g, 62u, 208u, "HOLD HOME:MAIN  GLO:AUTO", C_MUTED, C_WIN_BODY, 1u);
 
-    draw_footer_status(g, ui, "K1-4:VOL SEL:TRK ALG:M PRE:S");
+    draw_footer_status(g, ui, eng, "K1-4:VOL SEL:TRK ALG:M PRE:S");
 }
 
 static void render_chop_page(mhp_gfx_t *g, const mhp_ui_t *ui, const mhp_engine_t *eng)
@@ -838,15 +845,15 @@ static void render_chop_page(mhp_gfx_t *g, const mhp_ui_t *ui, const mhp_engine_
         mhp_gfx_draw_text(g, 20u, 189u, "HOLD ANY KEY: LIVE REMIX!", C_CYAN, C_DARK, 1u);
     }
     mhp_gfx_draw_text(g, 20u, 199u, "HOLD REC -> ALL TRACKS 100%", C_MUTED, C_DARK, 1u);
-    draw_footer_status(g, ui, "K1-4:CHOP MIX  HOLD REC:100%");
+    draw_footer_status(g, ui, eng, "K1-4:CHOP MIX  HOLD REC:100%");
 }
 
 static void render_main_page(mhp_gfx_t *g, const mhp_ui_t *ui, const mhp_engine_t *eng)
 {
     draw_top_taskbar(g, ui, eng, "MAIN_CTL.EXE", "MAIN");
-    mhp_gfx_draw_win31_window(g, 6u, 24u, 228u, 194u, "MASTER GROOVE & CAOS", C_WIN_TITLE, C_WIN_BODY);
+    mhp_gfx_draw_win31_window(g, 6u, 24u, 228u, 194u, "MASTER GROOVE & CHAOS", C_WIN_TITLE, C_WIN_BODY);
 
-    const char *labels[4] = { "K1: TEMPO BPM", "K2: SWING MPC", "K3: LOOP STEPS", "K4: CAOS LEVEL" };
+    const char *labels[4] = { "K1: TEMPO BPM", "K2: SWING MPC", "K3: LOOP STEPS", "K4: CHAOS LEVEL" };
     char vals[4][18];
     uint16_t pcts[4];
     uint16_t cols[4] = { C_CYAN, C_GOLD, C_MINT, C_MAG };
@@ -880,7 +887,7 @@ static void render_main_page(mhp_gfx_t *g, const mhp_ui_t *ui, const mhp_engine_
              mhp_note_name_pc(eng->harmony.root_pc),
              mhp_scale_short(eng->harmony.scale));
     mhp_gfx_draw_text(g, 16u, 196u, info, C_GOLD, C_WIN_BODY, 1u);
-    draw_footer_status(g, ui, "K1-4:EDIT  ALG:STYLE  HOME:MIX");
+    draw_footer_status(g, ui, eng, "K1-4:EDIT  ALG:STYLE  HOME:MIX");
 }
 
 static void render_fx_page(mhp_gfx_t *g, const mhp_ui_t *ui, const mhp_engine_t *eng)
@@ -919,7 +926,7 @@ static void render_fx_page(mhp_gfx_t *g, const mhp_ui_t *ui, const mhp_engine_t 
             snprintf(kb, sizeof(kb), "K%u", (unsigned)(i + 1u));
             mhp_gfx_draw_text(g, (uint16_t)(sx + 16u), 202u, kb, C_GOLD, C_WIN_BODY, 1u);
         }
-        draw_footer_status(g, ui, "SEL:PAGE 1-5  K1-4:MIX (0=OFF)");
+        draw_footer_status(g, ui, eng, "SEL:PAGE 1-5  K1-4:MIX (0=OFF)");
         return;
     }
 
@@ -979,7 +986,7 @@ static void render_fx_page(mhp_gfx_t *g, const mhp_ui_t *ui, const mhp_engine_t 
 
     mhp_gfx_draw_text(g, 16u, 196u, fx_on ? "STATUS: ACTIVE" : "STATUS: BYPASS (MIX 0%)",
                       fx_on ? C_MINT : C_MUTED, C_WIN_BODY, 1u);
-    draw_footer_status(g, ui, "TURN SELECT: FX 1-5  HOME:MIX");
+    draw_footer_status(g, ui, eng, "TURN SELECT: FX 1-5  HOME:MIX");
 }
 
 static void draw_step_cell(mhp_gfx_t *g, const mhp_engine_t *eng, uint8_t trk,
@@ -1063,7 +1070,7 @@ static void render_track_page(mhp_gfx_t *g, const mhp_ui_t *ui, const mhp_engine
                         eng->mixer.peak[MHP_TRK_DRUMS], eng->mixer.peak[MHP_TRK_HI],
                         eng->project.auto_mode != 0u, eng->seq.playing, false);
 
-    draw_footer_status(g, ui, "2-5:VARY  8-11:TIMBRE  PRE:SND");
+    draw_footer_status(g, ui, eng, "2-5:VARY 8-11:MUTE/SND PRE:SND");
 }
 
 static void render_screensaver(mhp_gfx_t *g, const mhp_ui_t *ui, const mhp_engine_t *eng)

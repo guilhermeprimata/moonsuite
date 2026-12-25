@@ -321,6 +321,11 @@ void md_chop_process(md_chop_t *c, float *io_l, float *io_r, uint32_t frames, fl
         if (w < 16u) {
             if (w == 12u || w == 13u) {
                 float g = (c->gate_phase < gate_half) ? 1.0f : 0.06f;
+                if (c->gate_phase < 48u) {
+                    g = 0.06f + 0.94f * ((float)c->gate_phase * (1.0f / 48.0f));
+                } else if (c->gate_phase >= gate_half && c->gate_phase < gate_half + 48u) {
+                    g = 1.0f - 0.94f * ((float)(c->gate_phase - gate_half) * (1.0f / 48.0f));
+                }
                 l *= g;
                 r *= g;
                 if (++c->gate_phase >= gate_period) c->gate_phase = 0u;
@@ -335,8 +340,9 @@ void md_chop_process(md_chop_t *c, float *io_l, float *io_r, uint32_t frames, fl
                 } else {
                     read_buf_interp(c, c->loop_start + c->read_pos, &l, &r);
                     float edge = 1.0f;
-                    if (c->read_pos < 16.0f) edge = c->read_pos * (1.0f / 16.0f);
-                    else if (c->loop_len - c->read_pos < 16.0f) edge = (c->loop_len - c->read_pos) * (1.0f / 16.0f);
+                    if (c->read_pos < 32.0f) edge = c->read_pos * (1.0f / 32.0f);
+                    else if (c->loop_len - c->read_pos < 32.0f) edge = (c->loop_len - c->read_pos) * (1.0f / 32.0f);
+                    if (w == 10u && c->speed < 0.08f) edge *= (c->speed * 12.5f);
                     if (edge < 0.0f) edge = 0.0f;
                     l *= edge;
                     r *= edge;
@@ -365,6 +371,12 @@ void md_chop_process(md_chop_t *c, float *io_l, float *io_r, uint32_t frames, fl
                 c->read_pos = (c->speed < 0.0f) ? (cur_len - 2.0f) : 0.0f;
             }
             read_buf_interp(c, c->loop_start + c->read_pos, &l, &r);
+            float bedge = 1.0f;
+            if (c->read_pos < 24.0f) bedge = c->read_pos * (1.0f / 24.0f);
+            else if (cur_len - c->read_pos < 24.0f) bedge = (cur_len - c->read_pos) * (1.0f / 24.0f);
+            if (bedge < 0.0f) bedge = 0.0f;
+            l *= bedge;
+            r *= bedge;
             c->read_pos += c->speed * inv_sr_2;
             if (c->speed > 0.0f && c->read_pos >= cur_len) c->read_pos = 0.0f;
             else if (c->speed < 0.0f && c->read_pos < 0.0f) c->read_pos = cur_len - 2.0f;

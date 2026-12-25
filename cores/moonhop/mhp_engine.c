@@ -108,8 +108,12 @@ static void drain_commands(mhp_engine_t *eng)
     while (mhp_spsc_pop(&eng->cmd_q, &msg)) {
         switch (msg.type) {
         case MHP_CMD_PLAY_TOGGLE:
-            if (eng->seq.playing) mhp_seq_stop(&eng->seq, &eng->bass, &eng->mid, &eng->hi);
-            else mhp_seq_start(&eng->seq, &eng->project);
+            if (eng->seq.playing) {
+                mhp_seq_stop(&eng->seq, &eng->bass, &eng->mid, &eng->hi);
+                mhp_chop_set_keys(&eng->mixer.chop, 0u, 255u, 255u);
+            } else {
+                mhp_seq_start(&eng->seq, &eng->project);
+            }
             break;
         case MHP_CMD_NOTE_ON: {
             uint8_t trk = msg.a % MHP_NUM_TRACKS;
@@ -138,6 +142,16 @@ static void drain_commands(mhp_engine_t *eng)
             mhp_bass_note_off(&eng->bass);
             mhp_mid_all_notes_off(&eng->mid);
             mhp_hi_all_notes_off(&eng->hi);
+            mhp_chop_set_keys(&eng->mixer.chop, 0u, 255u, 255u);
+            memset(eng->mixer.dly_buf_l, 0, sizeof(eng->mixer.dly_buf_l));
+            memset(eng->mixer.dly_buf_r, 0, sizeof(eng->mixer.dly_buf_r));
+            memset(eng->mixer.rev_b0, 0, sizeof(eng->mixer.rev_b0));
+            memset(eng->mixer.rev_b1, 0, sizeof(eng->mixer.rev_b1));
+            memset(eng->mixer.rev_b2, 0, sizeof(eng->mixer.rev_b2));
+            memset(eng->mixer.rev_b3, 0, sizeof(eng->mixer.rev_b3));
+            memset(eng->mixer.rev_lp, 0, sizeof(eng->mixer.rev_lp));
+            mhp_svf_reset(&eng->mixer.flt_l);
+            mhp_svf_reset(&eng->mixer.flt_r);
             break;
         case MHP_CMD_MIDI_BYTE:
             handle_midi_byte(eng, msg.a);

@@ -35,8 +35,10 @@ void mna_drums_trigger(mna_drums_t *d, uint8_t mask, uint8_t vel, uint8_t accent
 {
     if (!d || !cfg || mask == 0u) return;
 
-    uint8_t kit   = cfg->preset % MNA_NUM_PRESETS;
-    float tune_n  = ((float)cfg->p[0] - 50.0f) * 0.02f;
+    uint8_t raw_k = cfg->preset % MNA_NUM_PRESETS;
+    uint8_t kit   = raw_k % 6u;
+    uint8_t bank  = raw_k / 6u;
+    float tune_n  = ((float)cfg->p[0] - 50.0f) * 0.02f + ((bank == 1u) ? -0.14f : ((bank == 2u) ? 0.14f : 0.0f));
     float tune_mul = 1.0f + tune_n * 0.28f;
     float decay_n = (float)cfg->p[1] * 0.01f;
     float punch_n = (float)cfg->p[2] * 0.01f;
@@ -156,8 +158,10 @@ void mna_drums_process(mna_drums_t *d, const mna_track_cfg_t *cfg, float *out_l,
         return;
     }
 
-    uint8_t kit    = cfg->preset % MNA_NUM_PRESETS;
-    float tune_mul = 1.0f + ((float)cfg->p[0] - 50.0f) * 0.0056f;
+    uint8_t raw_k  = cfg->preset % MNA_NUM_PRESETS;
+    uint8_t kit    = raw_k % 6u;
+    uint8_t bank   = raw_k / 6u;
+    float tune_mul = 1.0f + (((float)cfg->p[0] - 50.0f) * 0.0056f) + ((bank == 1u) ? -0.08f : ((bank == 2u) ? 0.08f : 0.0f));
     float punch_n  = (float)cfg->p[2] * 0.01f;
     float grit_n   = (float)cfg->p[3] * 0.01f;
     float inv_sr   = 1.0f / d->sr;

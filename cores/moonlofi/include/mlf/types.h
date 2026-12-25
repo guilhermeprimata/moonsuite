@@ -24,7 +24,7 @@ extern "C" {
 #define MLF_DEFAULT_SAMPLE_RATE 44118u
 #define MLF_NUM_TRACKS          4u
 #define MLF_MAX_STEPS           64u
-#define MLF_NUM_PRESETS         6u
+#define MLF_NUM_PRESETS         18u
 #define MLF_NUM_DRUM_VOICES     6u
 #define MLF_CHORD_POLY          3u
 #define MLF_LEAD_POLY           2u
