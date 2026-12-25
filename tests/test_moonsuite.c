@@ -1,3 +1,4 @@
+#undef NDEBUG
 #include "ms/ms_app.h"
 #include "ms_hal.h"
 #include <assert.h>

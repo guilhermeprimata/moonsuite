@@ -347,6 +347,32 @@ static void build_drums_pattern(mhp_scene_t *sc, uint8_t len, mhp_style_t style,
         sc->drums[s].accent_mask = acc;
         sc->drums[s].micro = micro;
     }
+    /* 4-Bar Musical Drum Evolution: Bar-2 subtle ghost pickup + Bar-4 dynamic turnaround fill! */
+    {
+        uint8_t fill_type = (uint8_t)(mhp_rng_next(rng) % 4u);
+        /* Bar 2 (steps 16..31) subtle answer ghost */
+        if (sc->drums[30].mask == 0u && mhp_rng_unif(rng) < (0.55f + 0.30f * c)) {
+            sc->drums[30].mask |= MHP_DRUM_BIT_RIM;
+            sc->drums[30].vel = 66u;
+        }
+        /* Bar 4 (steps 60..63) dynamic turnaround fill with ascending velocity ramp! */
+        if (fill_type == 0u) {
+            sc->drums[61].mask |= MHP_DRUM_BIT_SNARE; sc->drums[61].vel = 72u;
+            sc->drums[62].mask |= MHP_DRUM_BIT_SNARE; sc->drums[62].vel = 94u;
+            sc->drums[63].mask |= (MHP_DRUM_BIT_SNARE | MHP_DRUM_BIT_CLAP); sc->drums[63].vel = 116u;
+        } else if (fill_type == 1u) {
+            sc->drums[60].mask |= MHP_DRUM_BIT_RIM; sc->drums[60].vel = 84u;
+            sc->drums[62].mask |= MHP_DRUM_BIT_CLAP; sc->drums[62].vel = 104u;
+            sc->drums[63].mask |= MHP_DRUM_BIT_OH; sc->drums[63].vel = 92u;
+        } else if (fill_type == 2u) {
+            sc->drums[62].mask |= MHP_DRUM_BIT_KICK; sc->drums[62].vel = 96u;
+            sc->drums[63].mask |= MHP_DRUM_BIT_RIM; sc->drums[63].vel = 108u;
+        } else {
+            sc->drums[61].mask |= MHP_DRUM_BIT_CH; sc->drums[61].vel = 76u;
+            sc->drums[62].mask |= MHP_DRUM_BIT_OH; sc->drums[62].vel = 98u;
+            sc->drums[63].mask |= MHP_DRUM_BIT_SNARE; sc->drums[63].vel = 112u;
+        }
+    }
     (void)len;
 }
 
@@ -485,91 +511,87 @@ static void build_hi_pattern(mhp_scene_t *sc, const mhp_harmony_ctx_t *h, mhp_st
     memset(sc->hi, 0, sizeof(sc->hi));
     float c = (float)chaos * 0.01f;
     uint8_t slen = k_scale_lens[h->scale % MHP_SCALE_COUNT];
-    uint8_t arch = (uint8_t)(mhp_rng_next(rng) % 3u);
+    uint8_t contour = (uint8_t)(mhp_rng_next(rng) % 6u);
+    uint8_t rhy_id  = (uint8_t)(mhp_rng_next(rng) % 8u);
+    (void)style;
 
-    /* Build a memorable 6-note motif with style-authentic interval leaps (not just +/-1!) */
-    int8_t motif_deg[6];
-    motif_deg[0] = (int8_t)(mhp_rng_next(rng) % slen);
-    for (int i = 1; i < 6; ++i) {
-        int step = (int)(mhp_rng_next(rng) % 5u) - 2; /* -2..+2 */
-        if (style == MHP_STYLE_WESTCOAST || style == MHP_STYLE_TRAP) {
-            /* Wider 4th/5th/octave-feeling leaps */
-            if ((mhp_rng_next(rng) & 1u) == 0u) step = (step >= 0) ? 2 : -2;
-        }
-        if (step == 0 && (mhp_rng_next(rng) & 1u)) step = 1;
-        int d = (int)motif_deg[i - 1] + step;
-        while (d < 0) d += (int)slen;
-        motif_deg[i] = (int8_t)(d % (int)slen);
-    }
+    /* 6 Musical DX7 Melodic Contours (Arc, Cascade, Broken Chord 1-3-5-7, 5th Leap+Step, Pendulum, Pentatonic Call) */
+    static const int8_t k_contours[6][6] = {
+        { 0, 1, 2, 4, 3, 2 }, /* Ascending melodic arc */
+        { 4, 3, 2, 1, 2, 0 }, /* Graceful descending cascade */
+        { 0, 2, 4, 6, 4, 2 }, /* Broken 7th chord DX7 bell arp */
+        { 0, 4, 3, 2, 4, 0 }, /* Expressive 5th leap + stepwise resolution */
+        { 2, 4, 2, 5, 4, 2 }, /* Syncopated pendulum hook */
+        { 0, 2, 3, 4, 2, 0 }  /* Catchy pentatonic call-and-response */
+    };
 
-    /* Style-distinct rhythmic placements that interlock in call-and-response with MID */
-    uint8_t phrase_steps[6] = { 4u, 7u, 10u, 14u, 2u, 12u };
-    uint8_t n_pts = 4u;
-    if (style == MHP_STYLE_WESTCOAST) {
-        if (arch == 0u)      { phrase_steps[0]=2u; phrase_steps[1]=5u; phrase_steps[2]=8u;  phrase_steps[3]=11u; phrase_steps[4]=14u; n_pts=5u; }
-        else if (arch == 1u) { phrase_steps[0]=1u; phrase_steps[1]=4u; phrase_steps[2]=7u;  phrase_steps[3]=10u; phrase_steps[4]=13u; n_pts=5u; }
-        else                 { phrase_steps[0]=4u; phrase_steps[1]=6u; phrase_steps[2]=11u; phrase_steps[3]=14u; n_pts=4u; }
-    } else if (style == MHP_STYLE_BOOMBAP) {
-        if (arch == 0u)      { phrase_steps[0]=4u; phrase_steps[1]=7u; phrase_steps[2]=10u; phrase_steps[3]=14u; n_pts=4u; }
-        else if (arch == 1u) { phrase_steps[0]=3u; phrase_steps[1]=8u; phrase_steps[2]=11u; phrase_steps[3]=15u; n_pts=4u; }
-        else                 { phrase_steps[0]=2u; phrase_steps[1]=9u; phrase_steps[2]=12u; phrase_steps[3]=14u; n_pts=4u; }
-    } else if (style == MHP_STYLE_JAZZHOP) {
-        if (arch == 0u)      { phrase_steps[0]=2u; phrase_steps[1]=4u; phrase_steps[2]=6u;  phrase_steps[3]=9u;  phrase_steps[4]=11u; phrase_steps[5]=14u; n_pts=6u; }
-        else if (arch == 1u) { phrase_steps[0]=0u; phrase_steps[1]=3u; phrase_steps[2]=5u;  phrase_steps[3]=7u;  phrase_steps[4]=10u; phrase_steps[5]=13u; n_pts=6u; }
-        else                 { phrase_steps[0]=4u; phrase_steps[1]=6u; phrase_steps[2]=11u; phrase_steps[3]=13u; phrase_steps[4]=15u; n_pts=5u; }
-    } else if (style == MHP_STYLE_TRAP) {
-        if (arch == 0u)      { phrase_steps[0]=0u; phrase_steps[1]=3u; phrase_steps[2]=6u;  phrase_steps[3]=9u;  phrase_steps[4]=12u; phrase_steps[5]=14u; n_pts=6u; }
-        else if (arch == 1u) { phrase_steps[0]=2u; phrase_steps[1]=5u; phrase_steps[2]=8u;  phrase_steps[3]=12u; phrase_steps[4]=15u; n_pts=5u; }
-        else                 { phrase_steps[0]=0u; phrase_steps[1]=4u; phrase_steps[2]=7u;  phrase_steps[3]=10u; n_pts=4u; }
-    } else if (style == MHP_STYLE_RAGGADUB) {
-        phrase_steps[0]=4u; phrase_steps[1]=11u; phrase_steps[2]=14u; n_pts=3u;
-    } else { /* LOFI */
-        if (arch == 0u)      { phrase_steps[0]=3u; phrase_steps[1]=7u; phrase_steps[2]=12u; n_pts=3u; }
-        else if (arch == 1u) { phrase_steps[0]=4u; phrase_steps[1]=10u; phrase_steps[2]=14u; n_pts=3u; }
-        else                 { phrase_steps[0]=2u; phrase_steps[1]=6u; phrase_steps[2]=11u; phrase_steps[3]=15u; n_pts=4u; }
-    }
+    /* 8 Rhythmic Phrase Templates (interlocked with Mid track, zero long shrill pads!) */
+    static const uint8_t k_rhy[8][6] = {
+        { 2u, 6u, 10u, 14u, 15u, 255u }, /* Offbeat syncopated pluck */
+        { 0u, 3u,  6u, 10u, 14u, 255u }, /* Charleston funk/house bounce */
+        { 2u, 5u,  8u, 11u, 14u, 255u }, /* Tresillo melodic call */
+        { 0u, 2u,  6u,  8u, 12u,  14u }, /* Driving DX7 articulated motif */
+        { 4u, 7u, 10u, 12u, 15u, 255u }, /* Backbeat answer phrase */
+        { 1u, 4u,  6u, 11u, 14u, 255u }, /* Jazz/Neo-Soul syncopated pickup */
+        { 0u, 4u,  7u, 10u, 13u,  15u }, /* Shimmering 16th bell cascade */
+        { 3u, 6u,  9u, 12u, 14u, 255u }  /* Dotted-8th hypnotic hook */
+    };
 
-    uint8_t base_oct = (style == MHP_STYLE_TRAP || style == MHP_STYLE_LOFI) ? 84u : 72u; /* C6..B6 vs C5..B5 */
+    int8_t root_deg = (int8_t)(mhp_rng_next(rng) % slen);
+    /* Warm DX7 musical sweet spot C4..E5 (60..76): rich harmonic presence, zero shrill fatigue! */
+    uint8_t base_oct = 60u;
 
     for (uint8_t bar = 0u; bar < 4u; ++bar) {
         uint8_t broot = h->bar_roots[bar] % 12u;
         uint8_t bqual = h->bar_qual[bar];
-        /* Bar 1 & 3 answer bar 0 & 2 in call-and-response */
         bool answer_bar = (bar == 1u || bar == 3u);
+        uint8_t bar_shift = (bar == 2u) ? 2u : ((bar == 1u) ? 1u : 0u);
 
-        for (uint8_t i = 0u; i < n_pts; ++i) {
-            float prob = (i == 0u) ? 0.78f : (0.45f + 0.42f * c);
-            if (style == MHP_STYLE_RAGGADUB && answer_bar) prob *= 0.65f;
+        for (uint8_t i = 0u; i < 6u; ++i) {
+            uint8_t p = k_rhy[rhy_id][i];
+            if (p >= 16u) break;
+
+            float base_prob = 0.58f;
+            float prob = (i == 0u) ? 0.88f : (base_prob + 0.28f * c);
+            if (bar == 1u && i >= 4u) prob *= 0.72f; /* Leave breathing space on bar 2 */
             if (mhp_rng_unif(rng) > prob) continue;
 
-            uint8_t p = phrase_steps[i];
-            /* Avoid landing directly on MID step 0 unless Trap/Jazz run */
-            if (p == 0u && style != MHP_STYLE_TRAP && style != MHP_STYLE_JAZZHOP) p = 2u;
+            /* Space-Aware Interlock: if Mid attacks hard on step 0, shift Hi slightly to step 2 for call-and-response */
             uint8_t s = (uint8_t)(bar * 16u + p);
-
-            int m_idx = answer_bar ? ((int)n_pts - 1 - (int)i) : (int)i;
-            if (m_idx < 0) m_idx = 0;
-            uint8_t deg = (uint8_t)((motif_deg[m_idx % 6] + (bar == 2u ? 2 : 0)) % slen);
-            uint8_t iv = k_scale_deg[h->scale % MHP_SCALE_COUNT][deg];
-            uint8_t note = (uint8_t)(base_oct + ((h->root_pc + iv) % 12u));
-            if (answer_bar && base_oct == 72u && mhp_rng_unif(rng) < 0.42f + 0.30f * c) {
-                note = (uint8_t)(note + 12u);
+            if (p == 0u && (sc->mid[s].flags & 1u) && (rhy_id & 1u) == 0u) {
+                p = 2u;
+                s = (uint8_t)(bar * 16u + p);
             }
 
-            /* Cadential resolution on bar 3 final phrase note -> root or 5th */
-            if (bar == 3u && i + 1u == n_pts) {
+            int idx = answer_bar ? (5 - (int)i) : (int)i;
+            int d = (int)root_deg + (int)k_contours[contour][idx] + (int)bar_shift;
+            while (d < 0) d += (int)slen;
+            uint8_t deg = (uint8_t)(d % (int)slen);
+            uint8_t iv = k_scale_deg[h->scale % MHP_SCALE_COUNT][deg];
+            uint8_t note = (uint8_t)(base_oct + ((h->root_pc + iv) % 12u));
+
+            /* Musical octave lift on climax bar 3 (stays <= 76 = E5, never shrill!) */
+            if (bar == 2u && i < 2u && note <= 64u) note = (uint8_t)(note + 12u);
+
+            /* Cadential resolution on final note of bar 4 -> clean tonic or 5th! */
+            if (bar == 3u && (i == 3u || i == 4u)) {
                 note = (uint8_t)(base_oct + ((h->root_pc + ((mhp_rng_next(rng) & 1u) ? 0u : 7u)) % 12u));
             }
 
             /* Anti-b9 guard against Mid chord */
             note = guard_anti_b9(note, broot, bqual, h->root_pc, h->scale);
-            while (note > 96u) note = (uint8_t)(note - 12u);
+            while (note < 60u) note = (uint8_t)(note + 12u);
+            while (note > 76u) note = (uint8_t)(note - 12u);
 
-            bool slide = (style == MHP_STYLE_WESTCOAST || style == MHP_STYLE_JAZZHOP) && (i > 0u) && (mhp_rng_unif(rng) < 0.50f);
+            /* Strictly articulated DX7 gates (1..3 steps): NEVER long drones/high pads! */
+            uint8_t glen = (i == 0u || (bar == 3u && i >= 3u)) ? 3u : (((i & 1u) == 0u) ? 2u : 1u);
+            uint8_t vel  = (uint8_t)((i == 0u) ? 104u : (((i & 1u) == 0u) ? 88u : 70u));
+            bool slide   = (i > 0u) && (glen >= 2u) && (mhp_rng_unif(rng) < (0.18f + 0.20f * c));
+
             sc->hi[s].note = note;
-            sc->hi[s].vel = (uint8_t)(74u + (i == 0u ? 18u : 0u));
+            sc->hi[s].vel = vel;
             sc->hi[s].flags = (uint8_t)(1u | (slide ? 2u : 0u));
-            sc->hi[s].gate_len = (style == MHP_STYLE_WESTCOAST) ? 4u : ((style == MHP_STYLE_TRAP) ? 2u : 3u);
+            sc->hi[s].gate_len = glen;
         }
     }
 }
@@ -630,8 +652,9 @@ void mhp_gen_full_beat(mhp_project_t *proj, uint32_t *rng)
         { MHP_KIT_RAGGA_DUB,    MHP_BASS_DUB_ROUND,    MHP_MID_DUB_ORGAN, MHP_HI_RAGGA_STAB    }
     };
     for (uint8_t t = 0u; t < MHP_NUM_TRACKS; ++t) {
-        uint8_t p_id = k_style_presets[st][t];
-        if (c > 0.65f && mhp_rng_unif(rng) < (c - 0.5f)) {
+        uint8_t bank_off = (uint8_t)((mhp_rng_next(rng) % 3u) * 6u);
+        uint8_t p_id = (uint8_t)((k_style_presets[st][t] + bank_off) % MHP_NUM_PRESETS);
+        if (c > 0.45f && mhp_rng_unif(rng) < (c - 0.25f)) {
             p_id = (uint8_t)(mhp_rng_next(rng) % MHP_NUM_PRESETS);
         }
         proj->tracks[t].preset = p_id;
