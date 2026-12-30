@@ -1,10 +1,8 @@
 # Build & output artifacts
 build/
 out/
-web/wasm/
 web/downloads/
 *.fwsc
-*.wasm
 *.js.map
 
 # Toolchains & local SDKs

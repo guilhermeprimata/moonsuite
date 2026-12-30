@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>MOONTRAP (FM-1_713) — Simulador M-VAVE FM-1 | Projeto Primata AudioTech</title>
+  <meta name="description" content="MOONTRAP (FM-1_713) — Simulador WebAssembly interativo no hardware fiel do M-VAVE FM-1. Groovebox Half-Time Trap &amp; UK/NY Drill com hi-hats 1/32, 808 Glide monofônico e Dark FM Bells" />
+  <link rel="stylesheet" href="../portal.css?v=12" />
+  <link rel="stylesheet" href="../fm1-sim.css?v=12" />
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <nav class="eco-nav" aria-label="Ecossistema Projeto Primata">
+    <a class="eco-brand" href="../">
+      <span class="dot"></span>
+      <span>PROJETO PRIMATA <span class="sub">// pp.audiotech</span></span>
+    </a>
+    <div class="eco-links">
+      <a href="../">AudioTech Hub</a>
+      <a class="active" href="./">MOONTRAP</a>
+      <a href="../submatrix/">SUBMATRIX</a>
+      <a href="../moonix/">MOONIX</a>
+      <span class="eco-sep" aria-hidden="true"></span>
+      <a href="https://thefirmwarehub.com/" target="_blank" rel="noopener">The Firmware Hub ↗</a>
+      <a class="eco-sister" href="https://games.projetoprimata.com" target="_blank" rel="noopener">pp.games ↗</a>
+      <a href="https://www.projetoprimata.com" target="_blank" rel="noopener">projetoprimata.com ↗</a>
+    </div>
+  </nav>
+
+  <main class="sim-page">
+    <div id="fm1-sim-root"></div>
+
+    <footer class="eco-bridge">
+      <div>
+        <strong>Projeto Primata AudioTech</strong> · Todos os 11 simuladores rodam o código C11 real compilado para WebAssembly em uma réplica fiel do hardware <strong>M-VAVE FM-1</strong>.
+      </div>
+      <div class="eco-bridge-links">
+        <a href="../">Todos os Firmwares</a>
+        <a class="games-link" href="https://games.projetoprimata.com" target="_blank" rel="noopener">pp.games ↗</a>
+        <a href="https://www.projetoprimata.com" target="_blank" rel="noopener">projetoprimata.com ↗</a>
+      </div>
+    </footer>
+    <p class="legal-foot">
+      Projeto Primata AudioTech · MOONTRAP (FM-1_713 · v2.1.0) · Software Livre (GPL-3.0) · Projeto independente, sem afiliação com Roland Corporation ou M-VAVE.
+    </p>
+  </main>
+
+  <script src="../wasm/moontrap.js?v=12"></script>
+  <script src="../fm1-sim.js?v=12"></script>
+  <script src="../portal_fx.js?v=8"></script>
+  <script>
+    window.initFM1Simulator({
+  "slug": "moontrap",
+  "prefix": "mtr",
+  "moduleName": "MoonTrapModule",
+  "title": "MOONTRAP",
+  "ident": "FM-1_713",
+  "version": "v2.1.0",
+  "color": "#FF5522",
+  "hubSlug": "",
+  "subtitle": "Groovebox Half-Time Trap & UK/NY Drill com hi-hats 1/32, 808 Glide monofônico e Dark FM Bells",
+  "description": "Groovebox de Half-Time Trap e UK/NY Drill para M-VAVE FM-1 com 4 pistas (rolls 1/32 e tercinas, 808 com glide por semitom, Dark FM Bell/Piano, Dark Pad), 72 presets e Auto-Mix.",
+  "repoUrl": "https://github.com/guilhermeprimata/moontrap",
+  "releaseDownload": "https://github.com/guilhermeprimata/moontrap/releases/latest/download/moontrap.fwsc",
+  "hints": {
+    "buttons": {
+      "0": "STEP/SAVE",
+      "1": "PLAY/STOP",
+      "2": "FX 1..5",
+      "3": "VARY T1",
+      "4": "VARY T2",
+      "5": "VARY T3",
+      "6": "VARY T4",
+      "7": "AUTO/NEW",
+      "8": "MIX/MAIN",
+      "9": "TIMBRE T1",
+      "10": "TIMBRE T2",
+      "11": "TIMBRE T3",
+      "12": "TIMBRE T4",
+      "13": "CHOP MIX"
+    },
+    "encoders": {
+      "0": "K1 MACRO",
+      "1": "K2 MACRO",
+      "2": "K3 MACRO",
+      "3": "K4 MACRO",
+      "4": "ALGORITHM",
+      "5": "PRESETS",
+      "6": "SELECT"
+    }
+  },
+  "controls": [
+    [
+      "OCT+",
+      "Tap: PLAY / STOP do sequenciador"
+    ],
+    [
+      "OCT-",
+      "Tap: Alterna página / steps · Hold: Salva na Flash"
+    ],
+    [
+      "FX",
+      "Abre e navega nas 5 páginas de efeitos globais (FLT, SAT, DLY, REV, MIX)"
+    ],
+    [
+      "SEL · ENV · LFO · EDIT",
+      "Variação harmônica de padrão nas Pistas 1, 2, 3 e 4"
+    ],
+    [
+      "GLO",
+      "Tap: Auto-Mix DJ de 16 compassos · Hold: Compõe novo beat completo"
+    ],
+    [
+      "HOME",
+      "Tap: Mixer ao vivo das 4 pistas · Hold: Tela MAIN (BPM, Swing, Steps, Caos)"
+    ],
+    [
+      "SAVE · ARP · SEQ · PLAY",
+      "Tap: Morph de timbre (Pistas 1–4) · Hold: Novo preset"
+    ],
+    [
+      "REC",
+      "Tap: Mixer CHOP FX nas 4 pistas · Hold: Ativa CHOP 100% em todas"
+    ],
+    [
+      "27 Teclas (F3–G5)",
+      "Motor de remix CHOP ao vivo em tempo real (27 efeitos/cortes)"
+    ],
+    [
+      "KNOB1–4 + SELECT / PRESETS / ALG",
+      "Macros da pista/página, seleção de trilha/FX e troca de presets"
+    ]
+  ]
+});
+  </script>
+</body>
+</html>
