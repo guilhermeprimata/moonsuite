@@ -4,7 +4,7 @@
    Canonical physical hardware mapping:
      Buttons 0..13 : OCT-, OCT+, FX, SEL, ENV, LFO, EDIT, GLO, HOME, SAVE, ARP, SEQ, PLAY/STOP, REC
      Encoders 0..6 : KNOB1(0), KNOB2(1), KNOB3(2), KNOB4(3), ALGORITHM(4), PRESETS(5), SELECT(6)
-     Master Pot    : Analog master output gain
+     Master Pot    : Analog master output gain (FM-1 tapered curve + limiter)
      Keys 0..26    : 27 silicone capsule keys (F3..G5)
    ========================================================================== */
 (function () {
@@ -38,6 +38,18 @@
     't': 19, '6': 20, 'y': 21, '7': 22, 'u': 23, 'i': 24, '9': 25, 'o': 26
   };
 
+  const IS_MOBILE = (typeof window !== 'undefined') && (
+    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '')
+  );
+
+  /* Smooth FM-1-style volume pot curve: 0..1 -> 0..0.78 linear (never > 0 dBFS!) */
+  function potToGain(potNorm, speakerMode) {
+    const x = Math.max(0, Math.min(1, potNorm));
+    const maxLinear = speakerMode ? 0.62 : 0.78;
+    return maxLinear * (0.28 * x + 0.72 * x * x);
+  }
+
   function hexToRgbTuple(hex) {
     const clean = (hex || '#39ff7a').replace('#', '');
     if (clean.length !== 6) return '57, 255, 122';
@@ -55,7 +67,7 @@
       .replace(/"/g, '&quot;');
   }
 
-  function buildHardwareMarkup(cfg) {
+  function buildHardwareMarkup(cfg, speakerMode) {
     const hints = cfg.hints || {};
     const bh = hints.buttons || {};
     const eh = hints.encoders || {};
@@ -73,6 +85,8 @@
       ? `<a class="btn-secondary" href="https://thefirmwarehub.com/firmware/${encodeURIComponent(cfg.hubSlug)}/" target="_blank" rel="noopener">Instalar via The Firmware Hub ↗</a>`
       : `<a class="btn-secondary" href="https://thefirmwarehub.com/" target="_blank" rel="noopener">The Firmware Hub ↗</a>`;
 
+    const spkLabel = speakerMode ? 'Saída: Alto-Falante' : 'Saída: Fones / Linha';
+
     return `
       <div class="sim-switcher" aria-label="Trocar simulador FM-1">
         <span class="sim-switcher-lbl">FM-1 SIMULADORES:</span>
@@ -89,6 +103,7 @@
         </div>
         <div class="sim-toolbar">
           <button type="button" class="sim-pill audio-btn" id="btn-audio-toggle">● ATIVAR ÁUDIO &amp; TOCAR</button>
+          <button type="button" class="sim-pill ${speakerMode ? 'active' : ''}" id="btn-spk-toggle" aria-pressed="${speakerMode ? 'true' : 'false'}" title="Alterna proteção de sub-grave para caixa de celular/notebook vs modo flat para fones">${spkLabel}</button>
           <button type="button" class="sim-pill" id="btn-overlay-toggle" aria-pressed="false">Legenda do Firmware</button>
           <button type="button" class="sim-pill" id="btn-midi-in">WebMIDI IN</button>
         </div>
@@ -114,10 +129,10 @@
               <div class="fm1-left-knobs">
                 <div class="fm1-knob-cell">
                   <span class="fm1-knob-hwlbl">MASTER</span>
-                  <div class="fm1-knob is-master" data-kind="master" data-angle="40" title="MASTER Volume (arraste ou scroll)">
+                  <div class="fm1-knob is-master" data-kind="master" data-angle="27" title="MASTER Volume (arraste ou scroll)">
                     <div class="fm1-knob-cap"><div class="fm1-knob-tick"></div></div>
                   </div>
-                  <span class="fm1-fw-hint" id="hint-master">VOL 85%</span>
+                  <span class="fm1-fw-hint" id="hint-master">VOL 60%</span>
                 </div>
 
                 <div class="fm1-knob-cell">
@@ -350,13 +365,16 @@
     document.documentElement.style.setProperty('--fm1-accent', accent);
     document.documentElement.style.setProperty('--fm1-led-rgb', hexToRgbTuple(accent));
 
-    mount.innerHTML = buildHardwareMarkup(cfg);
+    /* Default to Speaker Safe mode on mobile/touch devices to prevent tiny phone speakers from rattling on heavy sub-bass */
+    let speakerMode = IS_MOBILE;
+    mount.innerHTML = buildHardwareMarkup(cfg, speakerMode);
 
     const canvas = document.getElementById('fm1-screen');
     const ctx2d = canvas.getContext('2d');
     const imgData = ctx2d.createImageData(240, 240);
     const loadingEl = document.getElementById('fm1-loading');
     const audioBtn = document.getElementById('btn-audio-toggle');
+    const spkBtn = document.getElementById('btn-spk-toggle');
     const overlayBtn = document.getElementById('btn-overlay-toggle');
     const midiBtn = document.getElementById('btn-midi-in');
     const unitEl = document.getElementById('fm1-unit');
@@ -369,54 +387,130 @@
     let mod = null;
     let fn = null;
     let audioCtx = null;
+    let dcFilter = null;
+    let spkFilter = null;
+    let subShelf = null;
     let gainNode = null;
+    let limiterNode = null;
     let scriptNode = null;
     let audioBufPtr = 0;
     let audioRunning = false;
-    let masterGain = 0.85;
+    let masterPot = 0.60; /* 0..1 calibrated FM-1 pot position */
     let initialized = false;
-    const AUDIO_FRAMES = 512;
+    let engineSampleRate = 44100;
+
+    /* Fixed 256-frame C chunk matching real FM-1 hardware (FM1_BLOCK_FRAMES = 256).
+       Never overflows regardless of what bufferSize the browser's ScriptProcessorNode chooses! */
+    const FM1_CHUNK_FRAMES = 256;
+    const REQUESTED_BUFFER = IS_MOBILE ? 2048 : 1024;
+
+    /* Probe real hardware AudioContext sampleRate up front (creating a suspended context requires no gesture) */
+    function createSuspendedAudioContext() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        return new AC();
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function applyOutputProfile() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      if (spkFilter) {
+        /* Speaker mode: smooth 110 Hz high-pass mimicking FM-1 built-in speaker so phone speakers never buzz/rattle.
+           Headphone/Line mode: gentle 35 Hz infra-sub protection only. */
+        spkFilter.frequency.setTargetAtTime(speakerMode ? 110 : 35, now, 0.015);
+        spkFilter.Q.setTargetAtTime(speakerMode ? 0.65 : 0.707, now, 0.015);
+      }
+      if (subShelf) {
+        /* Tame excessive 50-130 Hz sub-bass energy on tiny phone/laptop speakers while preserving punch */
+        subShelf.gain.setTargetAtTime(speakerMode ? -5.5 : 0.0, now, 0.015);
+      }
+      if (gainNode) {
+        gainNode.gain.setTargetAtTime(potToGain(masterPot, speakerMode), now, 0.015);
+      }
+    }
 
     function ensureAudio() {
       if (!mod || !initialized) return;
       if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        audioCtx = new AC({ sampleRate: 44100 });
-        gainNode = audioCtx.createGain();
-        gainNode.gain.value = masterGain;
+        audioCtx = createSuspendedAudioContext();
+        if (!audioCtx) return;
+      }
+      if (!scriptNode) {
+        /* Allocate exact FM1_CHUNK_FRAMES stereo float buffer (256 * 2 * 4 = 2048 bytes) */
+        audioBufPtr = mod._malloc(FM1_CHUNK_FRAMES * 2 * 4);
+        scriptNode = audioCtx.createScriptProcessor(REQUESTED_BUFFER, 0, 2);
 
-        audioBufPtr = mod._malloc(AUDIO_FRAMES * 2 * 4);
-        scriptNode = audioCtx.createScriptProcessor(AUDIO_FRAMES, 0, 2);
+        dcFilter = audioCtx.createBiquadFilter();
+        dcFilter.type = 'highpass';
+        dcFilter.frequency.value = 32;
+        dcFilter.Q.value = 0.707;
+
+        spkFilter = audioCtx.createBiquadFilter();
+        spkFilter.type = 'highpass';
+        spkFilter.frequency.value = speakerMode ? 110 : 35;
+        spkFilter.Q.value = speakerMode ? 0.65 : 0.707;
+
+        subShelf = audioCtx.createBiquadFilter();
+        subShelf.type = 'lowshelf';
+        subShelf.frequency.value = 150;
+        subShelf.gain.value = speakerMode ? -5.5 : 0.0;
+
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = potToGain(masterPot, speakerMode);
+
+        /* Transparent brickwall safety limiter prevents harsh digital clipping on any device */
+        limiterNode = audioCtx.createDynamicsCompressor();
+        limiterNode.threshold.value = -3.0;
+        limiterNode.knee.value = 4.0;
+        limiterNode.ratio.value = 16.0;
+        limiterNode.attack.value = 0.002;
+        limiterNode.release.value = 0.080;
+
         scriptNode.onaudioprocess = (ev) => {
           const outL = ev.outputBuffer.getChannelData(0);
           const outR = ev.outputBuffer.getChannelData(1);
-          const n = outL.length;
+          const total = outL.length;
           if (!mod || !audioBufPtr || !audioRunning) {
             outL.fill(0);
             outR.fill(0);
             return;
           }
-          fn.process(audioBufPtr, n);
-          const heap = mod.HEAPF32;
-          const base = audioBufPtr >> 2;
-          for (let i = 0; i < n; i++) {
-            const l = heap[base + i * 2];
-            const r = heap[base + i * 2 + 1];
-            outL[i] = Number.isFinite(l) ? Math.max(-1, Math.min(1, l)) : 0;
-            outR[i] = Number.isFinite(r) ? Math.max(-1, Math.min(1, r)) : 0;
+          let offset = 0;
+          while (offset < total) {
+            const n = Math.min(FM1_CHUNK_FRAMES, total - offset);
+            fn.process(audioBufPtr, n);
+            const heap = mod.HEAPF32;
+            const base = audioBufPtr >> 2;
+            for (let i = 0; i < n; i++) {
+              const l = heap[base + i * 2];
+              const r = heap[base + i * 2 + 1];
+              outL[offset + i] = Number.isFinite(l) ? Math.max(-1, Math.min(1, l)) : 0;
+              outR[offset + i] = Number.isFinite(r) ? Math.max(-1, Math.min(1, r)) : 0;
+            }
+            offset += n;
           }
         };
-        scriptNode.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
+
+        scriptNode.connect(dcFilter);
+        dcFilter.connect(spkFilter);
+        spkFilter.connect(subShelf);
+        subShelf.connect(gainNode);
+        gainNode.connect(limiterNode);
+        limiterNode.connect(audioCtx.destination);
       }
+
       if (audioCtx.state === 'suspended') {
         audioCtx.resume().catch(() => {});
       }
       if (!audioRunning) {
         audioRunning = true;
         if (audioBtn) {
-          audioBtn.textContent = '● ÁUDIO LIVE (44.1 kHz)';
+          const srKhz = (audioCtx.sampleRate / 1000).toFixed(1);
+          audioBtn.textContent = `● ÁUDIO LIVE (${srKhz} kHz)`;
           audioBtn.classList.add('live');
         }
         if (pinholeEl) pinholeEl.classList.add('on');
@@ -485,11 +579,11 @@
         if (!steps) return;
         if (isMaster) {
           ensureAudio();
-          masterGain = Math.max(0.0, Math.min(1.25, masterGain + steps * 0.04));
-          if (gainNode) gainNode.gain.value = masterGain;
-          setAngle(-135 + (masterGain / 1.25) * 270);
+          masterPot = Math.max(0.0, Math.min(1.0, masterPot + steps * 0.04));
+          applyOutputProfile();
+          setAngle(-135 + masterPot * 270);
           const hint = document.getElementById('hint-master');
-          if (hint) hint.textContent = `VOL ${Math.round((masterGain / 1.25) * 100)}%`;
+          if (hint) hint.textContent = `VOL ${Math.round(masterPot * 100)}%`;
         } else {
           setAngle(angle + steps * 18);
           sendEncoder(encId, steps);
@@ -551,11 +645,19 @@
     if (audioBtn) {
       audioBtn.addEventListener('click', () => {
         ensureAudio();
-        /* Also press OCT+ once if user clicks the top audio button to start playback immediately */
         if (fn) {
           fn.button(1, 1);
           setTimeout(() => fn.button(1, 0), 60);
         }
+      });
+    }
+    if (spkBtn) {
+      spkBtn.addEventListener('click', () => {
+        speakerMode = !speakerMode;
+        spkBtn.textContent = speakerMode ? 'Saída: Alto-Falante' : 'Saída: Fones / Linha';
+        spkBtn.classList.toggle('active', speakerMode);
+        spkBtn.setAttribute('aria-pressed', String(speakerMode));
+        applyOutputProfile();
       });
     }
     if (overlayBtn) {
@@ -632,14 +734,19 @@
       }
     });
 
-    /* Load WASM module factory */
+    /* Load WASM module factory & match real device AudioContext sampleRate */
     try {
       const factory = window[cfg.moduleName];
       if (typeof factory !== 'function') {
         throw new Error(`Módulo WASM ${cfg.moduleName} não encontrado.`);
       }
+      audioCtx = createSuspendedAudioContext();
+      if (audioCtx && audioCtx.sampleRate >= 22050 && audioCtx.sampleRate <= 96000) {
+        engineSampleRate = Math.round(audioCtx.sampleRate);
+      }
+
       mod = await factory({
-        locateFile: (path) => `../wasm/${path}?v=12`
+        locateFile: (path) => `../wasm/${path}?v=13`
       });
       const p = cfg.prefix;
       fn = {
@@ -655,51 +762,55 @@
         keyLed:  mod[`_${p}_web_key_led`]
       };
 
-      fn.init(44100);
+      fn.init(engineSampleRate);
       fn.render();
       initialized = true;
       if (loadingEl) loadingEl.classList.add('hidden');
 
-      /* 60fps UI service + 240x240 RGBA framebuffer blit + 41-LED hardware sync */
+      /* UI service + 240x240 RGBA framebuffer blit + 41-LED sync (throttled to ~30fps on mobile for glitch-free audio) */
       let lastTs = performance.now();
+      let lastDraw = 0;
+      const minDrawMs = IS_MOBILE ? 33 : 16;
       const prevBtnLed = new Int8Array(14).fill(-1);
       const prevKeyLed = new Int8Array(27).fill(-1);
 
       function frame(now) {
-        const dt = Math.min(50, Math.max(1, Math.round(now - lastTs)));
-        lastTs = now;
+        if (now - lastDraw >= minDrawMs) {
+          const dt = Math.min(60, Math.max(1, Math.round(now - lastTs)));
+          lastTs = now;
+          lastDraw = now;
 
-        fn.service(dt);
-        fn.render();
+          fn.service(dt);
+          fn.render();
 
-        const ptr = fn.fbRgba();
-        const bytes = mod.HEAPU8.subarray(ptr, ptr + 240 * 240 * 4);
-        imgData.data.set(bytes);
-        ctx2d.putImageData(imgData, 0, 0);
+          const ptr = fn.fbRgba();
+          const bytes = mod.HEAPU8.subarray(ptr, ptr + 240 * 240 * 4);
+          imgData.data.set(bytes);
+          ctx2d.putImageData(imgData, 0, 0);
 
-        for (let b = 0; b < 14; b++) {
-          const lv = fn.btnLed(b) & 3;
-          if (lv !== prevBtnLed[b]) {
-            prevBtnLed[b] = lv;
-            const el = btnEls[b];
-            if (el) {
-              el.classList.remove('led-1', 'led-2', 'led-3');
-              if (lv > 0) el.classList.add(`led-${lv}`);
+          for (let b = 0; b < 14; b++) {
+            const lv = fn.btnLed(b) & 3;
+            if (lv !== prevBtnLed[b]) {
+              prevBtnLed[b] = lv;
+              const el = btnEls[b];
+              if (el) {
+                el.classList.remove('led-1', 'led-2', 'led-3');
+                if (lv > 0) el.classList.add(`led-${lv}`);
+              }
+            }
+          }
+          for (let k = 0; k < 27; k++) {
+            const lv = fn.keyLed(k) & 3;
+            if (lv !== prevKeyLed[k]) {
+              prevKeyLed[k] = lv;
+              const el = keyEls[k];
+              if (el) {
+                el.classList.remove('led-1', 'led-2', 'led-3');
+                if (lv > 0) el.classList.add(`led-${lv}`);
+              }
             }
           }
         }
-        for (let k = 0; k < 27; k++) {
-          const lv = fn.keyLed(k) & 3;
-          if (lv !== prevKeyLed[k]) {
-            prevKeyLed[k] = lv;
-            const el = keyEls[k];
-            if (el) {
-              el.classList.remove('led-1', 'led-2', 'led-3');
-              if (lv > 0) el.classList.add(`led-${lv}`);
-            }
-          }
-        }
-
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
