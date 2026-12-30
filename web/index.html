@@ -3,10 +3,96 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Projeto Primata AudioTech — pp.audiotech | MOONACID, MOONLOFI, MOONDRUM &amp; MOONIX</title>
-  <meta name="description" content="Projeto Primata AudioTech (pp.audiotech): firmwares open-source MOONACID, MOONLOFI e MOONDRUM para M-VAVE FM-1 com simuladores WASM ao vivo e a futura DAW MOONIX." />
-  <link rel="stylesheet" href="style.css?v=8" />
-  <link rel="stylesheet" href="portal.css?v=9" />
+  <title>Projeto Primata AudioTech — pp.audiotech | 11 Simuladores M-VAVE FM-1, Moon Series &amp; SUBMATRIX</title>
+  <meta name="description" content="Projeto Primata AudioTech (pp.audiotech): 11 firmwares open-source para M-VAVE FM-1 com simuladores WebAssembly fiéis ao hardware (10 Moon Series + SUBMATRIX), combos 4-em-1 / 10-em-1 e integração com The Firmware Hub." />
+  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="portal.css?v=12" />
+  <style>
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin: 28px 0 14px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.48rem;
+      color: var(--pp-cream);
+    }
+    .section-head .sec-sub {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 0.76rem;
+      color: var(--pp-muted);
+    }
+    .combo-engines {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+    .combo-engines a {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--pp-cream);
+      text-decoration: none;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(243, 232, 210, 0.25);
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .combo-engines a:hover {
+      border-color: var(--pp-acid);
+      color: var(--pp-acid);
+    }
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .sim-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 20px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(35, 27, 49, 0.94), rgba(18, 13, 27, 0.96));
+      border: 1.5px solid rgba(243, 232, 210, 0.26);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
+    }
+    .sim-card h3 {
+      margin: 6px 0 8px;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.24rem;
+    }
+    .sim-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.48;
+      color: var(--pp-muted);
+    }
+    .sim-card-meta {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 0.70rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .sim-card .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sim-card .cta-row a {
+      font-size: 0.78rem;
+      padding: 8px 12px;
+    }
+  </style>
 </head>
 <body>
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
@@ -19,12 +105,12 @@
     </a>
     <div class="eco-links">
       <a class="active" href="./">AudioTech Hub</a>
-      <a href="moonsuite/">MOONSUITE</a>
-      <a href="moonacid/">MOONACID</a>
-      
-      
+      <a href="#simuladores">11 Simuladores FM-1</a>
+      <a href="#combos">Combos</a>
+      <a href="submatrix/">SUBMATRIX</a>
       <a href="moonix/">MOONIX</a>
       <span class="eco-sep" aria-hidden="true"></span>
+      <a href="https://thefirmwarehub.com/" target="_blank" rel="noopener">The Firmware Hub ↗</a>
       <a class="eco-sister" href="https://games.projetoprimata.com" target="_blank" rel="noopener">pp.games ↗</a>
       <a href="https://www.projetoprimata.com" target="_blank" rel="noopener">projetoprimata.com ↗</a>
     </div>
@@ -37,19 +123,18 @@
       <div class="hero-grid">
         <div>
           <span class="hero-kicker">Projeto Primata AudioTech · pp.audiotech</span>
-          <h1>Síntese real, firmware bare-metal e <em>instrumentos com alma</em>.</h1>
+          <h1>Síntese real, firmware bare-metal e <em>simuladores fiéis ao M-VAVE FM-1</em>.</h1>
           <p>
-            A divisão de tecnologia musical do <strong>Projeto Primata</strong>. Projetamos instrumentos
-            digitais abertos em <strong>C11 puro</strong> — da síntese acid 100% pura no <strong>MOONACID</strong>
-            ao sampler multipistas Lo-Fi com vinyl scratch no <strong>MOONLOFI</strong> — do microcontrolador
-            portátil (<strong>firmwares em fase Beta</strong>) ao navegador via WebAssembly.
+            A divisão de tecnologia musical do <strong>Projeto Primata</strong>. Todos os nossos
+            <strong>11 firmwares avulsos em C11</strong> (10 motores da <strong>Moon Series</strong> +
+            <strong>SUBMATRIX Acid 303</strong>) agora rodam direto no navegador via <strong>WebAssembly</strong>
+            em uma réplica fiel do hardware <strong>M-VAVE FM-1</strong> — alinhados aos pacotes publicados no
+            <strong>The Firmware Hub</strong>.
           </p>
           <div class="hero-actions">
-            <a class="btn-primary" href="downloads/moonsuite10.fwsc" download="moonsuite10-10in1-v1.0.0.fwsc">Baixar MOONSUITE 10-em-1 (.fwsc)</a>
-            <a class="btn-secondary" href="moonacid/">Abrir MOONACID (Acid WASM)</a>
-            
-            
-            <a class="btn-ghost" href="moonix/">MOONIX DAW</a>
+            <a class="btn-primary" href="#simuladores">▶ Testar os 11 Simuladores FM-1</a>
+            <a class="btn-secondary" href="https://github.com/guilhermeprimata/moonsuite10/releases/latest/download/moonsuite10.fwsc" target="_blank" rel="noopener">Baixar MOONSUITE 10 (v2.1.0)</a>
+            <a class="btn-ghost" href="https://thefirmwarehub.com/" target="_blank" rel="noopener">Instalar via The Firmware Hub ↗</a>
           </div>
         </div>
 
@@ -66,117 +151,267 @@
 
     <section class="telemetry-strip reveal" aria-label="Métricas de Engenharia">
       <div class="tel-cell fx-card">
+        <div class="tel-val">11 SIMS</div>
+        <div class="tel-lbl">WASM M-VAVE FM-1</div>
+      </div>
+      <div class="tel-cell fx-card">
+        <div class="tel-val cyan">4 COMBOS</div>
+        <div class="tel-lbl">4-em-1 &amp; 10-em-1</div>
+      </div>
+      <div class="tel-cell fx-card">
         <div class="tel-val">100% DSP</div>
-        <div class="tel-lbl">Zero Samples / ROMs</div>
+        <div class="tel-lbl">C11 Pure Bare-Metal</div>
       </div>
       <div class="tel-cell fx-card">
-        <div class="tel-val cyan">47 KB</div>
-        <div class="tel-lbl">App Flash (pi32v2)</div>
-      </div>
-      <div class="tel-cell fx-card">
-        <div class="tel-val">0 XRUNS</div>
-        <div class="tel-lbl">Validado no fm1-live</div>
-      </div>
-      <div class="tel-cell fx-card">
-        <div class="tel-val mag">8 CANAIS</div>
-        <div class="tel-lbl">Grupos + Sidechain</div>
+        <div class="tel-val mag">240×240</div>
+        <div class="tel-lbl">ST7789 + 41 LEDs</div>
       </div>
       <div class="tel-cell fx-card">
         <div class="tel-val cyan">GPL-3.0</div>
-        <div class="tel-lbl">Código Aberto C11</div>
+        <div class="tel-lbl">The Firmware Hub</div>
       </div>
     </section>
 
-    <div class="beta-banner reveal" role="note" aria-label="Aviso de firmwares em fase Beta">
-      <span class="beta-banner-stamp">⚠ Todos os Firmwares são Beta</span>
+    <div class="beta-banner reveal" role="note" aria-label="Aviso de firmwares open-source para M-VAVE FM-1">
+      <span class="beta-banner-stamp">⚡ Instale direto pelo navegador no The Firmware Hub</span>
       <p>
-        Todos os firmwares de hardware para <strong>M-VAVE FM-1</strong> publicados na <strong>pp.audiotech</strong>
-        (<strong>MOONACID</strong>, <strong>MOONLOFI</strong>, <strong>MOONDRUM</strong> e futuros lançamentos) estão em <strong>fase Beta</strong>.
-        Cada firmware usa sua própria partição isolada de Flash; ainda assim, faça sempre backup dos seus presets de fábrica mantendo o
-        <code>M-UPGRADE</code> pronto antes de instalar no aparelho.
+        Todos os firmwares da <strong>Projeto Primata AudioTech</strong> para <strong>M-VAVE FM-1</strong> são open-source
+        (<strong>GPL-3.0</strong>), possuem identidade USB dedicada (<code>FM-1_701</code> a <code>FM-1_744</code>) e partições Flash isoladas.
+        Teste qualquer motor avulso no simulador abaixo antes de gravar no aparelho real e mantenha sempre backup dos seus presets originais.
       </p>
     </div>
 
-    <section class="product-grid reveal" aria-label="Softwares e Firmwares">
+    <!-- ================================================================== -->
+    <!-- 11 STANDALONE FIRMWARES WITH DEDICATED FAITHFUL M-VAVE FM-1 SIMS   -->
+    <!-- ================================================================== -->
+    <div class="section-head reveal" id="simuladores">
+      <h2>Simuladores M-VAVE FM-1 — 11 Firmwares Avulsos</h2>
+      <span class="sec-sub">10 Moon Series + SUBMATRIX · Mesmo código C11 compilado em WebAssembly</span>
+    </div>
 
-
-      <article class="product-card featured fx-card" style="box-shadow: inset 0 1.5px 0 rgba(255,246,224,0.24), inset 0 -4px 10px rgba(0,0,0,0.62), 8px 9px 0 #30ff90, 0 24px 44px rgba(0,0,0,0.68);">
+    <section class="sim-grid reveal" aria-label="11 Simuladores Avulsos M-VAVE FM-1">
+      <article class="sim-card fx-card" style="border-top:3px solid #39FF14;">
         <div>
-          <span class="status-pill live" style="color:#30ff90;">● Novo v1.0.0 · 10-em-1 Ultimate Suite · FM-1_725</span>
-          <h2 style="color:#30ff90;">MOONSUITE 10 (10-IN-1)</h2>
-          <p>
-            A suíte definitiva para o <strong>M-VAVE FM-1</strong> reunindo <strong>TODOS OS 10 MOTORES APROVADOS EM UM ÚNICO FIRMWARE</strong>
-            (561 KB / 96.6% XIP, launcher 2x5 animado, partições Flash isoladas): <strong>Acid</strong>, <strong>Techno</strong>,
-            <strong>House</strong>, <strong>DnB</strong>, <strong>Ambient</strong>, <strong>Hop</strong>, <strong>Trap</strong>,
-            <strong>Dub</strong>, <strong>Wave</strong> e <strong>Chip</strong> — síntese DX7 FM, 27-key CHOP e Auto-Mix!
-          </p>
+          <div class="sim-card-meta" style="color:#39FF14;">● v2.3.0 · FM-1_701 · The Firmware Hub ✓</div>
+          <h3 style="color:#39FF14;">MOONACID</h3>
+          <p>Groovebox Acid TB-303 + Rave Synth + Bateria 808/909 com filtro diode-ladder, motor CHOP de 27 teclas, Acid DJ Auto-Mix e UI Neon Blob.</p>
         </div>
         <div class="cta-row">
-          <a class="btn-primary" href="downloads/moonsuite10.fwsc" download="moonsuite10-10in1-v1.0.0.fwsc">Baixar moonsuite10.fwsc (10-em-1)</a>
-          <a class="btn-secondary" href="https://github.com/guilhermeprimata/moonsuite10/releases/latest" target="_blank" rel="noopener">GitHub Release ↗</a>
+          <a class="btn-primary" href="moonacid/">▶ Simulador FM-1</a>
+          <a class="btn-secondary" href="https://github.com/guilhermeprimata/moonacid/releases/latest/download/moonacid.fwsc" target="_blank" rel="noopener">.fwsc</a>
+          <a class="btn-ghost" href="https://thefirmwarehub.com/firmware/moonacid/" target="_blank" rel="noopener">Hub ↗</a>
         </div>
       </article>
 
-      <article class="product-card featured fx-card" style="box-shadow: inset 0 1.5px 0 rgba(255,246,224,0.24), inset 0 -4px 10px rgba(0,0,0,0.62), 8px 9px 0 #ff3030, 0 24px 44px rgba(0,0,0,0.68);">
+      <article class="sim-card fx-card" style="border-top:3px solid #F5C542;">
         <div>
-          <span class="status-pill live" style="color:#ff3030;">● Novo v1.0.0 · Combo Temático 4-em-1 · FM-1_722</span>
-          <h2 style="color:#ff3030;">MOON ELETRONIK</h2>
-          <p>
-            Combo temático <strong>Club &amp; Eletrônica (4-em-1)</strong>: <strong>MOONACID</strong> + <strong>MOONTECHNO</strong> +
-            <strong>MOONDNB</strong> + <strong>MOONHOUSE</strong> com síntese DX7 FM, CHOP de 27 teclas e Flash isolada.
-          </p>
+          <div class="sim-card-meta" style="color:#F5C542;">● v2.1.0 · FM-1_704 · The Firmware Hub ✓</div>
+          <h3 style="color:#F5C542;">MOONHOP</h3>
+          <p>Groovebox Golden Era Hip-Hop &amp; Boom Bap de 4 pistas (Drums, Bass, Mid, Hi) com síntese DX7 FM, 27-key CHOP remix e Auto-Mix de 16 compassos.</p>
         </div>
         <div class="cta-row">
-          <a class="btn-primary" href="downloads/mooneletronik.fwsc" download="mooneletronik-v1.0.0.fwsc">Baixar mooneletronik.fwsc</a>
-          <a class="btn-secondary" href="https://github.com/guilhermeprimata/mooneletronik/releases/latest" target="_blank" rel="noopener">GitHub Release ↗</a>
+          <a class="btn-primary" href="moonhop/">▶ Simulador FM-1</a>
+          <a class="btn-secondary" href="https://github.com/guilhermeprimata/moonhop/releases/latest/download/moonhop.fwsc" target="_blank" rel="noopener">.fwsc</a>
+          <a class="btn-ghost" href="https://thefirmwarehub.com/firmware/moonhop/" target="_blank" rel="noopener">Hub ↗</a>
         </div>
       </article>
 
-      <article class="product-card featured fx-card" style="box-shadow: inset 0 1.5px 0 rgba(255,246,224,0.24), inset 0 -4px 10px rgba(0,0,0,0.62), 8px 9px 0 #ffd430, 0 24px 44px rgba(0,0,0,0.68);">
+      <article class="sim-card fx-card" style="border-top:3px solid #66A3FF;">
         <div>
-          <span class="status-pill live" style="color:#ffd430;">● Novo v1.0.0 · Combo Temático 4-em-1 · FM-1_723</span>
-          <h2 style="color:#ffd430;">MOON STREET</h2>
-          <p>
-            Combo temático <strong>Urban, Bass &amp; Atmosfera (4-em-1)</strong>: <strong>MOONTRAP</strong> + <strong>MOONHOP</strong> +
-            <strong>MOONDUB</strong> + <strong>MOONAMBIENT</strong> com síntese DX7 FM, 808 glides e Space Dub Delay.
-          </p>
+          <div class="sim-card-meta" style="color:#66A3FF;">● v2.1.0 · FM-1_706 · The Firmware Hub ✓</div>
+          <h3 style="color:#66A3FF;">MOONAMBIENT</h3>
+          <p>Ambient generativo &amp; Drone de 4 pistas evolutivas (Texturas, Sub Drone, Lush Pads, Celestial Arps), 72 presets, CHOP e Auto-Mix orgânico.</p>
         </div>
         <div class="cta-row">
-          <a class="btn-primary" href="downloads/moonstreet.fwsc" download="moonstreet-v1.0.0.fwsc">Baixar moonstreet.fwsc</a>
-          <a class="btn-secondary" href="https://github.com/guilhermeprimata/moonstreet/releases/latest" target="_blank" rel="noopener">GitHub Release ↗</a>
+          <a class="btn-primary" href="moonambient/">▶ Simulador FM-1</a>
+          <a class="btn-secondary" href="https://github.com/guilhermeprimata/moonambient/releases/latest/download/moonambient.fwsc" target="_blank" rel="noopener">.fwsc</a>
+          <a class="btn-ghost" href="https://thefirmwarehub.com/firmware/moonambient/" target="_blank" rel="noopener">Hub ↗</a>
         </div>
       </article>
 
-      <article class="product-card featured fx-card" style="box-shadow: inset 0 1.5px 0 rgba(255,246,224,0.24), inset 0 -4px 10px rgba(0,0,0,0.62), 8px 9px 0 #00f0ff, 0 24px 44px rgba(0,0,0,0.68);">
+      <article class="sim-card fx-card" style="border-top:3px solid #22DD66;">
         <div>
-          <span class="status-pill live" style="color:#00f0ff;">● Novo v1.0.0 · Combo Temático 4-em-1 · FM-1_724</span>
-          <h2 style="color:#00f0ff;">MOON NERD</h2>
-          <p>
-            Combo temático <strong>80s, Arcade &amp; Sci-Fi (4-em-1)</strong>: <strong>MOONWAVE</strong> + <strong>MOONCHIP</strong> +
-            <strong>MOONTECHNO</strong> + <strong>MOONAMBIENT</strong> — Synthwave, 8-Bit, Detroit 909 e Space Drone.
-          </p>
+          <div class="sim-card-meta" style="color:#22DD66;">● v2.1.0 · FM-1_707 · Moon Series</div>
+          <h3 style="color:#22DD66;">MOONDUB</h3>
+          <p>Ragga Dub &amp; Kingston Sound System com One-Drop/Steppers Drums, Heavy Sub Bass, Skank Organ/Guitar, Dub Siren/Horn, Space Dub Delay e CHOP.</p>
         </div>
         <div class="cta-row">
-          <a class="btn-primary" href="downloads/moonnerd.fwsc" download="moonnerd-v1.0.0.fwsc">Baixar moonnerd.fwsc</a>
+          <a class="btn-primary" href="moondub/">▶ Simulador FM-1</a>
+          <a class="btn-secondary" href="https://github.com/guilhermeprimata/moondub/releases/latest/download/moondub.fwsc" target="_blank" rel="noopener">.fwsc</a>
+          <a class="btn-ghost" href="https://github.com/guilhermeprimata/moondub" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </article>
+
+      <article class="sim-card fx-card" style="border-top:3px solid #77FF44;">
+        <div>
+          <div class="sim-card-meta" style="color:#77FF44;">● v2.1.0 · FM-1_708 · The Firmware Hub ✓</div>
+          <h3 style="color:#77FF44;">MOONCHIP</h3>
+          <p>Chiptune 8-Bit &amp; 16-Bit com bateria LFSR, baixo 4-Bit Tri/PWM, arpegiador Pulse 60Hz, lead SID/FM, 72 presets, 27-key CHOP e Arcade Auto-Mix.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn-primary" href="moonchip/">▶ Simulador FM-1</a>
+          <a class="btn-secondary" href="https://github.com/guilhermeprimata/moonchip/releases/latest/download/moonchip.fwsc" target="_blank" rel="noopener">.fwsc</a>
+          <a class="btn-ghost" href="https://thefirmwarehub.com/firmware/moonchip/" target="_blank" rel="noopener">Hub ↗</a>
+        </div>
+      </article>
+
+      <article class="sim-card fx-card" style="border-top:3px solid #00E5FF;">
+        <div>
+          <div class="sim-card-meta" style="color:#00E5FF;">● v2.1.0 · FM-1_709 · The Firmware Hub ✓</div>
+          <h3 style="color:#00E5FF;">MOONDNB</h3>
+          <p>Drum &amp; Bass, Jungle &amp; Neurofunk a 174 BPM com Amen/Two-Step Breaks, Reese/808 Bass, Liquid Chords, Neuro/FX, CHOP Slicer e Club Drop Auto-Mix.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn-primary" href="moondnb/">▶ Simulador FM-1</a>
+          <a class="btn-secondary" href="https://github.com/guilhermeprimata/moondnb/releases/latest/download/moondnb.fwsc" target="_blank" rel="noopener">.fwsc</a>
+          <a class="btn-ghost" href="https://thefirmwarehub.com/firmware/moondnb/" target="_blank" rel="noopener">Hub ↗</a>
+        </div>
+      </article>
+
+      <article class="sim-card fx-card" style="border-top:3px solid #FFB020;">
+        <div>
+          <div class="sim-card-meta" style="color:#FFB020;">● v2.1.0 · FM-1_712 · Moon Series</div>
+          <h3 style="color:#FFB020;">MOONHOUSE</h3>
+          <p>Deep, 90s Piano, Tech &amp; Soulful House com bateria 909 Four-on-Floor, Deep/Tech Bass, piano aditivo/órgão/FM EP dos anos 90 e Sidechain Pad.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn-primary" href="moonhouse/">▶ Simulador FM-1</a>
+          <a class="btn-secondary" href="https://github.com/guilhermeprimata/moonhouse/releases/latest/download/moonhouse.fwsc" target="_blank" rel="noopener">.fwsc</a>
+          <a class="btn-ghost" href="https://github.com/guilhermeprimata/moonhouse" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </article>
+
+      <article class="sim-card fx-card" style="border-top:3px solid #FF5522;">
+        <div>
+          <div class="sim-card-meta" style="color:#FF5522;">● v2.1.0 · FM-1_713 · Moon Series</div>
+          <h3 style="color:#FF5522;">MOONTRAP</h3>
+          <p>Half-Time Trap &amp; UK/NY Drill com rolls 1/32 e tercinas, 808 monofônico com semitone-glide, Dark FM Bell/Piano, Dark Pad, 72 presets e CHOP.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn-primary" href="moontrap/">▶ Simulador FM-1</a>
+          <a class="btn-secondary" href="https://github.com/guilhermeprimata/moontrap/releases/latest/download/moontrap.fwsc" target="_blank" rel="noopener">.fwsc</a>
+          <a class="btn-ghost" href="https://github.com/guilhermeprimata/moontrap" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </article>
+
+      <article class="sim-card fx-card" style="border-top:3px solid #FF44CC;">
+        <div>
+          <div class="sim-card-meta" style="color:#FF44CC;">● v2.1.0 · FM-1_714 · Moon Series</div>
+          <h3 style="color:#FF44CC;">MOONWAVE</h3>
+          <p>80s Synthwave, Outrun, Darksynth &amp; Chillwave com VCA Gated Reverb Snare, baixo em oitavas pulsante, arpegiador brilhante e Dual Chorus Pad + Lead.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn-primary" href="moonwave/">▶ Simulador FM-1</a>
+          <a class="btn-secondary" href="https://github.com/guilhermeprimata/moonwave/releases/latest/download/moonwave.fwsc" target="_blank" rel="noopener">.fwsc</a>
+          <a class="btn-ghost" href="https://github.com/guilhermeprimata/moonwave" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </article>
+
+      <article class="sim-card fx-card" style="border-top:3px solid #FF3355;">
+        <div>
+          <div class="sim-card-meta" style="color:#FF3355;">● v2.1.0 · FM-1_715 · Moon Series</div>
+          <h3 style="color:#FF3355;">MOONTECHNO</h3>
+          <p>Detroit, Minimal, Peak-Time &amp; Polymetric Techno com swing estrito 50%, Kick pesado, Rolling Bass, stabs metálicos FM 3-vs-16 e 72 presets.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn-primary" href="moontechno/">▶ Simulador FM-1</a>
+          <a class="btn-secondary" href="https://github.com/guilhermeprimata/moontechno/releases/latest/download/moontechno.fwsc" target="_blank" rel="noopener">.fwsc</a>
+          <a class="btn-ghost" href="https://github.com/guilhermeprimata/moontechno" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </article>
+
+      <article class="sim-card fx-card" style="border-top:3px solid #FFE600;">
+        <div>
+          <div class="sim-card-meta" style="color:#FFE600;">● v2.0.1 · FM-1_730 · Standalone Acid 303</div>
+          <h3 style="color:#FFE600;">SUBMATRIX ACID 303</h3>
+          <p>Gerador randômico de linhas ácidas TB-303 (fora das MoonSuites): Saw PolyBLEP + Square, diode ladder 18 dB/oct, 6 knobs 303 ao vivo, 4+4 mutadores, 27-key CHOP e 32 slots cassete.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn-primary" href="submatrix/">▶ Simulador FM-1</a>
+          <a class="btn-secondary" href="https://github.com/guilhermeprimata/submatrix/releases/latest/download/submatrix.fwsc" target="_blank" rel="noopener">.fwsc</a>
+          <a class="btn-ghost" href="https://github.com/guilhermeprimata/submatrix" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- CURATED MULTI-FIRMWARE COMBOS (NO DUPLICATE SIMULATOR NEEDED)      -->
+    <!-- ================================================================== -->
+    <div class="section-head reveal" id="combos">
+      <h2>Combos &amp; Suítes Multi-Firmware (4-em-1 e 10-em-1)</h2>
+      <span class="sec-sub">Reúnem os motores avulsos acima em um único .fwsc com launcher animado e Flash isolada</span>
+    </div>
+
+    <section class="product-grid reveal" aria-label="Combos e Suítes Multi-Firmware">
+      <article class="product-card featured fx-card" style="box-shadow: inset 0 1.5px 0 rgba(255,246,224,0.24), inset 0 -4px 10px rgba(0,0,0,0.62), 8px 9px 0 #FFD700, 0 24px 44px rgba(0,0,0,0.68);">
+        <div>
+          <span class="status-pill live" style="color:#FFD700;">● v2.1.0 · 10-em-1 Ultimate Suite · FM-1_744 · The Firmware Hub ✓</span>
+          <h2 style="color:#FFD700;">MOONSUITE 10 (10-IN-1)</h2>
+          <p>
+            A suíte definitiva para o <strong>M-VAVE FM-1</strong> reunindo <strong>TODOS OS 10 MOTORES MOON SERIES</strong>
+            em um único firmware com launcher 2×5 animado e partições Flash isoladas. Clique em qualquer motor abaixo para testar no simulador:
+          </p>
+          <div class="combo-engines">
+            <a href="moonacid/">Acid</a><a href="moontechno/">Techno</a><a href="moonhouse/">House</a>
+            <a href="moondnb/">DnB</a><a href="moonambient/">Ambient</a><a href="moonhop/">Hop</a>
+            <a href="moontrap/">Trap</a><a href="moondub/">Dub</a><a href="moonwave/">Wave</a><a href="moonchip/">Chip</a>
+          </div>
+        </div>
+        <div class="cta-row">
+          <a class="btn-primary" href="https://github.com/guilhermeprimata/moonsuite10/releases/latest/download/moonsuite10.fwsc" target="_blank" rel="noopener">Baixar moonsuite10.fwsc (v2.1.0)</a>
+          <a class="btn-secondary" href="https://thefirmwarehub.com/firmware/moonsuite10/" target="_blank" rel="noopener">The Firmware Hub ↗</a>
+          <a class="btn-ghost" href="https://github.com/guilhermeprimata/moonsuite10/releases/latest" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </article>
+
+      <article class="product-card featured fx-card" style="box-shadow: inset 0 1.5px 0 rgba(255,246,224,0.24), inset 0 -4px 10px rgba(0,0,0,0.62), 8px 9px 0 #00F0FF, 0 24px 44px rgba(0,0,0,0.68);">
+        <div>
+          <span class="status-pill live" style="color:#00F0FF;">● v2.1.0 · Combo 4-em-1 · FM-1_741 · The Firmware Hub ✓</span>
+          <h2 style="color:#00F0FF;">MOON ELETRONIK</h2>
+          <p>
+            Combo temático <strong>Club &amp; Eletrônica (4-em-1)</strong> com síntese DX7 FM, CHOP de 27 teclas e Flash isolada:
+          </p>
+          <div class="combo-engines">
+            <a href="moonacid/">MOONACID</a><a href="moontechno/">MOONTECHNO</a><a href="moondnb/">MOONDNB</a><a href="moonhouse/">MOONHOUSE</a>
+          </div>
+        </div>
+        <div class="cta-row">
+          <a class="btn-primary" href="https://github.com/guilhermeprimata/mooneletronik/releases/latest/download/mooneletronik.fwsc" target="_blank" rel="noopener">Baixar mooneletronik.fwsc</a>
+          <a class="btn-secondary" href="https://thefirmwarehub.com/firmware/mooneletronik/" target="_blank" rel="noopener">The Firmware Hub ↗</a>
+        </div>
+      </article>
+
+      <article class="product-card featured fx-card" style="box-shadow: inset 0 1.5px 0 rgba(255,246,224,0.24), inset 0 -4px 10px rgba(0,0,0,0.62), 8px 9px 0 #FF8822, 0 24px 44px rgba(0,0,0,0.68);">
+        <div>
+          <span class="status-pill live" style="color:#FF8822;">● v2.1.0 · Combo 4-em-1 · FM-1_742 · The Firmware Hub ✓</span>
+          <h2 style="color:#FF8822;">MOON STREET</h2>
+          <p>
+            Combo temático <strong>Urban, Bass &amp; Atmosfera (4-em-1)</strong> com 808 glides, Boom Bap, Space Dub Delay e Ambient:
+          </p>
+          <div class="combo-engines">
+            <a href="moontrap/">MOONTRAP</a><a href="moonhop/">MOONHOP</a><a href="moondub/">MOONDUB</a><a href="moonambient/">MOONAMBIENT</a>
+          </div>
+        </div>
+        <div class="cta-row">
+          <a class="btn-primary" href="https://github.com/guilhermeprimata/moonstreet/releases/latest/download/moonstreet.fwsc" target="_blank" rel="noopener">Baixar moonstreet.fwsc</a>
+          <a class="btn-secondary" href="https://thefirmwarehub.com/firmware/moonstreet/" target="_blank" rel="noopener">The Firmware Hub ↗</a>
+        </div>
+      </article>
+
+      <article class="product-card featured fx-card" style="box-shadow: inset 0 1.5px 0 rgba(255,246,224,0.24), inset 0 -4px 10px rgba(0,0,0,0.62), 8px 9px 0 #B466FF, 0 24px 44px rgba(0,0,0,0.68);">
+        <div>
+          <span class="status-pill live" style="color:#B466FF;">● v2.1.0 · Combo 4-em-1 · FM-1_743</span>
+          <h2 style="color:#B466FF;">MOON NERD</h2>
+          <p>
+            Combo temático <strong>80s, Arcade &amp; Sci-Fi (4-em-1)</strong> — Synthwave, 8-Bit Chiptune, Detroit 909 e Space Drone:
+          </p>
+          <div class="combo-engines">
+            <a href="moonwave/">MOONWAVE</a><a href="moonchip/">MOONCHIP</a><a href="moontechno/">MOONTECHNO</a><a href="moonambient/">MOONAMBIENT</a>
+          </div>
+        </div>
+        <div class="cta-row">
+          <a class="btn-primary" href="https://github.com/guilhermeprimata/moonnerd/releases/latest/download/moonnerd.fwsc" target="_blank" rel="noopener">Baixar moonnerd.fwsc</a>
           <a class="btn-secondary" href="https://github.com/guilhermeprimata/moonnerd/releases/latest" target="_blank" rel="noopener">GitHub Release ↗</a>
-        </div>
-      </article>
-
-      <article class="product-card featured fx-card" style="box-shadow: inset 0 1.5px 0 rgba(255,246,224,0.24), inset 0 -4px 10px rgba(0,0,0,0.62), 8px 9px 0 #e8ff20, 0 24px 44px rgba(0,0,0,0.68);">
-        <div>
-          <span class="status-pill live" style="color:#e8ff20;">● Novo v2.0.1 · TB-303 Acid Generator Isolado (Fora das Suites) · FM-1_730</span>
-          <h2 style="color:#e8ff20;">SUBMATRIX ACID 303</h2>
-          <p>
-            Gerador randômico de <strong>linhas ácidas estilo TB-303</strong> para o M-VAVE FM-1 (produto independente da prateleira Projeto Primata, fora das MoonSuites).
-            Oscilador Saw PolyBLEP + Square transistorizado, filtro diode ladder 18 dB/oct com squelch e circuito RC de Accent/Slide, psicoacústica
-            <strong>Missing Fundamental</strong> + proteção de cone, 6 knobs da 303 ao vivo (<code>TUNE</code>, <code>CUT</code>, <code>RES</code>, <code>ENV</code>, <code>DEC</code>, <code>ACC</code>),
-            <code>REC</code> gera faixa completa (toque/segurar), <code>GLO</code> separa ritmo e melodia, 4+4 alteradores de força crescente (<code>FX..LFO</code> e <code>HOME..SEQ</code>),
-            <strong>CHOP nas 27 teclas</strong>, 32 slots cassete em Flash A/B e UI animada <strong>ACID NEON</strong> com mascote reativo + mapa visual HELP!
-          </p>
-        </div>
-        <div class="cta-row">
-          <a class="btn-primary" href="downloads/submatrix.fwsc" download="submatrix-v2.0.1.fwsc">Baixar submatrix.fwsc (v2.0.1)</a>
-          <a class="btn-secondary" href="https://github.com/guilhermeprimata/submatrix/releases/latest" target="_blank" rel="noopener">GitHub Release ↗</a>
         </div>
       </article>
 
@@ -187,96 +422,18 @@
           <p>
             A estação de trabalho de áudio (<strong>DAW</strong>) autoral da
             <strong>Projeto Primata AudioTech</strong>. Atualmente em desenvolvimento contínuo e sem data de
-            lançamento definida — nascida da mesma arquitetura DSP de baixa latência do MOONACID.
+            lançamento definida — nascida da mesma arquitetura DSP C11 de baixa latência da Moon Series.
           </p>
           <ul class="spec-list">
             <li>Motor de áudio em tempo real pensado para resposta imediata e estabilidade</li>
             <li>Workflow direto que aproxima a fluidez do hardware tátil da edição em estúdio</li>
             <li>Síntese proprietária e efeitos integrados com o ecossistema pp.audiotech</li>
-            <li>Projeto vivo em construção — acompanhe a evolução enquanto toca o MOONACID</li>
           </ul>
         </div>
         <div class="cta-row">
           <a class="btn-secondary" href="moonix/">Explorar Página do MOONIX</a>
         </div>
       </article>
-    </section>
-
-    <section class="arch-card fx-card reveal" aria-label="Arquitetura de Sinal MOONACID">
-      <h3>Arquitetura do Grafo de Áudio — 8 Canais &amp; Sidechain em Tempo Real</h3>
-      <svg class="arch-svg" viewBox="0 0 980 215" role="img" aria-label="Fluxo de sinal de 8 canais do MOONACID">
-        <defs>
-          <linearGradient id="gAcid" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#39ff7a" stop-opacity="0.22"/>
-            <stop offset="100%" stop-color="#00f6ff" stop-opacity="0.12"/>
-          </linearGradient>
-          <linearGradient id="gMag" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#ff2a85" stop-opacity="0.24"/>
-            <stop offset="100%" stop-color="#b040ff" stop-opacity="0.14"/>
-          </linearGradient>
-          <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#00f6ff"/>
-          </marker>
-          <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffb800"/>
-          </marker>
-        </defs>
-
-        <!-- Voices -->
-        <rect x="14" y="14" width="148" height="34" rx="7" fill="url(#gAcid)" stroke="#00f6ff" stroke-width="1.2"/>
-        <text x="88" y="35" text-anchor="middle" fill="#eef3ff" font-family="monospace" font-size="12" font-weight="700">2: KICK (808/909)</text>
-
-        <rect x="14" y="60" width="148" height="30" rx="7" fill="rgba(176,64,255,0.14)" stroke="#b040ff" stroke-width="1.2"/>
-        <text x="88" y="79" text-anchor="middle" fill="#eef3ff" font-family="monospace" font-size="11">4:RIDE · 5:CLAP · 6:HATS</text>
-
-        <rect x="14" y="114" width="148" height="34" rx="7" fill="url(#gAcid)" stroke="#39ff7a" stroke-width="1.3"/>
-        <text x="88" y="135" text-anchor="middle" fill="#39ff7a" font-family="monospace" font-size="12" font-weight="700">7: ACID A (SAW/SQR)</text>
-
-        <rect x="14" y="162" width="148" height="34" rx="7" fill="url(#gMag)" stroke="#ff2a85" stroke-width="1.3"/>
-        <text x="88" y="183" text-anchor="middle" fill="#ff9ac4" font-family="monospace" font-size="12" font-weight="700">8: ACID B (SAW/SQR)</text>
-
-        <!-- Buses -->
-        <rect x="224" y="58" width="154" height="36" rx="7" fill="rgba(176,64,255,0.18)" stroke="#b040ff" stroke-width="1.3"/>
-        <text x="301" y="75" text-anchor="middle" fill="#eef3ff" font-family="monospace" font-size="11" font-weight="700">3: ELSEKICK GROUP</text>
-        <text x="301" y="88" text-anchor="middle" fill="#ffb800" font-family="monospace" font-size="9">BUS COMP + SIDECHAIN</text>
-
-        <rect x="430" y="24" width="156" height="44" rx="7" fill="rgba(0,246,255,0.12)" stroke="#00f6ff" stroke-width="1.4"/>
-        <text x="508" y="44" text-anchor="middle" fill="#00f6ff" font-family="monospace" font-size="12" font-weight="700">1: DRUMS GROUP</text>
-        <text x="508" y="58" text-anchor="middle" fill="#9aa5c7" font-family="monospace" font-size="9">KICK + ELSEKICK + COMP</text>
-
-        <!-- Sidechain targets on Acid -->
-        <rect x="430" y="114" width="156" height="82" rx="7" fill="rgba(57,255,122,0.08)" stroke="#39ff7a" stroke-width="1.2"/>
-        <text x="508" y="138" text-anchor="middle" fill="#39ff7a" font-family="monospace" font-size="11" font-weight="700">ACID STRIPS + SC</text>
-        <text x="508" y="156" text-anchor="middle" fill="#9aa5c7" font-family="monospace" font-size="10">Vol · Pan · Drive</text>
-        <text x="508" y="172" text-anchor="middle" fill="#00f6ff" font-family="monospace" font-size="10">Sends: Delay + Reverb</text>
-        <text x="508" y="187" text-anchor="middle" fill="#ffb800" font-family="monospace" font-size="9">Ducking by Kick Env</text>
-
-        <!-- Sends & Master -->
-        <rect x="640" y="14" width="144" height="58" rx="7" fill="rgba(0,246,255,0.1)" stroke="#00f6ff" stroke-width="1.2"/>
-        <text x="712" y="36" text-anchor="middle" fill="#00f6ff" font-family="monospace" font-size="11" font-weight="700">GLOBAL SENDS</text>
-        <text x="712" y="53" text-anchor="middle" fill="#9aa5c7" font-family="monospace" font-size="10">Tape/PP Delay · FDN Rev</text>
-
-        <rect x="640" y="96" width="322" height="100" rx="10" fill="url(#gMag)" stroke="#ff2a85" stroke-width="1.5"/>
-        <text x="801" y="122" text-anchor="middle" fill="#fff" font-family="monospace" font-size="13" font-weight="700">MASTER CHAIN (STEREO OUT)</text>
-        <text x="801" y="145" text-anchor="middle" fill="#00f6ff" font-family="monospace" font-size="11">Bipolar DJ Filter (LP/HP)</text>
-        <text x="801" y="164" text-anchor="middle" fill="#39ff7a" font-family="monospace" font-size="11">Bitcrusher / Decimator → Master Comp</text>
-        <text x="801" y="183" text-anchor="middle" fill="#ffb800" font-family="monospace" font-size="11" font-weight="700">Brickwall Limiter (0 dBFS Guard)</text>
-
-        <!-- Signal Arrows -->
-        <line x1="162" y1="31" x2="424" y2="38" stroke="#00f6ff" stroke-width="1.5" marker-end="url(#arrC)"/>
-        <line x1="162" y1="75" x2="218" y2="75" stroke="#00f6ff" stroke-width="1.5" marker-end="url(#arrC)"/>
-        <line x1="378" y1="74" x2="424" y2="54" stroke="#00f6ff" stroke-width="1.5" marker-end="url(#arrC)"/>
-        <line x1="162" y1="131" x2="424" y2="136" stroke="#00f6ff" stroke-width="1.5" marker-end="url(#arrC)"/>
-        <line x1="162" y1="179" x2="424" y2="174" stroke="#00f6ff" stroke-width="1.5" marker-end="url(#arrC)"/>
-        <line x1="586" y1="46" x2="634" y2="46" stroke="#00f6ff" stroke-width="1.3" marker-end="url(#arrC)"/>
-        <line x1="586" y1="56" x2="634" y2="122" stroke="#00f6ff" stroke-width="1.5" marker-end="url(#arrC)"/>
-        <line x1="586" y1="155" x2="634" y2="155" stroke="#00f6ff" stroke-width="1.5" marker-end="url(#arrC)"/>
-        <line x1="712" y1="72" x2="712" y2="90" stroke="#00f6ff" stroke-width="1.4" marker-end="url(#arrC)"/>
-
-        <!-- Sidechain dashed amber lines from Kick -->
-        <path d="M 190 33 L 190 105 L 301 105 L 301 98" fill="none" stroke="#ffb800" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrA)"/>
-        <path d="M 190 105 L 402 105 L 402 155 L 424 155" fill="none" stroke="#ffb800" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrA)"/>
-      </svg>
     </section>
   </main>
 
@@ -292,7 +449,7 @@
     </div>
   </footer>
   <p class="legal-foot">
-    Projeto Primata AudioTech · Software livre (GPL-3.0) · Todos os firmwares de hardware estão em fase Beta. Projeto independente, sem afiliação com Roland Corporation ou M-VAVE.
+    Projeto Primata AudioTech · Software livre (GPL-3.0) · Firmwares para M-VAVE FM-1 publicados no The Firmware Hub · Projeto independente, sem afiliação com Roland Corporation ou M-VAVE.
   </p>
 
   <script src="portal_fx.js?v=8"></script>

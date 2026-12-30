@@ -1,0 +1,786 @@
+/* ==========================================================================
+   M-VAVE FM-1 — Authentic Physical Hardware Simulator Chassis (161.5 x 96.5 mm)
+   Projeto Primata AudioTech (pp.audiotech)
+   ========================================================================== */
+
+:root {
+  --fm1-accent: #39ff7a;
+  --fm1-led-rgb: 57, 255, 122;
+  --fm1-body-top: #1d1e22;
+  --fm1-body-mid: #141518;
+  --fm1-body-bot: #0c0d10;
+  --fm1-line: rgba(255, 255, 255, 0.24);
+  --fm1-ink: rgba(244, 246, 250, 0.92);
+  --fm1-ink-dim: rgba(220, 226, 238, 0.62);
+}
+
+/* --- Simulator Page Wrapper & Toolbar --- */
+.sim-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 12px 32px;
+}
+
+.sim-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 auto 14px;
+  padding: 8px 12px;
+  background: rgba(18, 14, 27, 0.86);
+  border: 1px solid rgba(243, 232, 210, 0.22);
+  border-radius: 14px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+}
+.sim-switcher-lbl {
+  color: var(--pp-muted, #c5b8a3);
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  margin-right: 4px;
+}
+.sim-switcher a {
+  color: #cfd5e4;
+  text-decoration: none;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  transition: border-color 0.12s, background 0.12s, color 0.12s;
+}
+.sim-switcher a:hover {
+  border-color: var(--fm1-accent);
+  color: #fff;
+}
+.sim-switcher a.current {
+  background: var(--fm1-accent);
+  color: #090b0f;
+  border-color: var(--fm1-accent);
+  font-weight: 700;
+}
+
+.sim-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.sim-title-block h1 {
+  margin: 0;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.55rem;
+  line-height: 1.1;
+  color: var(--fm1-accent);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sim-title-block p {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: var(--pp-muted, #c5b8a3);
+}
+.sim-badge {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(var(--fm1-led-rgb), 0.16);
+  border: 1px solid rgba(var(--fm1-led-rgb), 0.55);
+  color: var(--fm1-accent);
+  letter-spacing: 0.5px;
+}
+
+.sim-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sim-pill {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(16, 18, 26, 0.85);
+  color: #e4e9f5;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s, color 0.14s;
+}
+.sim-pill:hover {
+  border-color: var(--fm1-accent);
+  color: #fff;
+}
+.sim-pill.audio-btn {
+  border-color: #ff4569;
+  color: #ff8aa0;
+}
+.sim-pill.audio-btn.live {
+  border-color: var(--fm1-accent);
+  color: var(--fm1-accent);
+  box-shadow: 0 0 12px rgba(var(--fm1-led-rgb), 0.26);
+}
+.sim-pill.active {
+  background: rgba(var(--fm1-led-rgb), 0.18);
+  border-color: var(--fm1-accent);
+  color: var(--fm1-accent);
+}
+
+/* ==========================================================================
+   PHYSICAL M-VAVE FM-1 UNIT (161.5 x 96.5 mm accurate proportions)
+   ========================================================================== */
+.fm1-stage {
+  margin: 0 auto 22px;
+  max-width: 920px;
+}
+
+/* Rear edge physical jack labels (left -> right when facing front panel) */
+.fm1-rear-edge {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 32px 0;
+  margin-bottom: -1px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.9px;
+  color: rgba(215, 222, 236, 0.65);
+  user-select: none;
+}
+.fm1-rear-group {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+}
+.fm1-jack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.fm1-jack-nub {
+  width: 24px;
+  height: 5px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, #3b3e47, #17181d);
+  border: 1px solid #484c57;
+  border-bottom: none;
+}
+.fm1-jack-nub.usbc { width: 32px; background: linear-gradient(180deg, #5e6370, #23262e); }
+.fm1-jack-nub.pwr  { width: 22px; background: linear-gradient(180deg, #2b2e35, #121318); }
+
+/* Molded Satin-Black M-VAVE FM-1 Enclosure */
+.fm1-unit {
+  position: relative;
+  background:
+    radial-gradient(120% 75% at 50% 0%, rgba(255, 255, 255, 0.055) 0%, transparent 55%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.008) 0px, rgba(255, 255, 255, 0.008) 1px, transparent 1px, transparent 2px),
+    linear-gradient(178deg, var(--fm1-body-top) 0%, var(--fm1-body-mid) 48%, var(--fm1-body-bot) 100%);
+  border: 2px solid #2b2e36;
+  border-top-color: #3c404b;
+  border-bottom: 7px solid #07080b;
+  border-radius: 22px;
+  padding: 20px 22px 18px;
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.82),
+    0 4px 14px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.72);
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+}
+
+/* Upper half: Left (2x2 knobs + OCT-/+) | Center-Left (TFT + M-VAVE) | Right (1x4 knobs + 2x6 buttons) */
+.fm1-upper {
+  display: grid;
+  grid-template-columns: 168px 232px 1fr;
+  gap: 18px;
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+
+/* --- LEFT ZONE: 2x2 Knobs + OCT- / OCT+ --- */
+.fm1-left-zone {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fm1-left-knobs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px 8px;
+  padding: 2px 2px 0;
+}
+
+.fm1-oct-box {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding: 7px 8px;
+  border: 1px solid var(--fm1-line);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.24);
+}
+
+/* --- CENTER-LEFT ZONE: 1.54" Square TFT Screen + M-VAVE Logo --- */
+.fm1-screen-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fm1-screen-bezel {
+  width: 224px;
+  height: 224px;
+  padding: 8px;
+  border-radius: 11px;
+  background: linear-gradient(155deg, #0b0c10 0%, #030406 100%);
+  border: 1.5px solid #2b2f38;
+  box-shadow:
+    inset 0 2px 10px rgba(0, 0, 0, 0.96),
+    0 6px 18px rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+}
+
+.fm1-screen-glass {
+  position: relative;
+  width: 208px;
+  height: 208px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid #1b1e26;
+}
+.fm1-screen-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.055) 0%, transparent 36%, transparent 100%);
+}
+
+#fm1-screen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.fm1-screen-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(6, 7, 11, 0.84);
+  color: #f3f6ff;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  text-align: center;
+  padding: 12px;
+  transition: opacity 0.2s ease;
+}
+.fm1-screen-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fm1-brand-stamp {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  letter-spacing: 2.8px;
+  color: var(--fm1-ink);
+  font-weight: 800;
+  font-size: 0.96rem;
+  line-height: 1;
+}
+.fm1-brand-stamp .fm1-model {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: var(--fm1-ink-dim);
+}
+
+/* --- RIGHT ZONE: 1x4 Encoders + 2x6 Silicone Button Grid --- */
+.fm1-right-zone {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.fm1-right-knobs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 2px 6px 0;
+}
+
+/* --- AUTHENTIC M-VAVE FM-1 KNURLED BLACK KNOBS --- */
+.fm1-knob-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.fm1-knob-hwlbl {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.60rem;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  color: var(--fm1-ink);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.fm1-knob {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.08) 0deg 6deg, rgba(0, 0, 0, 0.45) 6deg 12deg),
+    radial-gradient(circle at 35% 30%, #3a3d46 0%, #191b20 55%, #090a0d 100%);
+  border: 1.5px solid #07080a;
+  box-shadow:
+    0 7px 14px rgba(0, 0, 0, 0.75),
+    0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 2px 3px rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ns-resize;
+  touch-action: none;
+  position: relative;
+  transition: box-shadow 0.12s ease;
+}
+.fm1-knob:hover {
+  box-shadow:
+    0 7px 16px rgba(0, 0, 0, 0.85),
+    0 0 0 1.5px rgba(255, 255, 255, 0.32),
+    inset 0 2px 3px rgba(255, 255, 255, 0.18);
+}
+.fm1-knob.dragging {
+  cursor: grabbing;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.9),
+    0 0 0 2px var(--fm1-accent),
+    0 0 14px rgba(var(--fm1-led-rgb), 0.35);
+}
+
+.fm1-knob-cap {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #2c2f37 0%, #14161b 72%, #0c0d11 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  transform: rotate(0deg);
+  pointer-events: none;
+}
+
+.fm1-knob-tick {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2.5px;
+  height: 10px;
+  border-radius: 1.5px;
+  background: rgba(240, 244, 252, 0.88);
+}
+.fm1-knob.is-master .fm1-knob-tick {
+  background: #ffffff;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.55);
+}
+
+/* Optional Firmware Hint Sub-Label (hidden in pure FM-1 mode, revealed with Overlay toggle) */
+.fm1-fw-hint {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.54rem;
+  font-weight: 600;
+  color: var(--fm1-accent);
+  letter-spacing: 0.3px;
+  text-align: center;
+  line-height: 1.1;
+  min-height: 10px;
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  transition: opacity 0.15s ease, max-height 0.15s ease;
+}
+.fm1-unit.show-overlay .fm1-fw-hint {
+  opacity: 0.92;
+  max-height: 18px;
+}
+
+/* --- 2x6 SILICONE FUNCTION BUTTON MATRIX --- */
+.fm1-btn-matrix {
+  position: relative;
+  border: 1px solid var(--fm1-line);
+  border-radius: 10px;
+  padding: 12px 10px;
+  background: rgba(0, 0, 0, 0.24);
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px 8px;
+}
+
+/* Authentic center pinhole LED between cols 3-4 (ENV/LFO & ARP/SEQ) */
+.fm1-pinhole-led {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1b221e;
+  border: 1px solid #090a0d;
+  pointer-events: none;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.fm1-pinhole-led.on {
+  background: var(--fm1-accent);
+  box-shadow: 0 0 8px var(--fm1-accent);
+}
+
+/* Matte-black rounded-rectangle silicone buttons */
+.fm1-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 44px;
+  padding: 4px 2px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #272930 0%, #191b21 82%, #13151a 100%);
+  border: 1px solid #383b45;
+  border-bottom: 3px solid #08090c;
+  color: var(--fm1-ink);
+  cursor: pointer;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.04s, border-color 0.08s, box-shadow 0.08s;
+  touch-action: none;
+}
+.fm1-btn:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+.fm1-btn.pressed {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+  background: linear-gradient(180deg, #1d1f26 0%, #14161b 100%);
+}
+.fm1-btn .btn-led-bar {
+  width: 16px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  margin-bottom: 2px;
+  transition: background 0.06s, box-shadow 0.06s;
+}
+.fm1-btn .btn-hw {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1;
+}
+.fm1-btn .btn-hw-sm {
+  font-size: 0.50rem;
+  letter-spacing: 0.1px;
+}
+.fm1-btn.oct-btn {
+  height: 36px;
+}
+
+/* 3-level hardware LED brightness (1=dim, 2=mid, 3=bright) */
+.fm1-btn.led-1 .btn-led-bar {
+  background: rgba(var(--fm1-led-rgb), 0.38);
+  box-shadow: 0 0 4px rgba(var(--fm1-led-rgb), 0.25);
+}
+.fm1-btn.led-2 .btn-led-bar {
+  background: rgba(var(--fm1-led-rgb), 0.72);
+  box-shadow: 0 0 7px rgba(var(--fm1-led-rgb), 0.55);
+}
+.fm1-btn.led-3 .btn-led-bar {
+  background: var(--fm1-accent);
+  box-shadow: 0 0 11px var(--fm1-accent);
+}
+.fm1-btn.led-2 {
+  border-color: rgba(var(--fm1-led-rgb), 0.42);
+}
+.fm1-btn.led-3 {
+  border-color: rgba(var(--fm1-led-rgb), 0.78);
+  box-shadow: 0 0 12px rgba(var(--fm1-led-rgb), 0.2), 0 3px 6px rgba(0, 0, 0, 0.55);
+}
+
+/* ==========================================================================
+   LOWER HALF: AUTHENTIC 27-KEY ALL-BLACK SILICONE KEYBED (F3 to G5)
+   ========================================================================== */
+.fm1-keybed-frame {
+  border: 1px solid var(--fm1-line);
+  border-radius: 12px;
+  padding: 12px 12px 10px;
+  background: linear-gradient(180deg, #0e0f13 0%, #0a0b0e 100%);
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.85);
+}
+
+.fm1-keybed {
+  position: relative;
+  height: 158px;
+  touch-action: none;
+}
+
+/* Upper row: 11 black silicone capsule keys (sharps/flats) */
+.fm1-keys-upper {
+  position: relative;
+  height: 60px;
+  margin-bottom: 18px;
+}
+
+/* Secondary EDIT-mode silkscreen row (OP1..OP6, PIT, GLO, MONO, POLY) */
+.fm1-edit-labels {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 63px;
+  height: 13px;
+  pointer-events: none;
+}
+.fm1-edit-lbl {
+  position: absolute;
+  transform: translateX(-50%);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: rgba(235, 240, 250, 0.72);
+  white-space: nowrap;
+}
+
+/* Lower row: 16 black silicone capsule keys (natural F3..G5) */
+.fm1-keys-lower {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 6px;
+  height: 80px;
+}
+
+/* Individual silicone capsule key (all-black matte silicone with center vertical LED slot!) */
+.fm1-key {
+  position: relative;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #282a31 0%, #191b21 68%, #121419 100%);
+  border: 1px solid #353842;
+  border-bottom: 3.5px solid #07080a;
+  box-shadow:
+    0 4px 7px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 2px;
+  transition: transform 0.035s, border-color 0.06s, box-shadow 0.06s;
+}
+.fm1-key:hover {
+  border-color: rgba(255, 255, 255, 0.34);
+}
+.fm1-key.down {
+  transform: translateY(2px);
+  border-bottom-width: 1.5px;
+  background: linear-gradient(180deg, #20232b 0%, #15171d 100%);
+}
+
+/* Upper capsule positioning */
+.fm1-key.is-upper {
+  position: absolute;
+  top: 0;
+  height: 58px;
+  border-radius: 9px;
+}
+
+/* Translucent vertical light-bar LED slot down the center of each silicone key */
+.fm1-key-slot {
+  width: 6px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+  transition: background 0.05s, box-shadow 0.05s, border-color 0.05s;
+}
+.fm1-key.is-upper .fm1-key-slot {
+  height: 28px;
+  width: 5.5px;
+}
+
+/* Key LED brightness levels (from *_web_key_led) & pressed feedback */
+.fm1-key.led-1 .fm1-key-slot {
+  background: rgba(var(--fm1-led-rgb), 0.36);
+  border-color: rgba(var(--fm1-led-rgb), 0.55);
+  box-shadow: 0 0 6px rgba(var(--fm1-led-rgb), 0.3);
+}
+.fm1-key.led-2 .fm1-key-slot {
+  background: rgba(var(--fm1-led-rgb), 0.72);
+  border-color: rgba(var(--fm1-led-rgb), 0.88);
+  box-shadow: 0 0 10px rgba(var(--fm1-led-rgb), 0.6);
+}
+.fm1-key.led-3 .fm1-key-slot,
+.fm1-key.down .fm1-key-slot {
+  background: var(--fm1-accent);
+  border-color: #ffffff;
+  box-shadow: 0 0 14px var(--fm1-accent), 0 0 4px #ffffff;
+}
+.fm1-key.led-3,
+.fm1-key.down {
+  border-color: rgba(var(--fm1-led-rgb), 0.72);
+}
+
+/* Note / CHOP hint shown only when Firmware Overlay is enabled */
+.fm1-key-hint {
+  position: absolute;
+  bottom: 3px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.48rem;
+  font-weight: 700;
+  color: rgba(240, 245, 255, 0.75);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.fm1-key.is-upper .fm1-key-hint {
+  bottom: auto;
+  top: 2px;
+}
+.fm1-unit.show-overlay .fm1-key-hint {
+  opacity: 0.85;
+}
+
+/* --- BELOW HARDWARE: COMPACT INFO & CHEAT SHEET CARDS --- */
+.sim-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.sim-info-card {
+  background: linear-gradient(160deg, rgba(35, 27, 49, 0.92), rgba(20, 15, 30, 0.95));
+  border: 1.5px solid rgba(243, 232, 210, 0.28);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+}
+.sim-info-card h2,
+.sim-info-card h3 {
+  margin: 0 0 10px;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.08rem;
+  color: var(--fm1-accent);
+}
+.sim-info-card p {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--pp-muted, #c5b8a3);
+}
+.sim-controls-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #e4e9f5;
+}
+.sim-controls-list li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  line-height: 1.4;
+}
+.sim-controls-list code {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--fm1-accent);
+  background: rgba(var(--fm1-led-rgb), 0.12);
+  border: 1px solid rgba(var(--fm1-led-rgb), 0.3);
+  border-radius: 5px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+
+.sim-dl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* --- RESPONSIVE LAYOUT FOR TABLETS & MOBILE --- */
+@media (max-width: 860px) {
+  .fm1-upper {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .fm1-left-zone {
+    max-width: 280px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .fm1-screen-zone {
+    order: -1;
+  }
+  .fm1-rear-edge {
+    padding: 0 14px;
+    font-size: 0.52rem;
+  }
+  .fm1-unit {
+    padding: 14px 12px;
+  }
+  .fm1-keys-lower {
+    gap: 3px;
+    height: 68px;
+  }
+  .fm1-keybed {
+    height: 144px;
+  }
+  .fm1-key.is-upper {
+    height: 50px;
+  }
+  .fm1-edit-labels {
+    top: 54px;
+  }
+  .fm1-edit-lbl {
+    font-size: 0.44rem;
+  }
+}
